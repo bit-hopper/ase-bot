@@ -1185,16 +1185,17 @@ interface ReadingJob {
 10. Post reply thread via XRPC
 11. Update `last_reading_at` / `last_pull_at` in `user_profiles`
 
-### 12.4 Phenomena & Whimsy Queues
+### 12.4 Phenomena, Whimsy & Horoscope Queues
 
-The two autonomous posting pipelines (§2.2) each run on their own BullMQ queue/worker pair,
-separate from `ase-readings` above and its rate limits (§14) — neither is triggered by a
-mention, so neither goes through the Command Queue or the Worker Steps above.
+The autonomous posting pipelines (§2.2) each run on their own BullMQ queue/worker pair,
+separate from `ase-readings` above and its rate limits (§14) — none is triggered by a
+mention, so none goes through the Command Queue or the Worker Steps above.
 
 | Queue           | Trigger                                                                       | Concurrency |
 | --------------- | ------------------------------------------------------------------------------ | ----------- |
 | `ase-phenomena` | `upsertJobScheduler`, fixed interval (`PHENOMENA_CHECK_INTERVAL_HOURS`) — §9.8 | 1           |
 | `ase-whimsy`    | Self-rescheduling delay chain, random cadence — §9.7                          | 1           |
+| `ase-horoscope` | `upsertJobScheduler`, fixed 5-min poll; each tick decides what is due — §16   | 1           |
 
 `ase-phenomena` uses a fixed-interval repeatable schedule since its checks are genuinely
 periodic. `ase-whimsy` instead re-adds its own next job (`queue.add(..., { delay })`) after
@@ -1306,6 +1307,16 @@ CREATE TABLE whimsy_post_log (
 Repeat-avoidance log for whimsy posts (§9.7) — uses the fragment text itself as the key rather
 than a synthetic id, since the Pool A/B fragment libraries are plain string arrays with no id
 column of their own. Repeat-avoidance queries always pull the N most recent rows.
+
+### 13.8 `horoscope_posted_log` and `horoscope_headline_log`
+
+Migration `009_horoscope_log.sql` (§16). `horoscope_posted_log` is one row per (cadence, period)
+thread — `UNIQUE (cadence, period_key)`, claimed before the first post — carrying the real
+`period_start`/`period_end`, `status` (`in_progress` / `complete`), thread progress (`root_uri`/
+`root_cid`, `replies_done`, `last_uri`/`last_cid` = the next reply's parent), a worker `lease_until`,
+and `updated_at` (the reference for the minimum gap between threads). `horoscope_headline_log` holds
+the headline (planet + kind) each sign got per posted thread, `UNIQUE (cadence, period_key, sign)`,
+and is what the §16 repeat penalty reads (last 3 per sign + cadence).
 
 ---
 
@@ -1653,6 +1664,52 @@ sign-off**:
   position at window start (`houseOf`), Major = the sign's own card; Moon-in-sign headlines also
   use the sign's own Major.
 
+**Session 3 implementation notes (shipped 2026-11-27)**
+
+Code map: `src/horoscope/periods.ts` (anchors, windows, grace — pure), `schedule.ts` (the whole
+"what goes out now" decision as one pure function), `horoscopePostedLog.ts` (claim + progress +
+lease, DB), `headlineLog.ts` (the real `RecentHeadlinesLookup`), `postThread.ts` (resumable
+root + 12 replies), `placeholderCopy.ts` (the `HoroscopeComposer` seam sessions 4-7 replace);
+`src/queue/` `horoscopeQueue` / `horoscopeWorker` / `processHoroscopeTick` / `startHoroscope`;
+`src/atproto/postThreadReply.ts`; migration `009_horoscope_log.sql`; flag `HOROSCOPE_ENABLED`
+(default false; `startHoroscope` warns loudly if it is switched on while the composer is still the
+placeholder).
+
+- **Polling tick, not a delay chain.** `ase-horoscope` is an `upsertJobScheduler` fixed poll
+  (every 5 min, concurrency 1) like phenomena — restart-safe and failure-proof for free. Every tick
+  recomputes what is due from the clock + the database, so a restarted or late process rebuilds the
+  exact same decision. **At most one thread per tick**, which is itself what spaces threads apart.
+- **Release time.** Daily: 7:00am `America/Los_Angeles`. Weekly/monthly: the phase instant, *held to
+  7:00am Pacific if it falls earlier* (a 3am New Moon posts at 7:00) — this is what makes a New Moon
+  morning a real collision with the daily. A phase after 7am posts at its own instant, which can be
+  after that day's daily already went out (the monthly → weekly → daily order only governs
+  periods that are due *together*).
+- **Grace (missed tick).** Daily 6h (wide enough for 7:00 / 7:45 / 8:30 plus a retry); weekly and
+  monthly 36h. Measured from the release time. Past it, the period is skipped and logged, never posted stale.
+- **Collision gap = 45 min minimum**, measured from the previous thread's last *database* activity
+  (`MAX(updated_at)`), so it holds across a restart and a late catch-up (a monthly caught up at
+  9:00 puts the weekly at 9:45, not 7:45). If serving the gap would push a thread past its own
+  deadline it is skipped and the next one is considered. A half-finished thread is resumed
+  immediately, ignoring the gap (same thread, not a new one).
+- **Claim.** `acquireThread` inserts the `horoscope_posted_log` row (`INSERT … ON CONFLICT DO
+  NOTHING`) before the first post, under a per-cadence advisory lock, and judges "same period" on
+  `period_start` ±6h rather than only the `period_key` string: the exact-phase search resolves to ~1
+  minute and can disagree about the UTC date of a phase near midnight, which would otherwise give
+  one New Moon two keys and a double post. `UNIQUE (cadence, period_key)` stays as the backstop.
+  Verified by a concurrent-claim test (6 racers → 1 winner, including racers whose keys disagree).
+- **Resumable thread.** Progress (root, `replies_done`, newest post as the next parent) is
+  checkpointed after every single post; a worker also holds a 10-min lease so an overlapping
+  process can't post the same replies. A failure releases the lease and keeps the progress, so the
+  next tick continues the same thread — it never reposts the root or a sign already up. An
+  unfinished thread past its deadline is abandoned, not resumed stale. Remaining edge: a crash
+  *between* Bluesky accepting one reply and its checkpoint write would repost that one sign.
+- **Headline log.** `recordReply` writes the reply checkpoint and that sign's headline
+  (`horoscope_headline_log`, `UNIQUE (cadence, period_key, sign)`) in one transaction;
+  `loadRecentHeadlines` returns each sign's last 3 for the cadence, newest first.
+- **Posting volume (the "budget" question):** ~13 posts per thread. A normal day is 13 (daily) + 3
+  whimsy + phenomena events; a New Moon morning is 39 horoscope posts + 3 whimsy; weekly adds one
+  more thread roughly every 7 days. Averaged: ~18 posts/day plus phenomena.
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1702,7 +1759,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | --- | --- | --- | --- |
 | 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day; `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
 | 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
-| 3 | Scheduler, queue & dedup | `horoscope_posted_log` (migration 009), claim-before-post + resumable thread progress, 7am PST / lunar-phase anchors, 30–45 min collision spacing, queue/worker, feature flag — with placeholder copy | — |
+| 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
 | 4 | Content batch A | Event frames; station (Rx reuse + direct) and ingress headline + supporting lines | Tone review |
 | 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
 | 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
@@ -1715,19 +1772,20 @@ note.
 
 **Open questions (unresolved — ask before building)**
 
-- *(Cadence anchors, collision order and gap are now all decided — see the table above.)*
-  Remaining implementation detail: whimsy's 6am–6pm window overlaps the horoscope slot, so
-  decide whether whimsy posts also keep ≥30–45 min clear of horoscope threads or may interleave.
-- **Post volume budget.** Daily thread + weekly + monthly + 3 whimsy + phenomena events — confirm
-  the daily-thread-root text and whether horoscope replies need the thread to be a single
-  atomic post job (a mid-thread failure must not repost the whole thing).
+- *(Cadence anchors, collision order, gap, daily-thread atomicity and the resumable-thread design are
+  now all decided and built — see "Session 3 implementation notes".)* Still open:
+  - **Whimsy vs. horoscope threads.** Whimsy's 6am–6pm window overlaps the horoscope slot and the two
+    schedulers don't know about each other, so a whimsy post can land between two replies of a
+    thread or a few minutes after one. Session 3 leaves them independent. If that reads badly in the
+    live dry-run (session 8), keep whimsy ≥30–45 min clear of horoscope threads by having the whimsy
+    tick consult `lastThreadActivity`.
+  - **Confirm the post volume** above (~18 posts/day average, 42 on a New Moon morning).
 - **Headline selection per sign — PROPOSAL drafted, awaiting approval** (see "Proposed headline
   ranking" below).
 - **Content authoring.** Likely needs a template/fragment library per (sign × headline type ×
   cadence); size and the review process (§9.5 voice audit, as with `/pull`/`/divine` content)
   are unscoped.
-- **New data:** a `horoscope_posted_log`-style dedup table (migration 009+) and a new BullMQ
-  queue/worker (§12.4), with its own feature flag à la `WHIMSY_ENABLED`.
+- **New data:** done in session 3 — `horoscope_posted_log` + `horoscope_headline_log` (migration 009), the `ase-horoscope` queue/worker (§12.4), flag `HOROSCOPE_ENABLED`.
 
 ---
 
@@ -1757,6 +1815,7 @@ WORKER_CONCURRENCY=5
 DAILY_READINGS_LIMIT=20
 HOURLY_READINGS_LIMIT=5
 WHIMSY_ENABLED=false
+HOROSCOPE_ENABLED=false    # §16 — keep off until the real copy (sessions 4-7) is in
 ```
 
 ### 17.2 Core Dependencies

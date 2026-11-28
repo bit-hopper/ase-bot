@@ -14,14 +14,14 @@ const JITTER_HOURS = 0.5;
 /** Floor on the computed spacing, purely to guarantee a positive delay -- not a pacing target. */
 const MIN_SPACING_HOURS = 1 / 60;
 
-function pstDateParts(date: Date): { year: number; month: number; day: number } {
+export function pstDateParts(date: Date): { year: number; month: number; day: number } {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
   const get = (type: string): number => Number(parts.find((p) => p.type === type)!.value);
   return { year: get("year"), month: get("month"), day: get("day") };
 }
 
 /** Current PST wall-clock time as a decimal hour (e.g. 14.5 = 2:30pm). */
-function pstHourOfDay(date: Date): number {
+export function pstHourOfDay(date: Date): number {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
   const get = (type: string): number => Number(parts.find((p) => p.type === type)!.value);
   const hour = get("hour");
@@ -55,7 +55,7 @@ function zoneOffsetMs(utcDate: Date, timeZone: string): number {
  *  target wall-clock numbers, measures the zone's actual offset at that guess, and corrects once.
  *  Safe with a single pass here because the only callers (6am/6pm) never land in the 1-3am window
  *  where a DST transition could make the offset itself ambiguous on the transition day. */
-function zonedWallTimeToUtc(year: number, month: number, day: number, hour: number, timeZone: string): Date {
+export function zonedWallTimeToUtc(year: number, month: number, day: number, hour: number, timeZone: string): Date {
   const guess = new Date(Date.UTC(year, month - 1, day, hour, 0));
   const offsetMs = zoneOffsetMs(guess, timeZone);
   return new Date(guess.getTime() - offsetMs);

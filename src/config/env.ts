@@ -13,6 +13,9 @@ interface AseEnv {
   /** Feature-flagged off by default — the whimsy scheduler is code-complete but hasn't been
    *  turned on for live unattended posting yet. */
   whimsyEnabled: boolean;
+  /** Feature-flagged off by default (spec §16): the horoscope scheduler is built, but its copy is
+   *  placeholder until sessions 4-7 land — never enable it live before then. */
+  horoscopeEnabled: boolean;
 }
 
 function required(name: string): string {
@@ -57,6 +60,7 @@ export function loadEnv(): AseEnv {
     dailyReadingsLimit: optionalInt("DAILY_READINGS_LIMIT", 20),
     hourlyReadingsLimit: optionalInt("HOURLY_READINGS_LIMIT", 5),
     whimsyEnabled: optionalBool("WHIMSY_ENABLED", false),
+    horoscopeEnabled: optionalBool("HOROSCOPE_ENABLED", false),
   };
 
   return cached;

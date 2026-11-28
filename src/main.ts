@@ -7,11 +7,14 @@ import { createHandleResolver } from "./atproto/handleResolver.js";
 import { startMentionListener } from "./atproto/mentionListener.js";
 import { postReplyThread } from "./atproto/postReply.js";
 import { postStandalonePost } from "./atproto/postStandalone.js";
+import { postThreadReply } from "./atproto/postThreadReply.js";
 import { loadEnv } from "./config/env.js";
 import { getPool } from "./db/client.js";
 import { createReadingQueue, enqueueReadingJob } from "./queue/queue.js";
 import { createPhenomenaQueue, schedulePhenomenaChecks } from "./queue/phenomenaQueue.js";
 import { createPhenomenaWorker } from "./queue/phenomenaWorker.js";
+import { placeholderComposer } from "./horoscope/placeholderCopy.js";
+import { startHoroscope } from "./queue/startHoroscope.js";
 import { createWhimsyQueue, seedWhimsyChainIfEmpty } from "./queue/whimsyQueue.js";
 import { createWhimsyWorker } from "./queue/whimsyWorker.js";
 import { nextWhimsyDelayMs, windowStartUtc } from "./whimsy/whimsyCadence.js";
@@ -97,6 +100,20 @@ async function main(): Promise<void> {
     console.log("Whimsy posting is disabled (WHIMSY_ENABLED is not set to true).");
   }
 
+  // Feature-flagged off by default (HOROSCOPE_ENABLED, spec §16). The composer is still the
+  // placeholder one until sessions 4-7 land, so startHoroscope warns loudly if this is switched on.
+  const horoscope = await startHoroscope({
+    enabled: env.horoscopeEnabled,
+    createConnection: createRedisClient,
+    pool,
+    composer: placeholderComposer,
+    poster: {
+      postRoot: (text) => postStandalonePost(agent, text),
+      postReply: (root, parent, text) => postThreadReply(agent, root, parent, text),
+    },
+  });
+  if (!horoscope) console.log("Horoscope posting is disabled (HOROSCOPE_ENABLED is not set to true).");
+
   const cursor = createCursorStore(cursorConnection);
   const resolveAuthorHandle = createHandleResolver(agent);
 
@@ -158,6 +175,7 @@ async function main(): Promise<void> {
     await phenomenaQueue.close();
     await whimsyWorker?.close();
     await whimsyQueue?.close();
+    await horoscope?.close();
     await queueConnection.quit();
     await workerConnection.quit();
     await rateLimitConnection.quit();
