@@ -84,9 +84,9 @@ feature — unprompted, sign-flavored one-liners in a distinct whimsical voice (
 on their own cadence rather than in reply to a mention. Code-complete and tested, but off by
 default; set `WHIMSY_ENABLED=true` to turn on live unattended posting.
 
-The daily / weekly / monthly **horoscope threads** (spec §16) are built the same way but are *not*
-ready to go live: the scheduler, dedup and resumable threads are done, while the thread copy is still
-placeholder text. Leave `HOROSCOPE_ENABLED` at `false` until the content sessions land.
+The daily / weekly / monthly **horoscope threads** (spec §16) are built the same way: complete, tested
+and live-checked on Bluesky, but off by default. Set `HOROSCOPE_ENABLED=true` to turn them on (see
+`deploy/DEPLOY.md`, "Turning on the horoscope threads").
 
 ### Running the bot
 

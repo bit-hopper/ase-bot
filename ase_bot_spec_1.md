@@ -1,6 +1,6 @@
 # Hottie — 🧚🏾‍♀️ Whimsical Astrology Bot: Implementation Specification
 
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Protocol:** AT Protocol (Bluesky / ATProto ecosystem)  
 **Bot Handle:** `@hottie.tinylil.world` (live — formerly `@ase.tinylil.world`; login uses `ASE_HANDLE`, preferably set to the DID)  
 **Engine Name:** 🧚🏾‍♀️ Whimsical Astrology Engine
@@ -9,6 +9,14 @@
 moved from `@ase.tinylil.world` to `@hottie.tinylil.world` — the DID is unchanged. The
 `app.ase.profile` lexicon id, the `ASE_*` environment variables, and the repo/directory names
 keep "ase".
+
+**v1.5.0 change note:** the **horoscope threads** (§16) are complete and live-checked: a daily (7:00am Pacific),
+weekly (each principal lunar phase) and monthly (New Moon) thread, each a root post plus a two-post reply for every
+sign (headline + supporting transit, then the tarot card layer), 25 posts per thread. They are automatic posts, not a
+command, behind the `HOROSCOPE_ENABLED` flag (default **off**; set `true` to go live). the full `help list-all` ends with a post about them (§10.6).
+Also in this release: the daily time-slot reads "Today and tonight", sign headers use the coloured emoji
+(`emojiGlyph`), and post 2 has a divider between the two cards. New migration `009_horoscope_log.sql`. The package
+version is now aligned with this document (it was an unbumped 0.1.0).
 
 **v1.4.0 change note:** commands are **no longer slash-prefixed**. A user invokes one by mentioning
 the bot and making the command the *first word* of the post — `@hottie.tinylil.world draw`, not
@@ -998,7 +1006,7 @@ Two-post thread (9 commands no longer fit the single-post form the original mock
 ```
 🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world draw' for a random card
+Try '@hottie.tinylil.world draw' to draw a random card
 
 All commands:
 
@@ -1029,16 +1037,17 @@ full reference above:
 ```
 🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world draw' for a random card
+Try '@hottie.tinylil.world draw' to draw a random card
 
 For more:
 
-set sun [sign] moon [sign] rising [sign]
-reading  — for a Sun, Moon & Rising reading
-help list-all     — to list all commands
-
-🪐 I also post horoscopes daily, weekly & monthly
+set sun [sign] e.g set sun libra
+reading — for a natal chart reading
+list-all — to list all commands
 ```
+
+The wording above is the user's (2026-11-27). Because it tells people to send `list-all` on its own, the parser
+treats a leading `list-all` as `help list-all` (§4.3), so the hint works exactly as written.
 
 ---
 
@@ -2045,7 +2054,7 @@ WORKER_CONCURRENCY=5
 DAILY_READINGS_LIMIT=20
 HOURLY_READINGS_LIMIT=5
 WHIMSY_ENABLED=false
-HOROSCOPE_ENABLED=false    # §16 — keep off until the real copy (sessions 4-7) is in
+HOROSCOPE_ENABLED=false    # §16 — the real copy is built and live-checked (v1.5.0); off by default, set true to go live
 ```
 
 ### 17.2 Core Dependencies

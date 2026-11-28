@@ -92,10 +92,10 @@ Confirm migrations landed:
 docker compose -f docker-compose.prod.yml exec postgres psql -U ase -d ase -c "select name from schema_migrations;"
 ```
 
-All 7 migration files should be listed.
+All 9 migration files should be listed (the last, `009_horoscope_log`, is the horoscope threads' tables).
 
-Real end-to-end check: from any Bluesky account, mention the bot with `/help` and confirm a
-reply arrives.
+Real end-to-end check: from any Bluesky account, mention the bot with `help` as the first word
+(`@hottie.tinylil.world help`) and confirm a reply arrives.
 
 ## 6. Reboot resilience
 
@@ -119,6 +119,25 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 `--build` rebuilds the `app` image only if something changed; Postgres/Redis data volumes are
 untouched.
+
+## Turning on the horoscope threads
+
+The daily / weekly / monthly horoscope threads (spec §16) ship **off**. To go live, set
+`HOROSCOPE_ENABLED=true` in `~/ase-bot/.env` and restart the app only:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --force-recreate app
+docker compose -f docker-compose.prod.yml logs -f app
+```
+
+- A thread is 25 posts (a root plus two per sign). Daily threads go out at 7:00am Pacific; weekly and monthly
+  at each lunar phase. If you switch it on inside a period's grace window (daily 6h after 7:00am, weekly and
+  monthly 36h after the phase), that period posts immediately, so pick the moment on purpose.
+- Whimsy posts keep 30 minutes clear of any horoscope thread automatically.
+- To turn them off again: set it back to `false` and recreate `app`. A half-finished thread resumes from the
+  exact post it reached if you turn them back on within its grace window; past it, it is abandoned, not posted stale.
+- Log in with the DID as `ASE_HANDLE`, and note Bluesky allows only about 10 logins per 24 hours, so avoid a
+  restart loop.
 
 ## CLI-equivalent for step 1 (if you have the AWS CLI configured)
 
