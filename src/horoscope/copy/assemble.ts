@@ -1,4 +1,4 @@
-import { monochromeGlyph } from "../../data/zodiac.js";
+import { emojiGlyph } from "../../data/zodiac.js";
 import { titleCase } from "../../output/textUtils.js";
 import type { Cadence, HoroscopeSelection } from "../types.js";
 import { adviceLineFor } from "./adviceLine.js";
@@ -21,9 +21,9 @@ import { pickConnector, renderEventFrame } from "./frames.js";
 /** Every sign's reply is this many posts. */
 export const POSTS_PER_SIGN = 2;
 
-/** The header line of post 1: a monochrome sign glyph (U+FE0E) and the sign's name. */
+/** The header line of post 1: the sign's colour-emoji glyph (U+FE0F) and the sign's name. */
 export function renderSignHeader(sign: HoroscopeSelection["sign"]): string {
-  return `${monochromeGlyph(sign)} ${titleCase(sign)}`;
+  return `${emojiGlyph(sign)} ${titleCase(sign)}`;
 }
 
 /** The seed that picks a sign's supporting connector: stable across a restart, varies by sign and by thread. */

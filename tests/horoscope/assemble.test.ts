@@ -2,10 +2,10 @@ import { constants } from "sweph";
 import { describe, expect, it } from "vitest";
 import { majorArcanaByPlanet } from "../../src/data/majorArcana.js";
 import { PLANETS, ZODIAC_SIGNS } from "../../src/data/types.js";
-import { monochromeGlyph } from "../../src/data/zodiac.js";
+import { emojiGlyph } from "../../src/data/zodiac.js";
 import { horoscopeComposer } from "../../src/horoscope/composer.js";
 import { POSTS_PER_SIGN, renderSignHeader, renderSignPost, renderSignReply } from "../../src/horoscope/copy/assemble.js";
-import { renderCardsPost } from "../../src/horoscope/copy/cards.js";
+import { CARD_DIVIDER, renderCardsPost } from "../../src/horoscope/copy/cards.js";
 import { renderEventFrame, SUPPORTING_CONNECTORS } from "../../src/horoscope/copy/frames.js";
 import { adviceLineFor } from "../../src/horoscope/copy/adviceLine.js";
 import { renderThreadRoot, rootSkyFrom } from "../../src/horoscope/copy/threadRoot.js";
@@ -42,7 +42,7 @@ describe("reply assembler: layout", () => {
   it("post 1 is header, headline sentence + advice, then the supporting sentence + advice, one per line", () => {
     const post = renderSignPost(selectionOf({ headline, supporting }), "2026-12-01", "Meanwhile");
     expect(post.split("\n")).toEqual([
-      "♍︎ Virgo",
+      "♍️ Virgo",
       `Today and tonight, your ruling planet Mercury enters Virgo, your own sign. ${adviceLineFor(headline).headline}`,
       `Meanwhile, Venus is moving through Leo. ${adviceLineFor(supporting).supporting}`, // short frame: no time-slot, no house tail
     ]);
@@ -70,10 +70,11 @@ describe("reply assembler: layout", () => {
     expect(reply[1]!.endsWith(" 🪐")).toBe(true);
   });
 
-  it("the header glyph is the monochrome one (U+FE0E) for every sign", () => {
+  it("the header glyph is the colour-emoji one (U+FE0F) for every sign, never the monochrome one", () => {
     for (const sign of ZODIAC_SIGNS) {
-      expect(renderSignHeader(sign)).toBe(`${monochromeGlyph(sign)} ${sign[0]!.toUpperCase()}${sign.slice(1)}`);
-      expect(renderSignHeader(sign)).toContain("︎");
+      expect(renderSignHeader(sign)).toBe(`${emojiGlyph(sign)} ${sign[0]!.toUpperCase()}${sign.slice(1)}`);
+      expect(renderSignHeader(sign)).toContain("️");
+      expect(renderSignHeader(sign)).not.toContain("︎");
     }
   });
 });
@@ -185,7 +186,8 @@ describe("reply assembler: real skies", () => {
 
           // Card names are proper nouns, not authored copy ("Wheel of Fortune" would trip the "fortune" pattern)
           const authored = (post: string) => post.replace(sel.majorCard.name, "").replace(sel.minorDecanCard.cardName, "");
-          for (const post of [post1, post2]) {
+          expect(post2.split("\n"), label).toContain(CARD_DIVIDER); // the line between the two cards
+          for (const post of [post1, post2.replace(`\n${CARD_DIVIDER}\n`, "\n")]) {
             expect(graphemes(post), label).toBeLessThanOrEqual(LIMIT);
             expect(post, label).not.toMatch(/[{}—]|\s{2,}|,,|\.\.|\s[,.;]|undefined|NaN|\bruler\b/);
             for (const pattern of FORBIDDEN_PATTERNS) expect(authored(post), `${label} matched ${pattern}`).not.toMatch(pattern);

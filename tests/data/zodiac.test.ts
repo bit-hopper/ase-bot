@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monochromeGlyph, oppositeSign, squareSigns, ZODIAC } from "../../src/data/zodiac.js";
+import { emojiGlyph, monochromeGlyph, oppositeSign, squareSigns, ZODIAC } from "../../src/data/zodiac.js";
 
 describe("ZODIAC", () => {
   it("has all 12 signs with element and modality", () => {
@@ -10,6 +10,13 @@ describe("ZODIAC", () => {
     for (const sign of Object.keys(ZODIAC) as Array<keyof typeof ZODIAC>) {
       expect(monochromeGlyph(sign)).toBe(`${ZODIAC[sign].glyph}\uFE0E`);
       expect(monochromeGlyph(sign)).toHaveLength(2);
+    }
+  });
+
+  it("emojiGlyph appends the emoji-presentation selector (U+FE0F) to every sign's glyph (horoscope headers)", () => {
+    for (const sign of Object.keys(ZODIAC) as Array<keyof typeof ZODIAC>) {
+      expect(emojiGlyph(sign)).toBe(`${ZODIAC[sign].glyph}️`);
+      expect(emojiGlyph(sign)).toHaveLength(2);
     }
   });
 

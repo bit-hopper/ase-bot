@@ -72,6 +72,16 @@ export function monochromeGlyph(sign: ZodiacSign): string {
   return ZODIAC[sign].glyph + TEXT_PRESENTATION_SELECTOR;
 }
 
+/** U+FE0F (VARIATION SELECTOR-16): asks for the colour emoji rendering of the preceding character. */
+export const EMOJI_PRESENTATION_SELECTOR = "️";
+
+/** The sign's glyph in explicit colour-emoji form (glyph + U+FE0F). Horoscope headers use this (user, 2026-11-27: the
+ *  coloured signs sit well beside the tarot card emoji). The bare characters already default to colour on most
+ *  platforms; the selector just makes it explicit everywhere. Still never written into `ZODIAC[sign].glyph`. */
+export function emojiGlyph(sign: ZodiacSign): string {
+  return ZODIAC[sign].glyph + EMOJI_PRESENTATION_SELECTOR;
+}
+
 export function oppositeSign(sign: ZodiacSign): ZodiacSign {
   const order = (ZODIAC[sign].order + 6) % 12;
   return ZODIAC_SIGNS[order]!;

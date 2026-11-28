@@ -1534,7 +1534,8 @@ start of each session and mark items done as they ship.
    (bare glyphs — decided 2026-11-27 after briefly extending it), as are `/chart`, `/sign` and
    `/check`'s planet glyphs. `ZODIAC[sign].glyph` stays bare because the bio parser matches
    user-typed glyphs against it. **Still to verify on a live Bluesky post** that clients honour
-   U+FE0E. The horoscope sign headers (session 7) will use `monochromeGlyph` too.
+   U+FE0E. (Confirmed on a live post 2026-11-27, but see §16 "Session 8 notes": the **horoscope** headers did NOT end up
+   using `monochromeGlyph`; the user chose the coloured emoji for those, via `emojiGlyph`. `/reading` is unchanged.)
 4. **Grounding — no change.** `/reading`'s Ground axis already anchors on
    `natal.rising ?? natal.sun` (§6.9, `bigThreeSelection.ts`); the Moon drives the separate Mood
    axis (§6.8). The "use Rising instead of Moon" request was confirmed to be based on a
@@ -1763,6 +1764,8 @@ Pure data + a pure renderer; nothing is wired into the placeholder composer yet 
   🔥 Eight of Wands · Mercury at 3°15' Sagittarius, 1st decan
   Swift movement and quick alignment. 🪐
   ```
+  (A divider line of 14 em-dashes now sits between the two cards, and the header glyph is the coloured emoji; see
+  "Session 8 notes".)
   Why always 2: card meanings are long. Measured over every real combination (~5.3M, sign → ruling
   planet and house tied together): a names-only tarot line overflowed one post 0.06% of the time, +emoji
   and degree ~8%, +a short meaning ~33%, +meaning for both cards ~98%. Each post is proven ≤ 300
@@ -1895,15 +1898,26 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   thread per cadence went out on `@hottie.tinylil.world` (root + one sign's two posts = 9 posts: daily/Virgo,
   monthly/Aquarius, weekly/Cancer), was screenshotted on bsky.app, then **all 9 were deleted** (confirmed gone from the
   repo and from the AppView). Results:
-  - **U+FE0E works:** `♍︎ Virgo` and `♒︎ Aquarius` render as monochrome text-style glyphs in the web client, not the
+  - **U+FE0E works:** `♍︎ Virgo` and `♒︎ Aquarius` rendered as monochrome text-style glyphs in the web client, not the
     coloured emoji form. (Checked on bsky.app web / Chrome on Windows only; the iOS and Android apps use their own
-    fonts and were not checked.)
+    fonts and were not checked.) **Decision (user, 2026-11-27): use the coloured emoji instead**, since they sit well
+    beside the tarot card emoji. Horoscope headers now use `emojiGlyph(sign)` (glyph + U+FE0F, in `zodiac.ts`);
+    `monochromeGlyph` stays for `/reading`, which is unchanged (that call is still open if the user wants both
+    to match).
   - **Card emoji and 🪐 render in colour** (🗼 🪙 📯 ⚔️ and the planet), at the same size as the text; no line wrapped
     awkwardly in a ~700px column, and no post was rejected by the 300-grapheme limit.
   - **Threading is right:** Bluesky shows each as a 3-post thread (1/3, 2/3, 3/3), reply chain intact, each reply
     pointing at the root.
   - **The test posts were visible for ~1.5 minutes and a real account liked the weekly root**, so live checks on
     this account are not private; keep them to the minimum.
+- **Card divider (user, 2026-11-27).** Post 2 now has a line between the two cards: `CARD_DIVIDER` in `cards.ts`, 14
+  em-dashes. The user sketched 22, but Bluesky's font (Inter) sets an em-dash one em wide, so 22 is 352px at the 16px
+  post size and would wrap on a phone, while 14 is 224px. Checked at a 290px phone-width column and on the live post:
+  it stays one unbroken line. The em-dash ban applies to authored prose; the divider is the one deliberate exception,
+  and the tests strip it before linting. Adds 15 graphemes to post 2; the every-combination budget still passes.
+- **Real full-thread check (user-approved, 2026-11-27).** A complete real daily (root + 24 replies = 25 posts) was posted
+  on `@hottie.tinylil.world` so the repeated cards could be seen live; Bluesky shows it as one thread, 1/25 to 25/25.
+  Left up at the user's request until they have looked (delete with the throwaway script's `delete` mode).
 - **Finding for the go-live decision: repeated card posts within one thread.** Cards come from the *headline planet*,
   and on a real day one transiting planet leads many signs: the Fri Nov 27 daily shows Mars' Tower + Eight of
   Pentacles post on 6 of 12 signs' replies, the weekly the same Mars cards on 8, the monthly the Sun's cards on 5.
@@ -1931,7 +1945,7 @@ richer supporting lines (~80 before them), because most pieces already exist:
 
 | Piece | Content | Source | New authoring |
 | --- | --- | --- | --- |
-| Header | `♊︎ Gemini` | `zodiac.ts` glyph + U+FE0E | 0 |
+| Header | `♊️ Gemini` (coloured emoji; was monochrome U+FE0E until the session 8 decision) | `zodiac.ts` glyph + U+FE0F (`emojiGlyph`) | 0 |
 | Event frame | ~9 sentence templates, one per event kind: ruling-planet event (always the full words "your ruling planet"), ingress, station Rx/direct, occupancy, aspect, phase/eclipse, Moon-in-sign, ruler-house fallback — with a cadence time-slot ("today" / "this week" / "this lunar cycle") so one frame serves all 3 cadences | code | ~9 frames |
 | House phrase | "…, your house of {partnerships}" — the 12 `houseOf(sign, planetSign)` domain names | `houseDomains.ts` names | 0 (reuse) |
 | Headline advice line | one second-person action line per (planet × event kind) | Rx stations reuse `PLANET_RETROGRADE_NOTE` (8, re-audited); new: direct station 8, ingress 9, occupancy 9, aspect harmonious/challenging 9×2 | ~44 |
@@ -1959,7 +1973,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
   permutations — and assert ≤ 300 graphemes (`Intl.Segmenter`) at the worst case, not a sample.
 - Seam checks: supporting line must be a *different* planet/event than the headline; no doubled
   connectors; no repeated stock phrase between headline and supporting line.
-- Glyph check: every horoscope sign header carries U+FE0E; verify rendering on a live Bluesky post.
+- Glyph check: every horoscope sign header carries U+FE0F (coloured emoji; changed from U+FE0E 2026-11-27); verified on a live Bluesky post.
 - Process: author in batches → tone pass → user sign-off (as with `/pull` and `/divine`) →
   live-sample real output before calling it done.
 - Cancer/Leo wrinkle — **agreed 2026-11-27, no change**: Cancer's ruling planet is the Moon and

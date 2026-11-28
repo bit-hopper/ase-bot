@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EclipseKind } from "../../src/astro/eclipses.js";
 import { NOTABLE_MOON_PHASES } from "../../src/astro/moonPhaseExact.js";
 import { PLANETS, RETROGRADE_CAPABLE_PLANETS, ZODIAC_SIGNS, type Planet } from "../../src/data/types.js";
-import { monochromeGlyph } from "../../src/data/zodiac.js";
+import { emojiGlyph } from "../../src/data/zodiac.js";
 import { titleCase } from "../../src/output/textUtils.js";
 import { adviceLineFor } from "../../src/horoscope/copy/adviceLine.js";
 import { ASPECT_LINES, aspectLine, type AspectTone } from "../../src/horoscope/copy/aspects.js";
@@ -253,7 +253,7 @@ describe("horoscope copy batches A + B + C: 300-grapheme budget for post 1 (head
     let combos = 0;
 
     for (const addressee of ZODIAC_SIGNS) {
-      const header = graphemes(`${monochromeGlyph(addressee)} ${titleCase(addressee)}`);
+      const header = graphemes(`${emojiGlyph(addressee)} ${titleCase(addressee)}`);
       const candidates = candidatesFor(addressee);
 
       // Longest supporting sentence once `exclude` has been used as the headline planet.

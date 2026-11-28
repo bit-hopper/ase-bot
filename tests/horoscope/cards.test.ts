@@ -10,6 +10,7 @@ import {
   majorCardOwnerLabel,
   MAJOR_CARD_EMOJI,
   MAJOR_CARD_GLOSS,
+  CARD_DIVIDER,
   minorCardLines,
   MINOR_CARD_GLOSS,
   possessive,
@@ -133,6 +134,7 @@ describe("renderCardsPost", () => {
       [
         "🪄 The Magician · Mercury's card",
         "Focused will and clear intent turn ideas into action.",
+        "——————————————",
         "🔥 Eight of Wands · Mercury at 3°15' Sagittarius, 1st decan",
         "Swift movement and quick alignment. 🪐",
       ].join("\n"),
@@ -196,7 +198,7 @@ describe("renderCardsPost", () => {
         for (const decan of DECAN_MATRIX) {
           for (const planet of PLANETS) {
             const [minorTitle, minorGloss] = minorCardLines(decan, { planet, degreeInSign: decan.degreeEnd - 0.001 });
-            const text = [majorTitle, majorGloss, minorTitle, `${minorGloss} 🪐`].join("\n");
+            const text = [majorTitle, majorGloss, CARD_DIVIDER, minorTitle, `${minorGloss} 🪐`].join("\n");
             if (graphemes(text) > worst) {
               worst = graphemes(text);
               worstText = text;
@@ -218,7 +220,7 @@ describe("renderCardsPost", () => {
         for (const sel of selectHoroscopes(scan, cadence, NO_RECENT_HEADLINES)) {
           const post = renderCardsPost(sel);
           expect(post, `${day} ${cadence} ${sel.sign}`).toMatch(
-            /^\S+ [^\n]+\n[^\n]+\.\n\S+ [^\n]+ · [^\n]+ at \d+°(\d\d')? [A-Z][a-z]+, (1st|2nd|3rd) decan\n[^\n]+\. 🪐$/u,
+            /^\S+ [^\n]+\n[^\n]+\.\n—{14}\n\S+ [^\n]+ · [^\n]+ at \d+°(\d\d')? [A-Z][a-z]+, (1st|2nd|3rd) decan\n[^\n]+\. 🪐$/u,
           );
           // the placement shown is the decan the card was routed from
           expect(post).toContain(`${sel.minorDecanCard.cardName} · `);

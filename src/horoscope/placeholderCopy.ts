@@ -1,4 +1,4 @@
-import { monochromeGlyph } from "../data/zodiac.js";
+import { emojiGlyph } from "../data/zodiac.js";
 import { titleCase } from "../output/textUtils.js";
 import type { HoroscopeComposer } from "./composer.js";
 
@@ -17,7 +17,7 @@ export const placeholderComposer: HoroscopeComposer = {
   composeReply(selection) {
     const { sign, headline, majorCard, minorDecanCard } = selection;
     return [
-      `${monochromeGlyph(sign)} ${titleCase(sign)}\n[placeholder] ${titleCase(headline.planet)} · ${headline.kind}`,
+      `${emojiGlyph(sign)} ${titleCase(sign)}\n[placeholder] ${titleCase(headline.planet)} · ${headline.kind}`,
       `[placeholder] ${majorCard.name} · ${minorDecanCard.cardName} 🪐`,
     ];
   },
