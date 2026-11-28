@@ -1808,6 +1808,37 @@ Code map: `src/horoscope/copy/` `occupancies.ts`, `aspects.ts`, `lunations.ts` (
   reaches the sign it enters; occupancy / phase / eclipse / Moon-in-sign are always in the reader's own sign;
   an aspect needs a sign 2, 3, 4 or 6 away. This replaced the batch-A-only budget test.
 
+**Session 6 implementation notes (shipped 2026-11-27, signed off)**
+
+Code map: `src/horoscope/copy/houseFallbacks.ts` (ruler-house fallback lines), `threadRoot.ts` (root openers +
+helpers); `adviceLine.ts` now returns a line for every candidate kind (the "session 6" throw is gone);
+`frames.ts` exports `seededIndex(seed, count)`, the FNV-1a hash `pickConnector` was already using.
+
+- **Ruler-house fallback: 10 headline + supporting pairs, keyed by planet only** (every body rules some sign:
+  Moon = Cancer, Sun = Leo, Pluto = Scorpio, ...). They describe the planet's *style*, never its sign or house,
+  so one line serves all 12 houses ("Today, your ruling planet Mercury is in Scorpio, your house of work and
+  routines. Your mind is alert and curious; follow its best questions."). The fallback only fires when nothing
+  else scored, so there is no supporting candidate and the `supporting` text is **not rendered today**; it
+  exists so the line has the same shape as every other. Guards cover it like batches A + B (cross-batch
+  four-word / three-word phrase checks, positive-voice check, exact post-1 budget over all 12 × 12 placements).
+- **Thread roots: 4 variants per cadence**, slots `{date}` (day or span), `{moon}` ("a Waxing Gibbous Moon in
+  Virgo") and `{sun}` ("the Sun in Sagittarius"). Every variant carries a date and the Moon, speaks to the whole
+  zodiac, points down the thread ("below" / "thread" / "replies") and closes with 🪐. The daily's first opener is
+  "Hello hotties." (user). One post, longest ≈ 175 graphemes; a test prices every variant on every date of the year.
+- **Dates (user): three-letter abbreviations on the Pacific calendar**: "Fri, Nov 27" for a daily; "Nov 27 to
+  Dec 4" for a span, with the month said once when both ends share it ("Dec 8 to 16").
+- **Variant choice is a pure function of the window, never random** (a resumed thread rebuilds the same root).
+  Dailies rotate by day number, so each opener returns every 4th day and consecutive days never repeat (user
+  confirmed). Weekly and monthly windows are irregular, so they hash their start date via `seededIndex`; the same
+  opener can occasionally land twice in a row.
+- **Sky summary:** `rootSkyFrom(cadence, sun, moon)` turns two positions (the scan's `startPositions` carry them)
+  into `{ sunSign, moonSign, moonPhase }`. A daily uses the ordinary 8-phase table; weekly and monthly windows open
+  *on* a principal phase but the exact-phase search is only good to ~1 minute, so their elongation snaps to the
+  nearest principal phase (otherwise 359.99° would read "Dark Moon"). The root renders from that struct, so
+  the session 7 composer owes `composeRoot` one ephemeris lookup at `window.start`.
+- **Open for session 7:** `placeholderComposer.composeRoot` is still the placeholder; wire `renderThreadRoot`
+  in with the real assembler.
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1861,7 +1892,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
 | 4 ✅ | Content batch A + card layer — **DONE 2026-11-27** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; **card layer** `cards.ts` (22 Major + 36 decan glosses, emoji, exact degree + decan, `renderCardsPost` = post 2 of each sign's reply); `tests/horoscope/{copy,cards}.test.ts` (voice lint + exact per-post budget enumeration) | Tone review (batch A done; card glosses awaiting sign-off) |
 | 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
-| 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
+| 6 ✅ | Content batch C — **DONE 2026-11-27, signed off** (see "Session 6 implementation notes") | `src/horoscope/copy/`: ruler-house fallback lines (10, planet-keyed) in `houseFallbacks.ts`; thread-root openers (4 × 3 cadences) + sky/date helpers in `threadRoot.ts`; connector openers were already done in session 5; `tests/horoscope/threadRoot.test.ts` (764 tests overall) | Tone review (done) |
 | 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |
 | 8 | Live verification | Dry-run real threads, screenshot to check U+FE0E on Bluesky, sample every cadence, then enable the flag | Go-live decision |
 

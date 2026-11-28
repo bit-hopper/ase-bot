@@ -69,13 +69,18 @@ export const LONGEST_CONNECTOR = [...SUPPORTING_CONNECTORS].sort((a, b) => b.len
  * restart, varies from sign to sign and thread to thread.
  */
 export function pickConnector(seed: string): (typeof SUPPORTING_CONNECTORS)[number] {
+  return SUPPORTING_CONNECTORS[seededIndex(seed, SUPPORTING_CONNECTORS.length)]!;
+}
+
+/** Deterministic index in [0, count) for a seed (the FNV-1a hash `pickConnector` has always used). Never random. */
+export function seededIndex(seed: string, count: number): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
     hash ^= seed.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
   hash = (hash ^ (hash >>> 15)) >>> 0; // fold the high bits down before taking the remainder
-  return SUPPORTING_CONNECTORS[hash % SUPPORTING_CONNECTORS.length]!;
+  return hash % count;
 }
 
 /**

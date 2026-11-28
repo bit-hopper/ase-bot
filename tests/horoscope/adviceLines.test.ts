@@ -10,6 +10,7 @@ import { houseOf } from "../../src/reading/houseSystem.js";
 import { adviceLineFor } from "../../src/horoscope/copy/adviceLine.js";
 import { ASPECT_LINES, aspectLine, type AspectTone } from "../../src/horoscope/copy/aspects.js";
 import { LONGEST_CONNECTOR, renderEventFrame } from "../../src/horoscope/copy/frames.js";
+import { HOUSE_FALLBACK_LINES, houseFallbackLine } from "../../src/horoscope/copy/houseFallbacks.js";
 import { ingressLine } from "../../src/horoscope/copy/ingresses.js";
 import { ECLIPSE_LINES, PHASE_LINES } from "../../src/horoscope/copy/lunations.js";
 import { MOON_IN_SIGN_LINES } from "../../src/horoscope/copy/moonInSign.js";
@@ -25,7 +26,7 @@ import { FORBIDDEN_PATTERNS, graphemes, makeCandidate, SIGN_NAMES } from "./copy
 
 const TEST_FLAGS = constants.SEFLG_MOSEPH | constants.SEFLG_SPEED;
 
-// ---- the whole authored library (batches A + B), flattened ---------------------------------------
+// ---- the whole authored library (batches A + B + C), flattened ---------------------------------------
 
 interface Line {
   id: string;
@@ -33,12 +34,12 @@ interface Line {
   planet: Planet;
   role: "headline" | "supporting";
   text: string;
-  batch: "A" | "B";
+  batch: "A" | "B" | "C";
 }
 
 function catalog(): Line[] {
   const lines: Line[] = [];
-  const add = (id: string, planet: Planet, batch: "A" | "B", advice: AdviceLine) => {
+  const add = (id: string, planet: Planet, batch: "A" | "B" | "C", advice: AdviceLine) => {
     lines.push({ id: `${id}/headline`, planet, role: "headline", text: advice.headline, batch });
     lines.push({ id: `${id}/supporting`, planet, role: "supporting", text: advice.supporting, batch });
   };
@@ -56,14 +57,16 @@ function catalog(): Line[] {
   for (const phase of NOTABLE_MOON_PHASES) add(`phase/${phase}`, "moon", "B", PHASE_LINES[phase]);
   for (const eclipse of ["lunar", "solar"] as EclipseKind[]) add(`eclipse/${eclipse}`, eclipse === "lunar" ? "moon" : "sun", "B", ECLIPSE_LINES[eclipse]);
   for (const sign of ZODIAC_SIGNS) add(`moon_in_sign/${sign}`, "moon", "B", MOON_IN_SIGN_LINES[sign]);
+  for (const planet of PLANETS) add(`${planet}/house_fallback`, planet, "C", houseFallbackLine(planet));
   return lines;
 }
 
 const batchB = () => catalog().filter((l) => l.batch === "B");
+const batchBC = () => catalog().filter((l) => l.batch !== "A");
 
 // ---- completeness -------------------------------------------------------------------------------
 
-describe("horoscope copy batch B: completeness", () => {
+describe("horoscope copy batches B + C: completeness", () => {
   it("has the agreed counts: 9 occupancy, 18 aspect (2 tones × 9), 4 phases, 2 eclipses, 12 Moon-in-sign", () => {
     expect(Object.keys(OCCUPANCY_LINES)).toHaveLength(9);
     expect(Object.keys(ASPECT_LINES.harmonious)).toHaveLength(9);
@@ -74,13 +77,18 @@ describe("horoscope copy batch B: completeness", () => {
     expect(batchB()).toHaveLength(2 * (9 + 18 + 4 + 2 + 12));
   });
 
+  it("batch C: one ruler-house fallback line per body (all ten can rule a sign), planet-keyed", () => {
+    expect(Object.keys(HOUSE_FALLBACK_LINES).sort()).toEqual([...PLANETS].sort());
+    expect(catalog().filter((l) => l.batch === "C")).toHaveLength(2 * 10);
+  });
+
   it("every line has non-empty text, and the Moon is refused where it has no candidate (occupancy, aspect)", () => {
     for (const { id, text } of catalog()) expect(text.trim().length, id).toBeGreaterThan(0);
     expect(() => occupancyLine("moon")).toThrow();
     expect(() => aspectLine("moon", "harmonious")).toThrow();
   });
 
-  it("adviceLineFor covers every candidate kind the engine can emit, and says so loudly for house_fallback", () => {
+  it("adviceLineFor covers every candidate kind the engine can emit, house_fallback included", () => {
     for (const planet of PLANETS) expect(adviceLineFor(makeCandidate({ kind: "ingress", planet, fromSign: "aries" }))).toEqual(ingressLine(planet));
     expect(adviceLineFor(makeCandidate({ kind: "station", planet: "venus", direction: "retrograde" }))).toEqual(stationLine("venus", "retrograde"));
     expect(adviceLineFor(makeCandidate({ kind: "occupancy", planet: "saturn" }))).toEqual(OCCUPANCY_LINES.saturn);
@@ -89,7 +97,7 @@ describe("horoscope copy batch B: completeness", () => {
     expect(adviceLineFor(makeCandidate({ kind: "phase", planet: "moon", phase: "full_moon" }))).toEqual(PHASE_LINES.full_moon);
     expect(adviceLineFor(makeCandidate({ kind: "eclipse", planet: "sun", eclipse: "solar" }))).toEqual(ECLIPSE_LINES.solar);
     expect(adviceLineFor(makeCandidate({ kind: "moon_in_sign", planet: "moon", planetSign: "virgo" }))).toEqual(MOON_IN_SIGN_LINES.virgo);
-    expect(() => adviceLineFor(makeCandidate({ kind: "house_fallback", planet: "venus" }))).toThrow(/session 6/);
+    for (const planet of PLANETS) expect(adviceLineFor(makeCandidate({ kind: "house_fallback", planet }))).toEqual(HOUSE_FALLBACK_LINES[planet]);
   });
 
   it("the four aspect names map onto the two tones exactly as ranking.ts does", () => {
@@ -100,7 +108,7 @@ describe("horoscope copy batch B: completeness", () => {
 
 // ---- voice lint ---------------------------------------------------------------------------------
 
-describe("horoscope copy batch B: voice lint (spec §9.5 / §16 guards)", () => {
+describe("horoscope copy batches B + C: voice lint (spec §9.5 / §16 guards)", () => {
   it("no line trips a forbidden pattern (clinical, Victorian, fatalistic, certainty, medical/financial advice)", () => {
     for (const { id, text } of catalog()) {
       for (const pattern of FORBIDDEN_PATTERNS) expect(text, `${id}: "${text}" matched ${pattern}`).not.toMatch(pattern);
@@ -127,9 +135,9 @@ describe("horoscope copy batch B: voice lint (spec §9.5 / §16 guards)", () => 
     }
   });
 
-  it("batch B is positive and present-tense: invitations, not warnings (no negations or doom words)", () => {
+  it("batches B and C are positive and present-tense: invitations, not warnings (no negations or doom words)", () => {
     const negative = /\b(don't|do not|doesn't|never|stop|avoid|fail\w*|lose|loss|bad|worst|wrong|can't|cannot|no one|nothing|without|resurface\w*)\b/i;
-    for (const { id, text } of batchB()) expect(text, `${id}: "${text}"`).not.toMatch(negative);
+    for (const { id, text } of batchBC()) expect(text, `${id}: "${text}"`).not.toMatch(negative);
   });
 
   it("lines are brief: headline ≤ 66 graphemes, supporting ≤ 40", () => {
@@ -155,7 +163,7 @@ function ngrams(text: string, n: number): Set<string> {
   return out;
 }
 
-describe("horoscope copy batches A + B: no repeats", () => {
+describe("horoscope copy batches A + B + C: no repeats", () => {
   it("no case-insensitive duplicate line anywhere in the library", () => {
     const seen = new Map<string, string>();
     for (const { id, text } of catalog()) {
@@ -196,7 +204,7 @@ describe("horoscope copy batches A + B: no repeats", () => {
 
 // ---- real skies ---------------------------------------------------------------------------------
 
-describe("horoscope copy batches A + B: real engine output", () => {
+describe("horoscope copy batches A + B + C: real engine output", () => {
   it("every real headline and supporting candidate across sample skies has advice, and renders cleanly with it", () => {
     let checked = 0;
     for (const day of ["2026-01-15", "2026-03-20", "2026-06-29", "2026-08-12", "2026-10-24", "2026-11-27"]) {
@@ -205,7 +213,6 @@ describe("horoscope copy batches A + B: real engine output", () => {
         const days = cadence === "daily" ? 1 : cadence === "weekly" ? 7 : 29;
         const scan = scanWindow({ start, end: new Date(start.getTime() + days * 86_400_000) }, TEST_FLAGS);
         for (const sel of selectHoroscopes(scan, cadence, NO_RECENT_HEADLINES)) {
-          if (sel.headline.kind === "house_fallback") continue; // session 6
           const headline = `${renderEventFrame(sel.headline, cadence, "full")} ${adviceLineFor(sel.headline).headline}`;
           const supporting = sel.supporting ? `${renderEventFrame(sel.supporting, cadence, "short")} ${adviceLineFor(sel.supporting).supporting}` : null;
           for (const text of [headline, supporting]) {
@@ -277,10 +284,12 @@ function candidatesFor(addressee: ZodiacSign): Candidate[] {
   make("moon", addressee, { kind: "eclipse", eclipse: "lunar" });
   make("sun", addressee, { kind: "eclipse", eclipse: "solar" });
   make("moon", addressee, { kind: "moon_in_sign" });
+  // The ruler-house fallback: the sign's ruling planet, wherever it sits (any of the 12 signs → any of the 12 houses).
+  for (const planetSign of ZODIAC_SIGNS) make(ruler, planetSign, { kind: "house_fallback" });
   return out;
 }
 
-describe("horoscope copy batches A + B: 300-grapheme budget for post 1 (header + headline + supporting)", () => {
+describe("horoscope copy batches A + B + C: 300-grapheme budget for post 1 (header + headline + supporting)", () => {
   it("fits in every sign × headline × cadence × supporting combination, for every candidate kind with a line", () => {
     const NEWLINES = 2; // header / headline / supporting
     let worst = 0;
