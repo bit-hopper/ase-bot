@@ -89,6 +89,12 @@ export function isNewMoonDay(date: Date, calcFlags: number = DEFAULT_CALC_FLAGS)
 export interface WhimsyDelayOptions {
   /** Test seam — defaults to the real ephemeris-backed isNewMoonDay. */
   isNewMoonDay?: (date: Date) => boolean;
+  /**
+   * The tick was held back (e.g. to keep clear of a horoscope thread): if there is still quota and
+   * `now + retryAfterMs` is still inside today's window, try again that soon instead of spacing the
+   * post hours out.
+   */
+  retryAfterMs?: number;
 }
 
 /** Delay until the next 6am window that is not a New Moon day (never more than a few iterations:
@@ -129,6 +135,10 @@ export function nextWhimsyDelayMs(now: Date, postsToday: number, options: Whimsy
   }
   if (beforeWindow) {
     return windowStartUtc(now).getTime() - now.getTime();
+  }
+
+  if (options.retryAfterMs !== undefined && nowPstHour + options.retryAfterMs / 3_600_000 < WINDOW_END_HOUR) {
+    return options.retryAfterMs;
   }
 
   const remainingSlots = POSTS_PER_DAY - postsToday;

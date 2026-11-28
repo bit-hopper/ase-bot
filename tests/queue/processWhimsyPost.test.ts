@@ -89,6 +89,30 @@ describe("processWhimsyPost", () => {
     }
   });
 
+  it("holds off while a horoscope thread is under way: posts nothing, logs nothing, retries in minutes", async () => {
+    const { deps, posted, queue } = makeDeps({ isClearOfHoroscope: async () => false });
+    try {
+      await processWhimsyPost(deps);
+      expect(posted).toHaveLength(0);
+      const logRows = await pool.query("SELECT COUNT(*) FROM whimsy_post_log");
+      expect(Number(logRows.rows[0]!.count)).toBe(0); // the held-back post doesn't eat the daily cap
+      const [job] = await queue.getDelayed();
+      expect(job!.opts.delay).toBe(5 * 60_000);
+    } finally {
+      await queue.close();
+    }
+  });
+
+  it("posts normally when the horoscope check says clear", async () => {
+    const { deps, posted, queue } = makeDeps({ isClearOfHoroscope: async () => true });
+    try {
+      await processWhimsyPost(deps);
+      expect(posted).toHaveLength(1);
+    } finally {
+      await queue.close();
+    }
+  });
+
   it("does not repeat the immediately-preceding sign", async () => {
     await recordWhimsyPost(pool, { sign: "leo", directive: "buy new socks", punchline: null });
 

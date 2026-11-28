@@ -196,3 +196,24 @@ describe("nextWhimsyDelayMs on New Moon days", () => {
     expect(pstHour(fire)).toBeCloseTo(6, 1);
   });
 });
+
+describe("nextWhimsyDelayMs when a tick was held back (retryAfterMs)", () => {
+  const retry = 5 * 60_000;
+
+  it("retries soon, in the window, with quota left — instead of spacing the post hours out", () => {
+    const now = new Date("2026-02-10T15:05:00Z"); // 7:05am PST
+    expect(nextWhimsyDelayMs(now, 0, { ...NO_NEW_MOON, retryAfterMs: retry })).toBe(retry);
+  });
+
+  it("does not retry past 6pm — falls back to the normal rules", () => {
+    const now = new Date("2026-02-11T01:58:00Z"); // 5:58pm PST: +5min = 6:03pm
+    const delay = nextWhimsyDelayMs(now, 0, { ...NO_NEW_MOON, retryAfterMs: retry });
+    expect(delay).toBeLessThanOrEqual(2 * 60_000 + 1); // squeezed to fit before 6pm, never the retry
+  });
+
+  it("does not retry when the daily cap is already met", () => {
+    const now = new Date("2026-02-10T18:00:00Z");
+    const fire = new Date(now.getTime() + nextWhimsyDelayMs(now, 2, { ...NO_NEW_MOON, retryAfterMs: retry }));
+    expect(pstDay(fire)).not.toBe(pstDay(now));
+  });
+});

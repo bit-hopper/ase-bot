@@ -1714,6 +1714,15 @@ placeholder).
   and keeps its chain alive). A horoscope thread is ~13 posts, so a normal day is 13 (daily) + 2
   whimsy; a New Moon day is 39 horoscope posts and zero whimsy; the weekly adds another thread about
   every 7 days. Averaged: ~17 posts/day plus phenomena events.
+- **Whimsy never posts beside a horoscope thread (hard guarantee, 2026-11-27).** While
+  `HOROSCOPE_ENABLED` is on, `processWhimsyPost` asks `isClearOfHoroscope` (`whimsy/horoscopeClearance.ts`)
+  before posting; whimsy yields, the horoscope scheduler is untouched. It is clear only if (a) no thread
+  has posted anything in the last 30 min, and (b) the planner, evaluated 30 min ahead, has nothing to
+  post — so a thread due to start within 30 min, a half-finished thread awaiting resume, and a thread
+  held back by the 45-min gap all block it, on both sides of the thread. A period that has passed its
+  grace window is skipped, so it stops blocking. A held-back tick logs nothing (it doesn't eat the
+  daily cap) and retries in 5 min if the 6am–6pm window and quota allow (`retryAfterMs`). With the
+  flag off the check isn't wired in (otherwise "a daily thread is due" would block whimsy forever).
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
@@ -1779,13 +1788,7 @@ note.
 
 - *(Cadence anchors, collision order, gap, daily-thread atomicity and the resumable-thread design are
   now all decided and built — see "Session 3 implementation notes".)* Still open:
-  - **Whimsy vs. horoscope threads — partly settled.** The user cut whimsy to 2/day and banned it on
-    New Moon days (the one day with three stacked threads), which removes the worst overlap but does
-    not *guarantee* clearance elsewhere: whimsy still picks its own times in 6am–6pm and the two
-    schedulers don't know about each other, so on an ordinary day a whimsy post can still land between
-    a daily thread's replies (7:00am onward, minutes long) or just after it. If the live dry-run
-    (session 8) shows that reading badly, have the whimsy tick hold off while
-    `lastThreadActivity` is recent.
+  - *(Whimsy vs. horoscope threads is now a hard guarantee — see "Post volume" above.)*
 - **Headline selection per sign — PROPOSAL drafted, awaiting approval** (see "Proposed headline
   ranking" below).
 - **Content authoring.** Likely needs a template/fragment library per (sign × headline type ×

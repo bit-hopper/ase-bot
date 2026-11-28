@@ -17,6 +17,7 @@ import { placeholderComposer } from "./horoscope/placeholderCopy.js";
 import { startHoroscope } from "./queue/startHoroscope.js";
 import { createWhimsyQueue, seedWhimsyChainIfEmpty } from "./queue/whimsyQueue.js";
 import { createWhimsyWorker } from "./queue/whimsyWorker.js";
+import { isClearOfHoroscope } from "./whimsy/horoscopeClearance.js";
 import { nextWhimsyDelayMs, windowStartUtc } from "./whimsy/whimsyCadence.js";
 import { countWhimsyPostsSince } from "./whimsy/whimsyPostLog.js";
 import { createRedisClient } from "./queue/redisClient.js";
@@ -95,6 +96,8 @@ async function main(): Promise<void> {
       postStandalone: async (text) => {
         await postStandalonePost(agent, text);
       },
+      // Whimsy keeps 30 min clear of horoscope threads — but only while those are actually running.
+      ...(env.horoscopeEnabled ? { isClearOfHoroscope: (now: Date) => isClearOfHoroscope(pool, now) } : {}),
     });
   } else {
     console.log("Whimsy posting is disabled (WHIMSY_ENABLED is not set to true).");
