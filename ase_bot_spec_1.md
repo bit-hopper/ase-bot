@@ -1724,6 +1724,40 @@ placeholder).
   daily cap) and retries in 5 min if the 6am–6pm window and quota allow (`retryAfterMs`). With the
   flag off the check isn't wired in (otherwise "a daily thread is due" would block whimsy forever).
 
+**Session 4 implementation notes (shipped 2026-11-27, signed off)**
+
+Code map: `src/horoscope/copy/frames.ts` (frames, time-slots, house phrases, `renderEventFrame`),
+`stations.ts` (8 Rx + 8 direct), `ingresses.ts` (10), `types.ts` (`AdviceLine { headline, supporting }`).
+Pure data + a pure renderer; nothing is wired into the placeholder composer yet (session 7).
+
+- **Ingress lines cover 10 bodies, not 9.** The Moon is the tenth: the engine treats "Moon enters S"
+  as an ordinary ingress, and it is Cancer's ruling-planet event.
+- **10 frame kinds, each with a full and a short form.** Full = `{When}, {subject} … {sign}, {tail}.`;
+  short = `Meanwhile, {subject} … {sign}.` (no time-slot, no house tail: the headline already placed the
+  reader). Kinds: ingress, **ingress_retrograde ("slips back into")**, station Rx / direct, occupancy,
+  aspect, phase, eclipse, moon_in_sign, house_fallback. Time-slot: Today / This week / This lunar cycle.
+  Frames for occupancy, aspect, phase, eclipse, Moon-in-sign and house fallback exist already so the
+  sentence layer is reviewable in one place; their *advice lines* are sessions 5-6.
+- **House phrases are dedicated, not `houseDomain().name`** ("&" and up to 34 chars read badly in a
+  sentence): "your house of partnerships", "…of shared resources", "…of rest and dreams", etc. House 1 is
+  **"your own sign"** ("Venus enters Gemini, your own sign").
+- **Ruler subject:** "your ruling planet Mars enters Gemini"; the Sun/Moon read "your ruling body the
+  Moon". The engine knows whose ruler it is (every reply is addressed to one sign and `isRulerEvent` is
+  per sign); a non-ruler planet is bare ("Mars enters Virgo").
+- **Retrograde headlines reuse `PLANET_RETROGRADE_NOTE`**, minus the "Retrograde:" label, capitalised,
+  em-dash → semicolon. No em-dashes in any horoscope copy; advice lines use semicolons.
+- **Lines are combinable:** they name no sign, house, time or cadence, so one line serves all 12 signs,
+  12 houses and 3 cadences. A test forbids any shared stock 3-word phrase between any two lines.
+- **Reply layout (decided 2026-11-27):** header / tarot line (with 🪐) / headline / supporting:
+  `♍︎ Virgo` · `The Magician · Eight of Wands 🪐` · `This lunar cycle, …` · `Meanwhile, …`.
+- **Budget → thread of 2 when needed.** Enumerating every real combination (sign → ruling planet and
+  house tied together, ~5.3M headline × supporting pairings) shows ~0.06% would exceed 300 graphemes as one
+  post (max +15, almost all monthly: the long reused Mercury/Uranus/Jupiter Rx notes + monthly slot + a
+  ruler subject). **A sign's reply is one post when it fits, otherwise a thread of 2 split before the
+  supporting line** (post 1 = header + tarot + headline; post 2 = supporting). Each post is proven ≤ 300 in
+  every combination. The session-7 assembler owns the split; the resumable-thread progress counter
+  (§16 session 3, one post per sign today) must tolerate a sign taking 2 posts.
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1755,7 +1789,8 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 
 **Guards (tests + process, per the §9.7/§9.5 discipline and the fragment-pool lesson):**
 - Forbidden-word/voice lint: §9.5's list, plus clinical/diagnostic and Victorian-moralizing terms;
-  and the **"your ruling planet" rule** (fail on a bare "your ruler").
+  and the **"your ruling planet" rule** (fail on any bare "ruler"; the Sun and Moon are
+  "your ruling **body**" — they are luminaries, not planets — decided 2026-11-27); no em-dashes anywhere.
 - **Enumerate every combination** — all sign × headline × supporting × cadence × tarot-line
   permutations — and assert ≤ 300 graphemes (`Intl.Segmenter`) at the worst case, not a sample.
 - Seam checks: supporting line must be a *different* planet/event than the headline; no doubled
@@ -1774,7 +1809,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day (later 2/day, none on New Moon days); `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
 | 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
 | 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
-| 4 | Content batch A | Event frames; station (Rx reuse + direct) and ingress headline + supporting lines | Tone review |
+| 4 ✅ | Content batch A — **DONE 2026-11-27, signed off** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; `tests/horoscope/copy.test.ts` (27 tests incl. voice lint + exact per-post budget enumeration) | Tone review (done) |
 | 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
 | 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
 | 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |
