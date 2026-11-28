@@ -1,10 +1,10 @@
 import type { Redis } from "ioredis";
 import type { CommandName } from "../commands/parser.js";
 
-export type RateLimitCategory = "reading" | "pull" | "unlimited";
+export type RateLimitCategory = "reading" | "draw" | "unlimited";
 
 /**
- * §14's table only classifies /reading, /pull, and the explicitly-unlimited
+ * §14's table only classifies /reading, /draw (formerly /pull), and the explicitly-unlimited
  * /help|/chart|/sign|/moon — /set is never mentioned in either bucket. Resolved toward
  * "unlimited": it's a lightweight DB write with the same profile as the other
  * already-unlimited commands, not a readings/pulls resource consumer. Still subject to
@@ -17,7 +17,7 @@ export type RateLimitCategory = "reading" | "pull" | "unlimited";
  */
 export function rateLimitCategoryFor(command: CommandName | null): RateLimitCategory {
   if (command === "reading" || command === "divine") return "reading";
-  if (command === "pull") return "pull";
+  if (command === "draw") return "draw";
   return "unlimited";
 }
 
@@ -30,7 +30,7 @@ export interface RateLimitResult {
 const MIN_GAP_MS = 30_000;
 const READING_HOURLY_LIMIT = 5;
 const READING_DAILY_LIMIT = 20;
-const PULL_HOURLY_LIMIT = 10;
+const DRAW_HOURLY_LIMIT = 10;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -40,7 +40,8 @@ function lastKey(did: string): string {
 function readingsKey(did: string): string {
   return `ratelimit:readings:${did}`;
 }
-function pullsKey(did: string): string {
+// The Redis key keeps its original "pulls" name so counters survive the pull -> draw rename.
+function drawsKey(did: string): string {
   return `ratelimit:pulls:${did}`;
 }
 
@@ -79,10 +80,10 @@ export async function checkRateLimit(redis: Redis, did: string, category: RateLi
     if (daily >= READING_DAILY_LIMIT) {
       return { allowed: false, reply: `You've hit your daily reading limit (${READING_DAILY_LIMIT}/day) — try again tomorrow.` };
     }
-  } else if (category === "pull") {
-    const hourly = await countInWindow(redis, pullsKey(did), nowMs, HOUR_MS);
-    if (hourly >= PULL_HOURLY_LIMIT) {
-      return { allowed: false, reply: `You've hit your hourly pull limit (${PULL_HOURLY_LIMIT}/hr) — try again in a bit.` };
+  } else if (category === "draw") {
+    const hourly = await countInWindow(redis, drawsKey(did), nowMs, HOUR_MS);
+    if (hourly >= DRAW_HOURLY_LIMIT) {
+      return { allowed: false, reply: `You've hit your hourly draw limit (${DRAW_HOURLY_LIMIT}/hr) — try again in a bit.` };
     }
   }
 
@@ -97,7 +98,7 @@ export async function recordInteraction(redis: Redis, did: string, category: Rat
 
   if (category === "reading") {
     await recordEvent(redis, readingsKey(did), nowMs, DAY_MS); // one set backs both the hourly and daily checks
-  } else if (category === "pull") {
-    await recordEvent(redis, pullsKey(did), nowMs, HOUR_MS);
+  } else if (category === "draw") {
+    await recordEvent(redis, drawsKey(did), nowMs, HOUR_MS);
   }
 }

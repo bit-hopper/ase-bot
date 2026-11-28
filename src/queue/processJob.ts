@@ -51,7 +51,7 @@ export async function processReadingJob(deps: ProcessJobDeps, job: ReadingJob): 
 
   if (category === "reading") {
     await upsertUserProfile(deps.pool, job.authorDid, { lastReadingAt: now });
-  } else if (category === "pull") {
+  } else if (category === "draw") {
     await upsertUserProfile(deps.pool, job.authorDid, { lastPullAt: now });
   }
 

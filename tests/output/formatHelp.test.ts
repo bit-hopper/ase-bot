@@ -13,10 +13,10 @@ describe("formatHelpQuick (default /help)", () => {
     expect(formatHelpQuick()[0]).toContain("help list-all");
   });
 
-  it("introduces the bot as Hottie and leads with a copy-pasteable pull example", () => {
+  it("introduces the bot as Hottie and leads with a copy-pasteable draw example", () => {
     const post = formatHelpQuick()[0]!;
     expect(post).toContain("Hi, I'm Hottie — what's your star sign?");
-    expect(post).toContain("Try '@hottie.tinylil.world pull' to draw a random card");
+    expect(post).toContain("Try '@hottie.tinylil.world draw' for a random card");
   });
 
   it("includes the two most important commands", () => {
@@ -29,15 +29,20 @@ describe("formatHelpQuick (default /help)", () => {
 describe("formatHelpFull (help list-all)", () => {
   it("mentions every command", () => {
     const full = formatHelpFull().join("\n");
-    for (const cmd of ["set", "reading", "divine", "pull", "chart", "moon", "check", "sign", "help"]) {
+    for (const cmd of ["set", "reading", "divine", "draw", "chart", "moon", "check", "sign", "help"]) {
       expect(full).toContain(cmd);
     }
   });
 
-  it("opens with the same Hottie greeting and pull example as the quick help", () => {
+  it("opens with the same Hottie greeting and draw example as the quick help", () => {
     const first = formatHelpFull()[0]!;
     expect(first).toContain("Hi, I'm Hottie — what's your star sign?");
-    expect(first).toContain("Try '@hottie.tinylil.world pull' to draw a random card");
+    expect(first).toContain("Try '@hottie.tinylil.world draw' for a random card");
+  });
+
+  it("does not advertise the silent pull alias", () => {
+    const text = [...formatHelpFull(), ...formatHelpQuick()].join("\n");
+    expect(text).not.toMatch(/\bpull\b/i);
   });
 
   it("mentions the check all and check retrograde subcommands", () => {

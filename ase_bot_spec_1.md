@@ -11,10 +11,10 @@ moved from `@ase.tinylil.world` to `@hottie.tinylil.world` — the DID is unchan
 keep "ase".
 
 **v1.4.0 change note:** commands are **no longer slash-prefixed**. A user invokes one by mentioning
-the bot and making the command the *first word* of the post — `@hottie.tinylil.world pull`, not
-`@hottie.tinylil.world /pull`. The old slash form no longer parses (it gets the help reply). A command
-word anywhere other than first position is ignored, so ordinary chat containing "moon" or "pull"
-never fires a command (§4.3). Throughout this document, "`/pull`", "`/reading`" etc. remain the
+the bot and making the command the *first word* of the post — `@hottie.tinylil.world draw`, not
+`@hottie.tinylil.world /draw`. The old slash form no longer parses (it gets the help reply). A command
+word anywhere other than first position is ignored, so ordinary chat containing "moon" or "draw"
+never fires a command (§4.3). Throughout this document, "`/draw`", "`/reading`" etc. remain the
 *names* of the commands (a convention for referring to them); the slash is not part of what users
 type or what the bot parses. User-facing output (§10.6, usage and error strings) is written
 slash-less.
@@ -66,7 +66,7 @@ Hottie is an autonomous ATProto bot that delivers personalized astrology and tar
 
 - The astrology, tarot logic, and output text are **fully deterministic**. There is no LLM dependency. All reading text is produced by a template engine operating on a pre-computed structured context object.
 - Card orientation (Upright / Reversed) is **mathematically derived** from astronomical conditions — not randomly assigned.
-- `/pull` draws from the full **78-card deck** with a **65% probability weighting toward Major Arcana**. All other reading commands derive their card from the decan engine.
+- `/draw` draws from the full **78-card deck** with a **65% probability weighting toward Major Arcana**. All other reading commands derive their card from the decan engine.
 - User profile data is **locked per DID** and **updatable** on demand.
 
 ---
@@ -106,7 +106,7 @@ Hottie is an autonomous ATProto bot that delivers personalized astrology and tar
 | **Ephemeris Calculator**    | Wraps Swiss Ephemeris (sweph) to compute real-time planetary positions                                                                       |
 | **Decan Matrix Router**     | Maps a planet's exact degree to one of the 36 decans → Minor Arcana card                                                                     |
 | **Aspect Vector Evaluator** | Computes aspects between transiting planet and user's natal placements → orientation score                                                   |
-| **Card Draw Engine**        | Handles `/pull` weighted random draws                                                                                                        |
+| **Card Draw Engine**        | Handles `/draw` weighted random draws                                                                                                        |
 | **Reading Composer**        | Assembles the structured `AseContext` object from all upstream layers                                                                        |
 | **Template Renderer**       | Selects and interpolates the correct template from the static library based on `AseContext`; produces final post text with no external calls |
 
@@ -232,7 +232,7 @@ Hottie responds only when **explicitly mentioned** via a rich-text facet. It nev
 | `/help`             | Returns onboarding card: capabilities summary, how to use `/set`, current active transits                                 |
 | `/set [placements]` | Sets or updates user's natal placements                                                                                    |
 | `/sign`             | Returns the user's stored Sun sign and a brief keyword description                                                        |
-| `/pull`             | Draws one card from the full 78-card deck (65% Major Arcana weighting); pure tarot, no natal context required             |
+| `/draw`             | Draws one card from the full 78-card deck (65% Major Arcana weighting); pure tarot, no natal context required             |
 | `/reading`          | Sun/Moon/Rising "Big Three" reading — see §6.7-6.9, §9.6, §10.1b. Accepts optional inline placement overrides (§4.4).      |
 | `/divine`           | Formerly `/reading`: natal placements + real-time transit decan → Minor Arcana card, via Impact Score/Anchor Transit (§6.2)|
 | `/moon`             | Current Moon sign + phase + brief interpretation                                                                           |
@@ -243,14 +243,15 @@ Hottie responds only when **explicitly mentioned** via a rich-text facet. It nev
 
 ### 4.2 v2 Commands (Do Not Implement in v1)
 
-`/pull 3`, `/pull [spread]`, `/compat @handle`, `/transit`, `/weekly`
+`/draw 3`, `/draw [spread]`, `/compat @handle`, `/transit`, `/weekly`
 
 ### 4.3 Command Parsing Rules
 
-- A command is invoked by the **first word** of the post after any leading @mention(s): `@hottie.tinylil.world pull`, `@alice.bsky.social @ase.tinylil.world set sun leo`. There is **no slash**.
+- A command is invoked by the **first word** of the post after any leading @mention(s): `@hottie.tinylil.world draw`, `@alice.bsky.social @ase.tinylil.world set sun leo`. There is **no slash**.
 - The command word must be first. A command word later in the text (`hey @ase reading please`, `what is the moon doing`) is not a command → `/help` summary. This is what keeps plain-word commands from firing on ordinary chat.
-- The old slash form (`/pull`) is **not** accepted and gets the `/help` summary.
-- Commands are **case-insensitive** (`Reading`, `PULL`, `set Sun Leo` all valid).
+- The old slash form (`/draw`) is **not** accepted and gets the `/help` summary.
+- `pull` is a **silent alias** for `draw` (the command's former name): it parses and resolves to `draw` before routing, but is deliberately not listed in `/help`.
+- Commands are **case-insensitive** (`Reading`, `DRAW`, `set Sun Leo` all valid).
 - Unrecognized commands → reply with `/help` summary.
 - Commands with invalid arguments → reply with the specific usage string for that command.
 - A mention with no recognized command → reply with `/help` summary.
@@ -362,9 +363,9 @@ When multiple transits are active simultaneously:
 
 The highest composite score wins. In a tie, Rising > Sun > Moon.
 
-### 6.4 `/pull` — Weighted Random Draw
+### 6.4 `/draw` — Weighted Random Draw
 
-`/pull` draws from the **full 78-card deck** with the following weighting:
+`/draw` draws from the **full 78-card deck** with the following weighting:
 
 - **65% probability:** Draw from the 22 Major Arcana cards (each Major Arcana card has equal probability within this pool)
 - **35% probability:** Draw from the 56 Minor Arcana cards (each Minor Arcana card has equal probability within this pool)
@@ -379,7 +380,7 @@ else:
     card = random.choice(MINOR_ARCANA)  # 56 cards, uniform
 ```
 
-`/pull` uses **true randomness** (CSPRNG). It is not seeded by date.
+`/draw` uses **true randomness** (CSPRNG). It is not seeded by date.
 
 ### 6.5 `/daily` — Removed (v1.3.0)
 
@@ -390,9 +391,9 @@ here described the *original* pre-redesign `/daily` (a seeded draw from the full
 already superseded before removal by `/daily` moving to share `/reading`'s pipeline (§10.3,
 historical).
 
-### 6.6 `/pull` Orientation for Major Arcana
+### 6.6 `/draw` Orientation for Major Arcana
 
-When a Major Arcana card is drawn via `/pull`, orientation is determined by the current Moon phase:
+When a Major Arcana card is drawn via `/draw`, orientation is determined by the current Moon phase:
 
 | Moon Phase                                | Orientation                                    |
 | ----------------------------------------- | ---------------------------------------------- |
@@ -476,7 +477,7 @@ at all — §7's retrograde-gate/aspect-roll logic is `/divine`-only.
 
 ## 7. Card Orientation Logic — `/divine`
 
-This applies to `/divine` (§6.2-6.6's decan-based engine) only. It does **not** apply to `/pull`
+This applies to `/divine` (§6.2-6.6's decan-based engine) only. It does **not** apply to `/draw`
 (which uses Moon phase for Major Arcana and aspect snapshot for Minor Arcana — see 7.3), nor to
 the new `/reading`, which never uses card reversal at all (§6.9).
 
@@ -508,9 +509,9 @@ If the Anchor Transit planet forms aspects to **multiple natal placements** simu
 
 Only the highest-precedence aspect determines orientation.
 
-### 7.3 `/pull` Orientation for Minor Arcana
+### 7.3 `/draw` Orientation for Minor Arcana
 
-When a Minor Arcana card is drawn via `/pull`, take an instantaneous aspect snapshot between the card's **Chaldean decan ruler** and the current sky (no natal chart needed):
+When a Minor Arcana card is drawn via `/draw`, take an instantaneous aspect snapshot between the card's **Chaldean decan ruler** and the current sky (no natal chart needed):
 
 - If the decan ruler is Retrograde → **Reversed**
 - If the decan ruler is Direct and forming a harmonious transit to any of the Cardinal points (0° Aries, Cancer, Libra, Capricorn) → **Upright**
@@ -561,7 +562,7 @@ interface AseContext {
     orientationReason: string; // human-readable explanation, surfaced for debugging/logging
     uprightMeaning: string;
     reversedMeaning: string;
-    decanRuler: Planet | null; // null for Major Arcana from /pull
+    decanRuler: Planet | null; // null for Major Arcana from /draw
   };
 
   relationships: {
@@ -680,9 +681,9 @@ If no exact match exists for a `card × orientation × relationship_type` combin
 
 Fallback tier 3 must never appear in production. It serves as a development-time signal that a template is missing.
 
-### 9.4 `/pull` Templates
+### 9.4 `/draw` Templates
 
-`/pull` does not use the synthesis block system. Its output is assembled directly from the decan table or Major Arcana data:
+`/draw` does not use the synthesis block system. Its output is assembled directly from the decan table or Major Arcana data:
 
 ```
 card_name (from card data)
@@ -710,7 +711,7 @@ Framing:   always toward agency, possibility, and reflection — not prediction
 ```
 
 **These rules apply to every authored string in the bot**, not just `/divine`'s synthesis blocks
-— including `/pull`'s card meanings (§9.4) and the new `/reading`'s connector/domain library
+— including `/draw`'s card meanings (§9.4) and the new `/reading`'s connector/domain library
 (§9.6), even though both of those are short comma-phrases rather than full sentences. This was
 learned the hard way during content authoring: a first content pass (before this rule was applied
 literally to short-phrase content) shipped clinical/diagnostic-sounding phrases (e.g. "Mental
@@ -750,7 +751,7 @@ which is fine — only one ever renders per reading, so it's never seen twice in
 ### 9.7 Whimsy Voice Guidelines
 
 Whimsy is a feature-flagged (`WHIMSY_ENABLED`), self-scheduling standalone-post feature —
-separate from `/help`, `/set`, `/sign`, `/pull`, `/reading`, `/divine`, `/moon`, `/chart`, `/check`,
+separate from `/help`, `/set`, `/sign`, `/draw`, `/reading`, `/divine`, `/moon`, `/chart`, `/check`,
 none of which it touches. It posts unprompted, sign-flavored one-liners (`src/whimsy/`), not replies to a
 command. Its voice is deliberately distinct from §9.5's oracular reading voice — a "whimsical,
 suspiciously specific friend" register, not a mystical one — so it has its own constraints rather
@@ -894,7 +895,7 @@ section boundaries (natal+Theme header / Theme text / Mood / Ground / closing) w
 text exceeds 300 characters — in practice this is nearly always, given three sections instead of
 `/divine`'s one.
 
-### 10.2 `/pull` Output
+### 10.2 `/draw` Output
 
 ```
 🔮 [Card Name]
@@ -997,14 +998,14 @@ Two-post thread (9 commands no longer fit the single-post form the original mock
 ```
 🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world pull' to draw a random card
+Try '@hottie.tinylil.world draw' for a random card
 
 All commands:
 
 set sun [sign] moon [sign] rising [sign]
 reading  — for a Sun, Moon & Rising reading
 chart    — your element balance
-pull     — one card from the full deck
+draw     — one card from the full deck
 ```
 ```
 moon     — current moon sign & phase
@@ -1022,7 +1023,7 @@ full reference above:
 ```
 🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world pull' to draw a random card
+Try '@hottie.tinylil.world draw' for a random card
 
 For more:
 
@@ -1317,7 +1318,7 @@ Rate limits are enforced **before** a job enters the worker (checked in the queu
 | Minimum gap between any two interactions                | 30 seconds       |
 | Max readings (`/reading`, `/divine`) per hour           | 5                |
 | Max readings per day                                    | 20               |
-| Max pulls (`/pull`) per hour                            | 10               |
+| Max draws (`/draw`) per hour                            | 10               |
 | `/help`, `/chart`, `/sign`, `/moon`, `/check`           | Not rate-limited |
 
 `/divine` shares the same bucket as `/reading` — it's the same live-ephemeris
@@ -1426,7 +1427,7 @@ This table is the canonical data seed for the Decan Matrix Router. All degree ra
 | Knights    | Mutable (movement)    | Knight of Pentacles = Virgo; Knight of Wands = Sagittarius |
 | Pages      | Pure element          | Page of Wands = Earth of Fire (unmanifested)               |
 
-_Court cards appear in `/pull` draws only in v1. They are not produced by the decan engine (which covers only pips 2–10)._
+_Court cards appear in `/draw` draws only in v1. They are not produced by the decan engine (which covers only pips 2–10)._
 
 ### 15.6 Ruling Planet Table (new `/reading`'s Ground axis, §6.9)
 
@@ -1468,15 +1469,15 @@ established short-and-warm register and checked against §9.5's voice rules.
 
 ### v1 (This Spec)
 
-**Commands:** `/help`, `/set`, `/sign`, `/pull`, `/reading`, `/divine`, `/moon`, `/chart`, `/check` (9 — `/divine` added when `/reading` was redesigned, §6.7-6.9; `/daily` removed in v1.3.0, §6.5; `/check` added post-v1.3.0 for live per-planet position + retrograde lookups)
+**Commands:** `/help`, `/set`, `/sign`, `/draw`, `/reading`, `/divine`, `/moon`, `/chart`, `/check` (9 — `/divine` added when `/reading` was redesigned, §6.7-6.9; `/daily` removed in v1.3.0, §6.5; `/check` added post-v1.3.0 for live per-planet position + retrograde lookups)
 
-**Engine:** Decan-based card selection for `/divine` (Minor Arcana 2–10) · Sun/Moon/Rising Big Three formula for `/reading` (§6.7-6.9) · `/pull` with 65% Major Arcana weighting (full 78 cards) · Aspect-based orientation logic for `/divine` (`/reading` never reverses, §6.9) · Static template library for `/divine` (432 synthesis blocks) plus a 26-entry connector/domain library for `/reading` (§9.6) · Bio parsing fallback · BullMQ queue · PostgreSQL profile cache · No LLM dependency
+**Engine:** Decan-based card selection for `/divine` (Minor Arcana 2–10) · Sun/Moon/Rising Big Three formula for `/reading` (§6.7-6.9) · `/draw` with 65% Major Arcana weighting (full 78 cards) · Aspect-based orientation logic for `/divine` (`/reading` never reverses, §6.9) · Static template library for `/divine` (432 synthesis blocks) plus a 26-entry connector/domain library for `/reading` (§9.6) · Bio parsing fallback · BullMQ queue · PostgreSQL profile cache · No LLM dependency
 
-**Not in v1:** Birth time/location input, *Placidus* house calculation (`/reading`'s Whole Sign House placement in §6.9 needs no birth time and is in scope — it's a different, simpler system from the v3 item below), `/pull 3`, multi-card spreads, `/compat`, PDS lexicon writes (optional enhancement)
+**Not in v1:** Birth time/location input, *Placidus* house calculation (`/reading`'s Whole Sign House placement in §6.9 needs no birth time and is in scope — it's a different, simpler system from the v3 item below), `/draw 3`, multi-card spreads, `/compat`, PDS lexicon writes (optional enhancement)
 
 ### v2
 
-- `/pull 3` and named spreads (`/pull love`, `/pull career`, `/pull week`)
+- `/draw 3` and named spreads (`/draw love`, `/draw career`, `/draw week`)
 - Major Arcana card appearances in `/divine` (via the sign/planet major arcana table, §15.1-15.2)
   — **already satisfied for the new `/reading`**, whose card is always a Major Arcana drawn from
   §15.1 (§6.7); `/divine`'s decan engine still only ever yields the 36 Minor Arcana pips (§6.1)
@@ -1495,6 +1496,183 @@ established short-and-warm register and checked against §9.5's voice rules.
 - Personalized tarot spreads
 - Weekly digest (`/weekly`)
 - Custom AT Protocol application records beyond the bot
+
+### Planned — Horoscope upgrade (decisions recorded 2026-11-27; session 1 of 8 shipped, horoscope posts NOT yet built)
+
+Design decisions agreed in a planning session. Work items 2-3 below and session 1 are **done**
+(shipped 2026-11-27, 546/546 tests passing); the horoscope pipeline itself is not built. Implement as a dedicated
+design pass, the way `/reading`'s redesign and phenomena were scoped. Check this list at the
+start of each session and mark items done as they ship.
+
+**Scoped work items**
+
+1. **Horoscope posts** (new autonomous pipeline, §2.2 axis #3 → would become the fourth) — daily,
+   weekly and monthly, broadcast per Sun sign (12 signs), closing with **🪐**.
+2. ✅ **DONE — Rename `pull` → `draw`** — `draw` is the documented command; `pull` is a **silent
+   alias** resolved in `parser.ts` (`COMMAND_ALIASES`), so the router, rate limiter and job
+   processor only ever see `draw`. `commands/pull.ts` → `commands/draw.ts` (`handleDraw`); help
+   text and spec wording updated. Deliberately **unchanged**: `src/tarot/pullDraw.ts` /
+   `pullOrientation.ts` / `formatPull.ts` / `renderPull.ts` identifiers, the `last_pull_at` DB
+   column, and the `ratelimit:pulls:<did>` Redis key (kept so in-flight counters survive).
+3. ✅ **DONE — Whimsy 6 → 3 posts/day** — `POSTS_PER_DAY` = 3 in `src/whimsy/whimsyCadence.ts`,
+   with its tests updated. The 6am–6pm PST window is unchanged.
+3b. ✅ **DONE — Monochrome sign glyphs in readings** — new `monochromeGlyph(sign)` /
+   `TEXT_PRESENTATION_SELECTOR` (U+FE0E) in `src/data/zodiac.ts`, used by the natal line of
+   `/reading` only (`formatBigThreeReading.ts`). **`/divine` was deliberately kept as it was**
+   (bare glyphs — decided 2026-11-27 after briefly extending it), as are `/chart`, `/sign` and
+   `/check`'s planet glyphs. `ZODIAC[sign].glyph` stays bare because the bio parser matches
+   user-typed glyphs against it. **Still to verify on a live Bluesky post** that clients honour
+   U+FE0E. The horoscope sign headers (session 7) will use `monochromeGlyph` too.
+4. **Grounding — no change.** `/reading`'s Ground axis already anchors on
+   `natal.rising ?? natal.sun` (§6.9, `bigThreeSelection.ts`); the Moon drives the separate Mood
+   axis (§6.8). The "use Rising instead of Moon" request was confirmed to be based on a
+   misreading and dropped. Horoscope posts, being a Sun-sign broadcast with no per-user chart,
+   have no Ground axis.
+
+**Horoscope design decisions**
+
+| Question | Decision |
+| --- | --- |
+| Post shape | **One thread per cadence**: a top-level post per day / week / month with one reply per sign (12 replies each ≤ 300 chars). Not 12 standalone posts. Uses `postStandalonePost` for the root plus reply-chaining for the signs. |
+| Trigger model | **Always post, event-driven content.** Every sign gets a horoscope every cadence; the *content* comes from the strongest live transit / retrograde / ingress / aspect touching that sign (or its ruling planet). Quiet periods fall back to the Sun's current season or the Moon's current sign. |
+| Voice | **Warm oracular** (§9.5's reading voice — including the no-clinical/no-moralizing rule), closing with **🪐**. Distinct from phenomena's 🔮 and whimsy's ✨. |
+| Reply layout (decided) | Per-sign reply = **sign header → headline line → one supporting line → tarot line + 🪐**, ≤ 300 graphemes. The supporting line is the next-ranked candidate (§16 ranking below), so the content library must be combinable lines, not one block per sign. Illustrative (not live) example, 236 graphemes: `♊︎ Gemini` / `Mercury, your ruling planet, turns retrograde in Sagittarius, your house of partnerships. Say it twice, slowly, and let them answer.` / `Meanwhile the Moon in Taurus keeps your mornings quiet and your lists short.` / `The Magician · 8 of Wands 🪐` |
+| Wording rule — don't over-shorten (decided) | Write **"your ruling planet"**, never the clipped "your ruler"; in general, don't trade meaning for brevity in horoscope copy — the 300-grapheme budget is already comfortable, so spell terms out. Applies to template authoring and its audit. |
+| Sign glyphs (decided) | **Monochrome** zodiac glyphs: the sign character followed by the text-presentation selector **U+FE0E** (e.g. `♊︎`). The bare glyphs in `src/data/zodiac.ts` (U+2648–2653) default to *colour emoji* on most platforms, so the selector must be added; whether Bluesky clients honour it must be **verified on a live post/screenshot** before shipping (same lesson as the proportional-font bug). Scope (decided 2026-11-27): horoscopes **and `/reading`** get monochrome glyphs. `/divine`, `/chart`, `/sign` and `/check` keep their current glyphs (user confirmed `/divine` stays as it was). |
+| Planet weights (approved 2026-11-27) | The cadence-weight table in the ranking proposal below is approved as written, including Moon = 0 for monthly. |
+| Tarot enhancement | **Major + Minor.** Major Arcana = the sign's own card (§15.1) or the headline transiting planet's card (§15.2); Minor Arcana = the decan card for that planet's exact degree (existing `/divine` decan engine, §15.4). Both shown in each sign's horoscope. |
+| Tailoring | **Sun-sign broadcast only.** No per-user data. A personalised `horoscope` mention command (using Sun + Rising) is an explicit **later phase**, not in this scope. |
+| Timing | **Tied to astro events**, not fixed clock times. **Monthly = one lunar cycle, New Moon → New Moon** (decided). Weekly/daily anchors: see open questions. |
+| Weekly anchor (decided) | **Lunar phases**: a weekly horoscope starts at each of the 4 principal phases (New → First Quarter → Full → Last Quarter, ~7.4 days apart — the same four events phenomena detects, §9.8). Same real-instant, claim-before-post mechanism as monthly; `period_key` = the phase's date. |
+| Daily anchor (decided) | The daily horoscope posts **from 7:00am PST** (`America/Los_Angeles`, same timezone as whimsy's cadence). 7am is the earliest it may go out, not an exact-minute promise: a late tick posts it late within the grace window. |
+| Same-day collisions (decided) | When daily, weekly and monthly all fall due on the same day (e.g. a New Moon), post **three separate threads, in the order monthly → weekly → daily** (big picture first), each **at least 30–45 minutes after the previous** — the gap is a **minimum**, not a target. No roll-up or replacement. The scheduler enforces the gap itself (delays the later job), and it must also hold across a restart or a late catch-up post. Because the daily goes last on a collision day, it can land well after 7am (earliest ~8:00–8:30am PST on a day where all three are due). |
+| Monthly anchor | The period starts at the **real New Moon instant** (the existing exact-phase search, `src/astro/moonPhaseExact.ts`), *not* a fixed 29.5-day timer. The mean synodic month is ~29.53 days but individual cycles run roughly 29.2–29.8, so a fixed timer would drift off the actual New Moon by up to ~half a day and accumulate. Use ~29.5 only as a lookahead/sanity bound. |
+| Dedup / catch-up rule (decided) | Same **claim-before-post** pattern as eclipses (`claimPhenomenaPost`, §13.5): a `horoscope_posted_log` row keyed `UNIQUE (cadence, period_key)` is inserted `ON CONFLICT DO NOTHING` *before* posting; losing the race means skip. `period_key` = the period's start instant (New Moon date for monthly, phase date for weekly, calendar date for daily). **Missed tick:** a tick that finds a period whose start has passed and is unclaimed posts it late, within a grace window (cadence-sized: e.g. hours for daily, a day or two for weekly/monthly); beyond the window it is skipped, never posted stale. **No double-post:** the claim row makes a restart or overlapping tick a no-op. **Failed post:** because a claim-before-post would otherwise lose a period for good on a transient Bluesky error, the claim records thread progress (root URI + replies done) and a failure leaves it resumable, so a retry continues the thread rather than reposting it. |
+
+**Proposed headline ranking (DRAFT 2026-11-27 — not approved; numbers are starting points to tune)**
+
+`impactScore.ts` (§6.3) scores a transit against one *user's natal chart*. A sign broadcast has no
+natal degrees, so the proposal keeps its **100/80/60/40 scale, ×1.25 retrograde multiplier and
+deterministic tie-break style** but swaps the inputs: the "natal point" becomes the **sign itself**,
+compared by **whole-sign** relationship (the same sign-offset logic as §6.9's `houseOf`, no degree
+needed). For each sign S and period window W (daily = the day from 7am PST, weekly = this phase →
+next phase, monthly = this New Moon → next), candidates are scored and the top one is the
+**headline**; the next one or two become supporting lines.
+
+| Candidate event inside W | Base | Analogue in §6.3 |
+| --- | --- | --- |
+| Planet **ingresses into S**, or **stations** (Rx/direct) while in S | 100 | exact conjunction to Rising |
+| **Ruling planet of S** ingresses or stations (anywhere) — `rulingPlanetOf(S)`, §15.6 | **110 — ranks highest (decided 2026-11-27)** | — (the "personal planet" boost) |
+| **New/Full Moon or an eclipse in S** (quarter phases in S: 70) | 90 | — (phenomena events, §9.8) |
+| Planet **occupies S** for part of W | 80 | conjunction to Rising |
+| Planet in a **whole-sign aspect to S** (sextile 2 / square 3 / trine 4 / opposition 6 signs away) | 60 | any aspect to Sun |
+| **Moon in S** (daily only) | 40 | any aspect to Moon |
+
+Composite: `score = base × planetWeight[cadence] × (retrograde ? 1.25 : 1) × repeatPenalty`
+
+- **`planetWeight` by cadence** (so the headline matches the timescale — Moon is the daily story,
+  the outer planets the monthly one): Moon 1.0 / 0.3 / 0 · Mercury, Venus, Mars 0.9 / 0.9 / 0.7 ·
+  Sun 0.6 / 0.8 / 1.0 · Jupiter, Saturn 0.5 / 0.7 / 1.0 · Uranus, Neptune, Pluto 0.4 / 0.6 / 1.0
+  (daily / weekly / monthly).
+- **Slow-planet occupancy is background, not news.** Saturn/Uranus/Neptune/Pluto *occupying* a
+  sign lasts years and would otherwise headline that sign every post; their occupancy (80) and
+  aspect (60) bases only win when nothing fresher exists. Their **ingress and station** events
+  (100) still win normally.
+- **`repeatPenalty` = ×0.5** if the same (planet, event kind) was that sign's headline in the last
+  3 posts of the same cadence — a small log (like `whimsy_post_log`, §13.7) so a sign doesn't hear
+  the same headline day after day.
+- **Tie-break** (fully deterministic, mirrors `isBetterAnchor`): higher score → ruling-planet
+  event → slower planet → stable `PLANETS` order.
+- **Never empty — fallback chain:** if a sign has no candidate, use the **ruler's house
+  placement**: `houseOf(S, rulerSign)` → the §15.7 domain blurb (existing `/reading` Ground
+  machinery, `houseDomains.ts`) — always exists for all 12 signs. Quiet periods therefore still
+  yield a real, specific line rather than filler.
+- **Tarot from the headline:** Major = the headline planet's card (§15.2), or the sign's own card
+  (§15.1) when the headline is a Moon/ruler-house fallback. Minor = the decan card
+  (`decanRouter`) for the headline planet's degree **at the event time** (ingress → 0°, station →
+  its station degree, occupancy → degree at period start).
+
+*Implementation consequence:* horoscopes post at the *start* of their window, so ingresses,
+stations and phases must be found **forward in time**. `computePlanetPosition(jdUt, …)` already
+takes an arbitrary Julian Day, so a window scan (sampled positions → detect sign change /
+retrograde flip) fits the existing engine; it is new code, though, since `phenomena/` only diffs
+the *current* state against the last stored one.
+
+**Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
+
+Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
+a small set of *combinable* lines, since each sign's reply is assembled from the ranked candidates
+(headline + one supporting line) plus a tarot line. Roughly **~125 new authored strings** with the
+richer supporting lines (~80 before them), because most pieces already exist:
+
+| Piece | Content | Source | New authoring |
+| --- | --- | --- | --- |
+| Header | `♊︎ Gemini` | `zodiac.ts` glyph + U+FE0E | 0 |
+| Event frame | ~9 sentence templates, one per event kind: ruling-planet event (always the full words "your ruling planet"), ingress, station Rx/direct, occupancy, aspect, phase/eclipse, Moon-in-sign, ruler-house fallback — with a cadence time-slot ("today" / "this week" / "this lunar cycle") so one frame serves all 3 cadences | code | ~9 frames |
+| House phrase | "…, your house of {partnerships}" — the 12 `houseOf(sign, planetSign)` domain names | `houseDomains.ts` names | 0 (reuse) |
+| Headline advice line | one second-person action line per (planet × event kind) | Rx stations reuse `PLANET_RETROGRADE_NOTE` (8, re-audited); new: direct station 8, ingress 9, occupancy 9, aspect harmonious/challenging 9×2 | ~44 |
+| Moon-in-sign (daily) | one line per sign | new (could reuse `SIGN_KEYWORDS` as a base) | 12 |
+| Phase / eclipse in sign | New, First Quarter, Full, Last Quarter, lunar, solar | partly `moonPhaseInterpretations.ts` | ~6 |
+| Supporting line (**richer — decided**) | "Meanwhile, {short event frame}." + a **dedicated short line per (planet × event kind)** — same grid as the headline advice, so it's roughly +44 strings, each a shorter/lighter companion to its headline line, in the same voice audit. `PLANET_MEANING` stays available as a last-resort fallback only. | frames above + new authored grid | ~44 + ~4 connector openers |
+| Thread root post | one opener per cadence, with date and sky summary slots; ~4 variants each | new | ~12 |
+| Tarot line | `The Magician · 8 of Wands 🪐` — names only, no meaning text | `majorArcana.ts` + `decans.ts` | 0 |
+
+Why it stays small: the *house phrase* varies per sign automatically (the same Mercury-retrograde
+event reads differently for each of the 12 signs), so one advice line per (planet × event kind)
+yields 12 distinct headlines. Variants (2 per advice line) are only worth adding for the
+repeat-prone fast planets (Moon, Mercury, Venus, Sun, Mars) — deferrable, since the repeat
+penalty (above) already rotates headlines.
+
+**Supporting line — decided 2026-11-27: richer.** A dedicated short line per (planet × event
+kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is accepted and will be
+**split across several sessions** (see the session plan below).
+
+**Guards (tests + process, per the §9.7/§9.5 discipline and the fragment-pool lesson):**
+- Forbidden-word/voice lint: §9.5's list, plus clinical/diagnostic and Victorian-moralizing terms;
+  and the **"your ruling planet" rule** (fail on a bare "your ruler").
+- **Enumerate every combination** — all sign × headline × supporting × cadence × tarot-line
+  permutations — and assert ≤ 300 graphemes (`Intl.Segmenter`) at the worst case, not a sample.
+- Seam checks: supporting line must be a *different* planet/event than the headline; no doubled
+  connectors; no repeated stock phrase between headline and supporting line.
+- Glyph check: every horoscope sign header carries U+FE0E; verify rendering on a live Bluesky post.
+- Process: author in batches → tone pass → user sign-off (as with `/pull` and `/divine`) →
+  live-sample real output before calling it done.
+- Cancer/Leo wrinkle — **agreed 2026-11-27, no change**: Cancer's ruling planet is the Moon and
+  Leo's the Sun, so Cancer's ruler event (110) fires on every Moon sign change (~every 2.3 days;
+  effectively daily cadence only, given the Moon's weekly 0.3 / monthly 0 weights). Intended.
+
+**Proposed session plan (DRAFT — order is a suggestion; content batches are independent of each other)**
+
+| # | Session | Delivers | Needs from user |
+| --- | --- | --- | --- |
+| 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day; `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
+| 2 | Event scanner + ranking engine | Forward-in-time window scan (ingress/station/phase/eclipse over a window); candidate scoring per §16 proposal; headline + supporting selection; repeat-penalty log | Sign-off on ranking numbers |
+| 3 | Scheduler, queue & dedup | `horoscope_posted_log` (migration 009), claim-before-post + resumable thread progress, 7am PST / lunar-phase anchors, 30–45 min collision spacing, queue/worker, feature flag — with placeholder copy | — |
+| 4 | Content batch A | Event frames; station (Rx reuse + direct) and ingress headline + supporting lines | Tone review |
+| 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
+| 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
+| 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |
+| 8 | Live verification | Dry-run real threads, screenshot to check U+FE0E on Bluesky, sample every cadence, then enable the flag | Go-live decision |
+
+Sessions 1-3 need no authored content; 4-6 are pure authoring and can be done in any order or
+interleaved with 2-3. Each session should end by ticking its row here and updating the memory
+note.
+
+**Open questions (unresolved — ask before building)**
+
+- *(Cadence anchors, collision order and gap are now all decided — see the table above.)*
+  Remaining implementation detail: whimsy's 6am–6pm window overlaps the horoscope slot, so
+  decide whether whimsy posts also keep ≥30–45 min clear of horoscope threads or may interleave.
+- **Post volume budget.** Daily thread + weekly + monthly + 3 whimsy + phenomena events — confirm
+  the daily-thread-root text and whether horoscope replies need the thread to be a single
+  atomic post job (a mid-thread failure must not repost the whole thing).
+- **Headline selection per sign — PROPOSAL drafted, awaiting approval** (see "Proposed headline
+  ranking" below).
+- **Content authoring.** Likely needs a template/fragment library per (sign × headline type ×
+  cadence); size and the review process (§9.5 voice audit, as with `/pull`/`/divine` content)
+  are unscoped.
+- **New data:** a `horoscope_posted_log`-style dedup table (migration 009+) and a new BullMQ
+  queue/worker (§12.4), with its own feature flag à la `WHIMSY_ENABLED`.
 
 ---
 
@@ -1545,9 +1723,9 @@ All authored content is static data bundled with the application. It requires no
 
 **`/reading`'s content** (§9.6) — `src/reading/readingConnectors.ts` (14 entries: 7 Theme + 7 Mood connectors) and `src/data/houseDomains.ts` (12 house-domain entries), plus `src/data/rulingPlanet.ts` (12-entry data table, not prose). **Status: complete** — all 26 prose entries authored and voice-checked (§9.5).
 
-**`/pull`'s content** (§9.4) — spread across `src/data/majorArcana.ts`, `src/data/courtCards.ts`, and `src/data/decans.ts`. 156 entries (78 cards × 2 orientations). **Status: complete.**
+**`/draw`'s content** (§9.4) — spread across `src/data/majorArcana.ts`, `src/data/courtCards.ts`, and `src/data/decans.ts`. 156 entries (78 cards × 2 orientations). **Status: complete.**
 
-**Validation:** `npm run validate-templates` verifies every `/divine` `card × orientation × relationship_type` combination and every `/pull` `card × orientation` meaning has a corresponding entry; missing entries are reported as build errors. The fallback chain in §9.3 exists for `/divine` development only — tier 3 fallbacks must be treated as failing tests. The new `/reading`'s content has no fallback chain to validate this way, since its 26-entry library is small enough to be exhaustively enumerable by type (§9.6) rather than needing a coverage script.
+**Validation:** `npm run validate-templates` verifies every `/divine` `card × orientation × relationship_type` combination and every `/draw` `card × orientation` meaning has a corresponding entry; missing entries are reported as build errors. The fallback chain in §9.3 exists for `/divine` development only — tier 3 fallbacks must be treated as failing tests. The new `/reading`'s content has no fallback chain to validate this way, since its 26-entry library is small enough to be exhaustively enumerable by type (§9.6) rather than needing a coverage script.
 
 ---
 

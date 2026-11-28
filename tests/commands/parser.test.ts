@@ -8,7 +8,7 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
 
   it("is case-insensitive", () => {
     expect(parseCommand("Reading").command).toBe("reading");
-    expect(parseCommand("PULL").command).toBe("pull");
+    expect(parseCommand("DRAW").command).toBe("draw");
   });
 
   it("recognizes divine (the renamed original reading engine)", () => {
@@ -24,7 +24,7 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
   });
 
   it("skips a leading @mention to reach the command", () => {
-    expect(parseCommand("@ase.tinylil.world pull")).toEqual({ command: "pull", args: "" });
+    expect(parseCommand("@ase.tinylil.world draw")).toEqual({ command: "draw", args: "" });
     expect(parseCommand("@ase.tinylil.world, moon")).toEqual({ command: "moon", args: "" });
     expect(parseCommand("@ase.tinylil.world check retrograde")).toEqual({ command: "check", args: "retrograde" });
   });
@@ -37,7 +37,7 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
   });
 
   it("forgives a command pasted with its surrounding quotes still on", () => {
-    expect(parseCommand("'@ase.tinylil.world pull'")).toEqual({ command: "pull", args: "" });
+    expect(parseCommand("'@ase.tinylil.world draw'")).toEqual({ command: "draw", args: "" });
     expect(parseCommand("“@ase.tinylil.world check venus”")).toEqual({ command: "check", args: "venus" });
   });
 
@@ -48,12 +48,12 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
   it("only treats the FIRST word as the command — a command word later in chatter is ignored", () => {
     expect(parseCommand("hey @ase.tinylil.world reading please").command).toBeNull();
     expect(parseCommand("@ase.tinylil.world what is the moon doing").command).toBeNull();
-    expect(parseCommand("@ase.tinylil.world please pull a card").command).toBeNull();
+    expect(parseCommand("@ase.tinylil.world please draw a card").command).toBeNull();
   });
 
   it("no longer accepts the old slash form", () => {
     expect(parseCommand("/reading").command).toBeNull();
-    expect(parseCommand("@ase.tinylil.world /pull").command).toBeNull();
+    expect(parseCommand("@ase.tinylil.world /draw").command).toBeNull();
   });
 
   it("returns null command for unrecognized commands", () => {
@@ -70,7 +70,18 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
     expect(parseCommand("@ase.tinylil.world")).toEqual({ command: null, args: "" });
   });
 
-  it("treats 'pull 3' as command=pull with args='3' (handler's job to reject it)", () => {
-    expect(parseCommand("pull 3")).toEqual({ command: "pull", args: "3" });
+  it("treats 'draw 3' as command=draw with args='3' (handler's job to reject it)", () => {
+    expect(parseCommand("draw 3")).toEqual({ command: "draw", args: "3" });
+  });
+
+  it("keeps 'pull' working as a silent alias that resolves to draw", () => {
+    expect(parseCommand("pull")).toEqual({ command: "draw", args: "" });
+    expect(parseCommand("PULL")).toEqual({ command: "draw", args: "" });
+    expect(parseCommand("@ase.tinylil.world pull")).toEqual({ command: "draw", args: "" });
+    expect(parseCommand("pull 3")).toEqual({ command: "draw", args: "3" });
+  });
+
+  it("still only honors the alias as the first word", () => {
+    expect(parseCommand("@ase.tinylil.world please pull a card").command).toBeNull();
   });
 });

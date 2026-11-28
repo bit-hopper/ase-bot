@@ -28,7 +28,7 @@ describe("handleCommand router (§4.3)", () => {
 
   it("routes /help list-all to the full command reference", async () => {
     const thread = await handleCommand(ctx, "help list-all");
-    expect(thread.join("\n")).toContain("pull");
+    expect(thread.join("\n")).toContain("draw");
     expect(thread.length).toBeGreaterThan(1);
   });
 

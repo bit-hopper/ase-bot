@@ -7,11 +7,11 @@ import { renderPullOutput } from "../templates/renderPull.js";
 import type { CommandContext } from "./context.js";
 import { fetchTransitSnapshots } from "./positions.js";
 
-/** §4.1/§6.4/§9.4/§10.2 */
-export async function handlePull(ctx: CommandContext, args: string): Promise<ReplyThread> {
+/** §4.1/§6.4/§9.4/§10.2 — `draw` (renamed from `pull`; `pull` is a silent alias, see parser.ts). */
+export async function handleDraw(ctx: CommandContext, args: string): Promise<ReplyThread> {
   if (args.trim().length > 0) {
-    // §4.2 — spreads/counts ("/pull 3", "/pull love") are v2, not implemented yet.
-    return ["pull doesn't take any extras yet — just: pull"];
+    // §4.2 — spreads/counts ("draw 3", "draw love") are v2, not implemented yet.
+    return ["draw doesn't take any extras yet — just: draw"];
   }
 
   const card = drawPullCard();

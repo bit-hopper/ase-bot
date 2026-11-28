@@ -81,7 +81,7 @@ async function main(): Promise<void> {
     // if the chain isn't already running from a prior process (restart-safety, see
     // seedWhimsyChainIfEmpty). processWhimsyPost re-adds the next one after every subsequent
     // tick, success or failure. Today's post count (for the hard daily cap) is re-derived from the
-    // log here too, so a restart mid-day doesn't reset the cap and overshoot 6 posts.
+    // log here too, so a restart mid-day doesn't reset the cap and overshoot the daily cap.
     const startupNow = new Date();
     const postsToday = await countWhimsyPostsSince(pool, windowStartUtc(startupNow));
     await seedWhimsyChainIfEmpty(whimsyQueue, nextWhimsyDelayMs(startupNow, postsToday));

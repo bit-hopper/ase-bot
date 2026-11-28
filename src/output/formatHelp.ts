@@ -5,7 +5,7 @@ export function formatHelpQuick(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world pull' to draw a random card
+Try '@hottie.tinylil.world draw' for a random card
 
 For more:
 
@@ -21,14 +21,14 @@ export function formatHelpFull(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world pull' to draw a random card
+Try '@hottie.tinylil.world draw' for a random card
 
 All commands:
 
 set sun [sign] moon [sign] rising [sign]
 reading  — for a Sun, Moon & Rising reading
 chart    — your element balance
-pull     — one card from the full deck`,
+draw     — one card from the full deck`,
     `moon     — current moon sign & phase
 check [planet] — sky position & retrograde
 check all — every planet at once

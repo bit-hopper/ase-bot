@@ -3,10 +3,10 @@ import type { CommandContext } from "./context.js";
 import { handleChart } from "./chart.js";
 import { handleCheck } from "./check.js";
 import { handleDivine } from "./divine.js";
+import { handleDraw } from "./draw.js";
 import { handleHelp } from "./help.js";
 import { handleMoon } from "./moon.js";
 import { parseCommand } from "./parser.js";
-import { handlePull } from "./pull.js";
 import { handleReading } from "./reading.js";
 import { handleSet } from "./set.js";
 import { handleSign } from "./sign.js";
@@ -23,8 +23,8 @@ export async function handleCommand(ctx: CommandContext, rawText: string): Promi
       return handleSet(ctx, args);
     case "sign":
       return handleSign(ctx);
-    case "pull":
-      return handlePull(ctx, args);
+    case "draw":
+      return handleDraw(ctx, args);
     case "reading":
       return handleReading(ctx, args);
     case "divine":

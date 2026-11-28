@@ -27,9 +27,9 @@ describe("formatBigThreeReading", () => {
 
   it("includes the natal line, all three section headers, and the closing line somewhere in the thread", () => {
     const full = formatBigThreeReading(natal, rendered).join("\n");
-    expect(full).toContain("♋ Cancer Sun");
-    expect(full).toContain("♏ Scorpio Moon");
-    expect(full).toContain("♒ Aquarius Rising");
+    expect(full).toContain("♋\uFE0E Cancer Sun");
+    expect(full).toContain("♏\uFE0E Scorpio Moon");
+    expect(full).toContain("♒\uFE0E Aquarius Rising");
     expect(full).toContain("THEME");
     expect(full).toContain("MOOD");
     expect(full).toContain("GROUND");
@@ -46,7 +46,7 @@ describe("formatBigThreeReading", () => {
     const sunOnly: NatalPlacements = { sun: "cancer", moon: null, rising: null };
     const thread = formatBigThreeReading(sunOnly, rendered);
     const natalLine = thread[0]!.split("\n")[0];
-    expect(natalLine).toBe("♋ Cancer Sun");
+    expect(natalLine).toBe("♋\uFE0E Cancer Sun");
   });
 
   it("returns a single post when the combined content is short enough to fit", () => {

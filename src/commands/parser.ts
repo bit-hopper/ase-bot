@@ -4,8 +4,13 @@
  *  `/daily` was dropped: it shared /reading's exact pipeline and, in practice, its output too
  *  (the only difference — a 00:00 UTC ephemeris pin vs. live "now" — almost never showed up,
  *  since the Moon rarely crosses a sign boundary within the same UTC day). */
-export const V1_COMMANDS = ["help", "set", "sign", "pull", "reading", "divine", "moon", "chart", "check"] as const;
+export const V1_COMMANDS = ["help", "set", "sign", "draw", "reading", "divine", "moon", "chart", "check"] as const;
 export type CommandName = (typeof V1_COMMANDS)[number];
+
+/** Silent aliases: still parse (so nobody who learned the old word is stranded), resolve to the
+ *  canonical command, and are deliberately left out of /help. `pull` was renamed `draw`, so
+ *  everything downstream (router, rate limiter, job processing) only ever sees "draw". */
+const COMMAND_ALIASES: Readonly<Record<string, CommandName>> = { pull: "draw" };
 
 export interface ParsedCommand {
   /** null when no recognized command token is present (§4.3: reply with help summary). */
@@ -22,12 +27,12 @@ const WRAPPING_QUOTES = /^["'“”‘’]+|["'“”‘’]+$/g;
 const COMMAND_TOKEN = /^(\w+)\s*([\s\S]*)$/;
 
 /** §4.3 — case-insensitive; the command is the FIRST word of the post after any leading @mentions
- *  (no slash — "@ase pull", not "@ase /pull"). Anything later in the text is ignored as a command
- *  candidate, so ordinary chat that happens to contain "pull" or "moon" never fires one. A
- *  slash-prefixed "/pull" no longer parses and falls through to the /help reply. (Mention-facet
+ *  (no slash — "@ase draw", not "@ase /draw"). Anything later in the text is ignored as a command
+ *  candidate, so ordinary chat that happens to contain "draw" or "moon" never fires one. A
+ *  slash-prefixed "/draw" no longer parses and falls through to the /help reply. (Mention-facet
  *  detection happens upstream — §11.2; this only skips the mention *text* to reach the command.) */
 export function parseCommand(text: string): ParsedCommand {
-  // Forgive a command pasted with its quotes still on ('@ase pull'), as examples are often quoted.
+  // Forgive a command pasted with its quotes still on ('@ase draw'), as examples are often quoted.
   const unquoted = text.trim().replace(WRAPPING_QUOTES, "");
   const body = unquoted.replace(LEADING_MENTIONS, "");
   const match = body.match(COMMAND_TOKEN);
@@ -36,6 +41,9 @@ export function parseCommand(text: string): ParsedCommand {
   const [, token, rest] = match;
   const lower = token!.toLowerCase();
   const args = (rest ?? "").trim();
+
+  const alias = COMMAND_ALIASES[lower];
+  if (alias) return { command: alias, args };
 
   if (!(V1_COMMANDS as readonly string[]).includes(lower)) {
     return { command: null, args };

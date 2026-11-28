@@ -1,4 +1,4 @@
-import { ZODIAC } from "../data/zodiac.js";
+import { monochromeGlyph } from "../data/zodiac.js";
 import type { RenderedBigThree } from "../templates/renderBigThree.js";
 import type { NatalPlacements } from "../tarot/natal.js";
 import { fitsInOnePost, joinSections, type ReplyThread } from "./replyThread.js";
@@ -6,9 +6,9 @@ import { titleCase } from "./textUtils.js";
 
 function natalLine(natal: NatalPlacements): string {
   const parts: string[] = [];
-  if (natal.sun) parts.push(`${ZODIAC[natal.sun].glyph} ${titleCase(natal.sun)} Sun`);
-  if (natal.moon) parts.push(`${ZODIAC[natal.moon].glyph} ${titleCase(natal.moon)} Moon`);
-  if (natal.rising) parts.push(`${ZODIAC[natal.rising].glyph} ${titleCase(natal.rising)} Rising`);
+  if (natal.sun) parts.push(`${monochromeGlyph(natal.sun)} ${titleCase(natal.sun)} Sun`);
+  if (natal.moon) parts.push(`${monochromeGlyph(natal.moon)} ${titleCase(natal.moon)} Moon`);
+  if (natal.rising) parts.push(`${monochromeGlyph(natal.rising)} ${titleCase(natal.rising)} Rising`);
   return parts.join("  ·  ");
 }
 

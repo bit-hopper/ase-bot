@@ -1,12 +1,13 @@
 import { randomFloat } from "../random/csprng.js";
 
-/** §2 round 5: hard-capped at exactly 6 posts/day (half the zodiac), confined to a 6am-6pm PST
- *  window — supersedes round 4's self-bounding "~5 posts/day, 6am-9pm, ~3h spacing," which only
- *  ever approximated its target count. */
+/** §2 round 5: a hard cap on posts/day, confined to a 6am-6pm PST window — supersedes round 4's
+ *  self-bounding "~5 posts/day, 6am-9pm, ~3h spacing," which only ever approximated its target
+ *  count. The cap was 6 (half the zodiac) until the horoscope upgrade (spec §16, 2026-11-27)
+ *  lowered it to 3 to make room for the daily/weekly/monthly horoscope threads. */
 const TIMEZONE = "America/Los_Angeles";
 const WINDOW_START_HOUR = 6;
 const WINDOW_END_HOUR = 18;
-const POSTS_PER_DAY = 6;
+const POSTS_PER_DAY = 3;
 /** Uniform +/- jitter around the day's ideal spacing, so posts don't land on the exact clock hour
  *  every time. */
 const JITTER_HOURS = 0.5;

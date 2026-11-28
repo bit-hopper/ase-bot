@@ -20,8 +20,8 @@ describe("rateLimitCategoryFor", () => {
     expect(rateLimitCategoryFor("divine")).toBe("reading");
   });
 
-  it("classifies pull as 'pull'", () => {
-    expect(rateLimitCategoryFor("pull")).toBe("pull");
+  it("classifies draw as 'draw'", () => {
+    expect(rateLimitCategoryFor("draw")).toBe("draw");
   });
 
   it("classifies help/chart/sign/moon/set/null as 'unlimited'", () => {
@@ -87,18 +87,18 @@ describe("checkRateLimit (§14)", () => {
     expect(result.reply).toMatch(/daily reading limit/);
   });
 
-  it("enforces the 10/hr pull limit independently of readings", async () => {
+  it("enforces the 10/hr draw limit independently of readings", async () => {
     const base = new Date("2026-08-28T12:00:00Z");
     for (let i = 0; i < 10; i++) {
       const t = new Date(base.getTime() + i * 31_000);
-      expect((await checkRateLimit(redis, DID, "pull", t)).allowed).toBe(true);
-      await recordInteraction(redis, DID, "pull", t);
+      expect((await checkRateLimit(redis, DID, "draw", t)).allowed).toBe(true);
+      await recordInteraction(redis, DID, "draw", t);
     }
 
     const eleventh = new Date(base.getTime() + 10 * 31_000);
-    const result = await checkRateLimit(redis, DID, "pull", eleventh);
+    const result = await checkRateLimit(redis, DID, "draw", eleventh);
     expect(result.allowed).toBe(false);
-    expect(result.reply).toMatch(/hourly pull limit/);
+    expect(result.reply).toMatch(/hourly draw limit/);
   });
 
   it("never rate-limits the 'unlimited' category beyond the 30s gap", async () => {

@@ -61,6 +61,17 @@ export const ZODIAC: Record<ZodiacSign, ZodiacEntry> = Object.fromEntries(
   ]),
 ) as Record<ZodiacSign, ZodiacEntry>;
 
+/** U+FE0E (VARIATION SELECTOR-15): asks for the text (monochrome) rendering of the preceding character. */
+export const TEXT_PRESENTATION_SELECTOR = "\uFE0E";
+
+/** The sign's glyph in monochrome form (glyph + U+FE0E). The bare U+2648-2653 characters default to
+ *  colour emoji on most platforms, so user-facing reading/horoscope output uses this instead.
+ *  `ZODIAC[sign].glyph` stays bare on purpose: signAliases.ts/bioParser.ts match *user-typed* glyphs
+ *  against it, and a bio's "♌" has no selector. */
+export function monochromeGlyph(sign: ZodiacSign): string {
+  return ZODIAC[sign].glyph + TEXT_PRESENTATION_SELECTOR;
+}
+
 export function oppositeSign(sign: ZodiacSign): ZodiacSign {
   const order = (ZODIAC[sign].order + 6) % 12;
   return ZODIAC_SIGNS[order]!;

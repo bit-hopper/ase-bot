@@ -96,11 +96,11 @@ describe("processReadingJob (§12.3)", () => {
     expect(row?.lastPullAt).toBeNull();
   });
 
-  it("updates last_pull_at after a successful /pull, not last_reading_at", async () => {
-    const did = "did:plc:test-process-job-pull";
+  it("updates last_pull_at after a successful draw, not last_reading_at", async () => {
+    const did = "did:plc:test-process-job-draw";
 
     const deps = makeDeps({ postReply: async () => {} });
-    const result = await processReadingJob(deps, makeJob({ authorDid: did, command: "pull" }));
+    const result = await processReadingJob(deps, makeJob({ authorDid: did, command: "draw" }));
 
     expect(result.outcome).toBe("posted");
     const row = await getUserProfile(pool, did);
