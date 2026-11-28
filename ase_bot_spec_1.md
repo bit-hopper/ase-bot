@@ -1016,6 +1016,12 @@ sign     — your sun sign
 divine   — a card drawn from today's sky
 help     — this message
 ```
+```
+🪐 Horoscopes: I post a thread daily, weekly & monthly, with a reply for every sign. Find yours in the replies.
+```
+
+The horoscope threads (§16) are automatic posts, not a command, so the full help describes them in a closing
+third post rather than listing them among the commands. Every post is within 300 characters.
 
 The bare `/help` (no `list-all`) reply is a shorter single-post getting-started summary, not the
 full reference above:
@@ -1030,6 +1036,8 @@ For more:
 set sun [sign] moon [sign] rising [sign]
 reading  — for a Sun, Moon & Rising reading
 help list-all     — to list all commands
+
+🪐 I also post horoscopes daily, weekly & monthly
 ```
 
 ---

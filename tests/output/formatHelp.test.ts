@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHelpFull, formatHelpQuick } from "../../src/output/formatHelp.js";
+import { formatHelpFull, formatHelpQuick, HOROSCOPE_HELP_NOTE } from "../../src/output/formatHelp.js";
 import { fitsInOnePost } from "../../src/output/replyThread.js";
 
 describe("formatHelpQuick (default /help)", () => {
@@ -17,6 +17,13 @@ describe("formatHelpQuick (default /help)", () => {
     const post = formatHelpQuick()[0]!;
     expect(post).toContain("Hi, I'm Hottie — what's your star sign?");
     expect(post).toContain("Try '@hottie.tinylil.world draw' for a random card");
+  });
+
+  it("mentions the daily, weekly and monthly horoscope threads, and still fits one post", () => {
+    const post = formatHelpQuick()[0]!;
+    expect(post).toContain("horoscopes daily, weekly & monthly");
+    expect(post.trimEnd().endsWith("🪐 I also post horoscopes daily, weekly & monthly")).toBe(true);
+    expect([...post].length).toBeLessThanOrEqual(300);
   });
 
   it("includes the two most important commands", () => {
@@ -49,6 +56,14 @@ describe("formatHelpFull (help list-all)", () => {
     const full = formatHelpFull().join("\n");
     expect(full).toContain("check all");
     expect(full).toContain("check retrograde");
+  });
+
+  it("closes with a post about the horoscope threads, and does not list them as a command", () => {
+    const thread = formatHelpFull();
+    expect(thread).toHaveLength(3);
+    expect(thread[2]).toBe(HOROSCOPE_HELP_NOTE);
+    expect(HOROSCOPE_HELP_NOTE).toContain("daily, weekly & monthly");
+    expect(thread.slice(0, 2).join("\n")).not.toMatch(/horoscope/i);
   });
 
   it("splits into multiple posts, each within the 300-char limit", () => {
