@@ -229,7 +229,7 @@ describe("ruler-house fallback: rendered sentences", () => {
         const candidate = makeCandidate({ kind: "house_fallback", planet: ruler, planetSign, house: houseOf(addressee, planetSign), isRulerEvent: false });
         for (const cadence of CADENCES) {
           const headline = `${renderEventFrame(candidate, cadence, "full")} ${HOUSE_FALLBACK_LINES[ruler].headline}`;
-          expect(headline).toMatch(/^(Today|This week|This lunar cycle), your ruling (planet|body) /);
+          expect(headline).toMatch(/^(Today and tonight|This week|This lunar cycle), your ruling (planet|body) /);
           expect(headline).not.toMatch(/[{}]|\s{2,}|,,|\.\.|\s[,.]|undefined|\bruler\b/i);
           checked++;
         }

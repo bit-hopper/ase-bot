@@ -9,7 +9,7 @@ import { pickConnector, renderEventFrame } from "./frames.js";
  * The reply assembler (spec §16 "Reply layout"): every sign's reply is a thread of exactly two posts.
  *
  *   post 1   ♍︎ Virgo
- *            Today, Mercury enters Virgo, your own sign. {headline advice}
+ *            Today and tonight, Mercury enters Virgo, your own sign. {headline advice}
  *            Meanwhile, Venus is moving through Leo, your house of work and routines. {supporting advice}
  *   post 2   the card layer (`renderCardsPost`), closing with 🪐
  *

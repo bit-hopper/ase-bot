@@ -1879,7 +1879,7 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   punctuation, and every "your ruling …" is "planet" for planets and "body" for the Sun and Moon. Card *names* are
   exempt (proper nouns: "Wheel of Fortune" would trip the "fortune" pattern).
 
-**Session 8 notes (started 2026-11-27, in progress)**
+**Session 8 notes (2026-11-27; verification done, go-live decision pending)**
 
 - **Dry run, production ephemeris (done).** One real daily (Fri Nov 27 2026), the latest real weekly (Full Moon
   Nov 24) and the latest real monthly (New Moon Nov 9) were built end to end with the real Swiss Ephemeris files
@@ -1888,12 +1888,22 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   was read through by eye against them. A spot check of the
   daily's headline "your ruling body the Moon enters Leo" confirmed it against the raw ephemeris: the Moon
   really crosses into Leo at 11:20 UTC on Nov 28, inside the 7am-to-7am window (the Moon was running ~14.8°/day).
-- **Live check (blocked, nothing posted).** The plan was one short thread per cadence (root + one sign's two posts =
-  9 posts), a bsky.app screenshot to confirm U+FE0E renders monochrome and the card emoji render as intended, then
-  delete the test posts (same pattern as the phenomena and whimsy live checks). Login failed with
-  `Invalid identifier or password`: the handle resolves publicly, but the app password in `.env` (written Aug 30)
-  is rejected, so it has most likely been revoked or rotated. A new app password is needed before this step can run.
-  The throwaway script `zz_session8.ts` (repo root, untracked; modes `dry` / `live` / `delete`) is ready for it.
+- **Live check (done 2026-11-27).** The first attempt failed with `Invalid identifier or password`, and I wrongly
+  blamed a revoked app password. The real cause was the **stale handle**: `.env` still had the pre-rename
+  `ASE_HANDLE=ase.tinylil.world` (see §11.1: a stale handle fails exactly this way). With `ASE_HANDLE=hottie.tinylil.world` and the
+  user's refreshed app password it logged in (two rejected logins were spent first; Bluesky allows ~10 per 24h). One short
+  thread per cadence went out on `@hottie.tinylil.world` (root + one sign's two posts = 9 posts: daily/Virgo,
+  monthly/Aquarius, weekly/Cancer), was screenshotted on bsky.app, then **all 9 were deleted** (confirmed gone from the
+  repo and from the AppView). Results:
+  - **U+FE0E works:** `♍︎ Virgo` and `♒︎ Aquarius` render as monochrome text-style glyphs in the web client, not the
+    coloured emoji form. (Checked on bsky.app web / Chrome on Windows only; the iOS and Android apps use their own
+    fonts and were not checked.)
+  - **Card emoji and 🪐 render in colour** (🗼 🪙 📯 ⚔️ and the planet), at the same size as the text; no line wrapped
+    awkwardly in a ~700px column, and no post was rejected by the 300-grapheme limit.
+  - **Threading is right:** Bluesky shows each as a 3-post thread (1/3, 2/3, 3/3), reply chain intact, each reply
+    pointing at the root.
+  - **The test posts were visible for ~1.5 minutes and a real account liked the weekly root**, so live checks on
+    this account are not private; keep them to the minimum.
 - **Finding for the go-live decision: repeated card posts within one thread.** Cards come from the *headline planet*,
   and on a real day one transiting planet leads many signs: the Fri Nov 27 daily shows Mars' Tower + Eight of
   Pentacles post on 6 of 12 signs' replies, the weekly the same Mars cards on 8, the monthly the Sun's cards on 5.
@@ -1901,8 +1911,16 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   thread sees the same two cards repeat. The ×0.5 repeat penalty only works across threads. Options if this reads
   as too repetitive live: (a) leave as is, (b) key post 2 on the *supporting* candidate when two signs share a
   headline planet, (c) vary the minor card by the sign's own decan placement. Not changed; user's call.
-- **"Today" and the window.** A daily covers 7:00am to 7:00am Pacific, so "Today, the Moon enters Leo" can fall
-  after midnight (here 3:20am Nov 28). Accurate for the window; noted in case it should read "Today and tonight".
+- **"Today and tonight" (user decision 2026-11-27).** A daily covers 7:00am to 7:00am Pacific, so a plain "Today" was
+  wrong for events after midnight (the Moon entering Leo at 3:20am Nov 28). The daily time-slot is now **"Today and
+  tonight"** (`TIME_SLOT.daily` in `frames.ts`); the full headline frame only, since the short supporting frame has no
+  time-slot. It is 12 graphemes longer; the every-combination budget test still passes at ≤ 300. Weekly ("This week")
+  and monthly ("This lunar cycle") are unchanged.
+- **`.env` handle.** `ASE_HANDLE` is now `hottie.tinylil.world` locally. §11.1 recommends setting it to the DID
+  (`ASE_DID`) so a future rename can't break login again.
+- **Still open for go-live:** (1) the repeated-cards finding above; (2) the user's decision to switch
+  `HOROSCOPE_ENABLED` on (it is off); (3) the production `.env`/deploy env needs the same handle fix. The flag has
+  not been touched.
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
@@ -1959,7 +1977,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
 | 6 ✅ | Content batch C — **DONE 2026-11-27, signed off** (see "Session 6 implementation notes") | `src/horoscope/copy/`: ruler-house fallback lines (10, planet-keyed) in `houseFallbacks.ts`; thread-root openers (4 × 3 cadences) + sky/date helpers in `threadRoot.ts`; connector openers were already done in session 5; `tests/horoscope/threadRoot.test.ts` (764 tests overall) | Tone review (done) |
 | 7 ✅ | Assembler + tarot — **DONE 2026-11-27, signed off, committed `8662961`** (see "Session 7 implementation notes") | `copy/assemble.ts` (post 1 + post 2), real `horoscopeComposer` (`composer.ts`), 2-posts-per-sign resumable thread (`replies_done` counts posts 0-24, headline logged with a sign's last post), every-combination budget through the real assembler, voice lint on assembled output; 782/782 tests | Sign-off on real sample threads |
-| 8 | Live verification — **IN PROGRESS 2026-11-27** (dry-run done; live Bluesky check **blocked on the bot's app password**, see "Session 8 notes") | Dry-run real threads (done, production ephemeris, 75 posts), screenshot to check U+FE0E on Bluesky (blocked), sample every cadence (dry-run done; live pending), then enable the flag | A working `ASE_APP_PASSWORD`; go-live decision |
+| 8 ✅ | Live verification — **DONE 2026-11-27, go-live decision pending** (see "Session 8 notes") | Real dry-run on the production ephemeris (75 posts); live check on Bluesky: U+FE0E monochrome glyph and card emoji confirmed on bsky.app web, threading confirmed, test posts deleted; "Today and tonight" daily wording | User's call on the repeated-cards finding and on switching `HOROSCOPE_ENABLED` on |
 
 Sessions 1-3 need no authored content; 4-6 are pure authoring and can be done in any order or
 interleaved with 2-3. Each session should end by ticking its row here and updating the memory

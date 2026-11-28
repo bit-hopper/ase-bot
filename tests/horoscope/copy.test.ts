@@ -316,14 +316,14 @@ describe("supporting connector rotation", () => {
 describe("renderEventFrame", () => {
   it("renders an ingress into the reader's own sign, in all three cadences", () => {
     const c = makeCandidate({});
-    expect(renderEventFrame(c, "daily")).toBe("Today, Mercury enters Gemini, your own sign.");
+    expect(renderEventFrame(c, "daily")).toBe("Today and tonight, Mercury enters Gemini, your own sign.");
     expect(renderEventFrame(c, "weekly")).toBe("This week, Mercury enters Gemini, your own sign.");
     expect(renderEventFrame(c, "monthly")).toBe("This lunar cycle, Mercury enters Gemini, your own sign.");
   });
 
   it("names the house for other placements", () => {
     const c = makeCandidate({ planet: "venus", planetSign: "libra", house: 6 });
-    expect(renderEventFrame(c, "daily")).toBe("Today, Venus enters Libra, your house of work and routines.");
+    expect(renderEventFrame(c, "daily")).toBe("Today and tonight, Venus enters Libra, your house of work and routines.");
   });
 
   it("uses the 'slips back into' variant for a retrograde re-entry", () => {
@@ -334,14 +334,14 @@ describe("renderEventFrame", () => {
 
   it("says 'your ruling planet' in full for a ruler event, and the bare name otherwise", () => {
     const c = makeCandidate({ planet: "mars", isRulerEvent: true, planetSign: "gemini", house: 3 });
-    expect(renderEventFrame(c, "daily")).toBe("Today, your ruling planet Mars enters Gemini, your house of conversation.");
+    expect(renderEventFrame(c, "daily")).toBe("Today and tonight, your ruling planet Mars enters Gemini, your house of conversation.");
     expect(renderEventFrame(c, "daily", "short")).toBe("Meanwhile, your ruling planet Mars enters Gemini.");
     expect(renderEventFrame({ ...c, isRulerEvent: false }, "daily", "short")).toBe("Meanwhile, Mars enters Gemini.");
   });
 
   it("gives the Sun and Moon their article, and calls them a ruling body rather than a ruling planet", () => {
     const moon = makeCandidate({ planet: "moon", isRulerEvent: true, planetSign: "leo", house: 5 });
-    expect(renderEventFrame(moon, "daily")).toBe("Today, your ruling body the Moon enters Leo, your house of creativity and romance.");
+    expect(renderEventFrame(moon, "daily")).toBe("Today and tonight, your ruling body the Moon enters Leo, your house of creativity and romance.");
     const sun = makeCandidate({ planet: "sun", planetSign: "pisces", house: 12 });
     expect(renderEventFrame(sun, "monthly", "short")).toBe("Meanwhile, the Sun enters Pisces.");
   });
@@ -349,7 +349,7 @@ describe("renderEventFrame", () => {
   it("renders stations in both directions", () => {
     const rx = makeCandidate({ kind: "station", direction: "retrograde", isRetrograde: true, planet: "mercury", planetSign: "scorpio", house: 8 });
     const direct = makeCandidate({ kind: "station", direction: "direct", planet: "saturn", planetSign: "pisces", house: 12 });
-    expect(renderEventFrame(rx, "daily")).toBe("Today, Mercury turns retrograde in Scorpio, your house of shared resources.");
+    expect(renderEventFrame(rx, "daily")).toBe("Today and tonight, Mercury turns retrograde in Scorpio, your house of shared resources.");
     expect(renderEventFrame(direct, "monthly")).toBe("This lunar cycle, Saturn turns direct in Pisces, your house of rest and dreams.");
     expect(renderEventFrame(direct, "daily", "short")).toBe("Meanwhile, Saturn turns direct in Pisces.");
   });
@@ -359,13 +359,13 @@ describe("renderEventFrame", () => {
       "This week, Jupiter is moving through Cancer, your house of money and value.",
     );
     expect(renderEventFrame(makeCandidate({ kind: "aspect", aspect: "opposition", planet: "mars", planetSign: "libra", house: 7 }), "daily")).toBe(
-      "Today, Mars in Libra, your house of partnerships, opposes your sign.",
+      "Today and tonight, Mars in Libra, your house of partnerships, opposes your sign.",
     );
     expect(renderEventFrame(makeCandidate({ kind: "phase", phase: "full_moon", planet: "moon", house: 1 }), "weekly")).toBe("This week, the Full Moon lands in Gemini, your own sign.");
     expect(renderEventFrame(makeCandidate({ kind: "eclipse", eclipse: "solar", planet: "sun", house: 1 }), "monthly")).toBe(
       "This lunar cycle, a solar eclipse falls in Gemini, your own sign.",
     );
-    expect(renderEventFrame(makeCandidate({ kind: "moon_in_sign", planet: "moon", house: 1 }), "daily")).toBe("Today, the Moon is in Gemini, your own sign.");
+    expect(renderEventFrame(makeCandidate({ kind: "moon_in_sign", planet: "moon", house: 1 }), "daily")).toBe("Today and tonight, the Moon is in Gemini, your own sign.");
     expect(renderEventFrame(makeCandidate({ kind: "house_fallback", planet: "venus", planetSign: "leo", house: 5 }), "weekly")).toBe(
       "This week, your ruling planet Venus is in Leo, your house of creativity and romance.",
     );

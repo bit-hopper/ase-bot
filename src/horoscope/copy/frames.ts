@@ -32,7 +32,7 @@ export type FrameForm = "full" | "short";
 
 /** One frame serves all 3 cadences by swapping this time-slot (a monthly thread runs New Moon → New Moon). */
 export const TIME_SLOT: Record<Cadence, string> = {
-  daily: "Today",
+  daily: "Today and tonight",
   weekly: "This week",
   monthly: "This lunar cycle",
 };
