@@ -74,13 +74,23 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
     expect(parseCommand("draw 3")).toEqual({ command: "draw", args: "3" });
   });
 
-  it("a bare \"list-all\" (as the quick help tells people to send) opens the full help, with or without the mention", () => {
+  it("a bare \"list all\" (as the quick help tells people to send) opens the full help, with or without the mention", () => {
+    expect(parseCommand("list all")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world list all")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world LIST ALL")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world, list all!")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("'@hottie.tinylil.world list all'")).toEqual({ command: "help", args: "list-all" }); // pasted with its quotes
+    // the hyphenated spelling still works, and so does "help" in front of either
     expect(parseCommand("list-all")).toEqual({ command: "help", args: "list-all" });
-    expect(parseCommand("@hottie.tinylil.world list-all")).toEqual({ command: "help", args: "list-all" });
-    expect(parseCommand("@hottie.tinylil.world LIST-ALL")).toEqual({ command: "help", args: "list-all" });
     expect(parseCommand("help list-all")).toEqual({ command: "help", args: "list-all" });
-    // ...but only as the FIRST word: ordinary chat containing it is still ignored (§4.3)
-    expect(parseCommand("@hottie.tinylil.world please list-all of them").command).toBeNull();
+    expect(parseCommand("help list all")).toEqual({ command: "help", args: "list all" });
+  });
+
+  it("\"list all\" must be the whole post: ordinary chat that starts with those words never fires it (§4.3)", () => {
+    expect(parseCommand("@hottie.tinylil.world list all my signs").command).toBeNull();
+    expect(parseCommand("@hottie.tinylil.world please list all of them").command).toBeNull();
+    expect(parseCommand("@hottie.tinylil.world list").command).toBeNull();
+    expect(parseCommand("@hottie.tinylil.world list-all of them").command).toBeNull();
   });
 
   it("keeps 'pull' working as a silent alias that resolves to draw", () => {

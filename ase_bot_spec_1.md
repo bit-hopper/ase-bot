@@ -1042,12 +1042,14 @@ Try '@hottie.tinylil.world draw' to draw a random card
 For more:
 
 set sun [sign] e.g set sun libra
-reading — for a natal chart reading
-list-all — to list all commands
+reading — for a Sun sign reading
+list all — to list all commands
 ```
 
-The wording above is the user's (2026-11-27). Because it tells people to send `list-all` on its own, the parser
-treats a leading `list-all` as `help list-all` (§4.3), so the hint works exactly as written.
+The wording above is the user's (2026-11-27). Because it tells people to send `list all` on its own, the parser
+treats a post that is just "list all" (or "list-all", any case, optional @mention and trailing punctuation) as
+`help list-all` (§4.3), so the hint works exactly as written. It must be the whole post: "list all my signs" is
+ordinary chat and is ignored. `help list all` and `help list-all` both open the full help too.
 
 ---
 

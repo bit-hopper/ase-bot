@@ -10,8 +10,8 @@ Try '@hottie.tinylil.world draw' to draw a random card
 For more:
 
 set sun [sign] e.g set sun libra
-reading — for a natal chart reading
-list-all — to list all commands`,
+reading — for a Sun sign reading
+list all — to list all commands`,
   ];
 }
 

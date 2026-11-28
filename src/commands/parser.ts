@@ -25,6 +25,8 @@ export interface ParsedCommand {
 const LEADING_MENTIONS = /^(?:\s*@[\w.-]+[,:]?)*\s*/;
 const WRAPPING_QUOTES = /^["'“”‘’]+|["'“”‘’]+$/g;
 const COMMAND_TOKEN = /^(\w+)\s*([\s\S]*)$/;
+/** "list all" or "list-all", alone (trailing punctuation allowed). */
+export const LIST_ALL = /^list[\s-]+all[\s.!?]*$/i;
 
 /** §4.3 — case-insensitive; the command is the FIRST word of the post after any leading @mentions
  *  (no slash — "@ase draw", not "@ase /draw"). Anything later in the text is ignored as a command
@@ -38,9 +40,11 @@ export function parseCommand(text: string): ParsedCommand {
   const match = body.match(COMMAND_TOKEN);
   if (!match) return { command: null, args: body.trim() };
 
-  // The quick help tells people to send "list-all" on its own, so it has to work without the "help" in front.
-  // (Checked on the raw body: the token regex stops at the hyphen and would read it as "list".)
-  if (/^list-all\b/i.test(body)) return { command: "help", args: "list-all" };
+  // The quick help tells people to send "list all" on its own, so it has to work without the "help" in front.
+  // The hyphenated "list-all" (the old spelling, and what "help list-all" uses) works too. It must be the WHOLE
+  // post, so ordinary chat that starts with those words ("list all my signs") never fires it. Checked on the raw
+  // body: the token regex stops at the hyphen and would read "list-all" as "list".
+  if (LIST_ALL.test(body)) return { command: "help", args: "list-all" };
 
   const [, token, rest] = match;
   const lower = token!.toLowerCase();

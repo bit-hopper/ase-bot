@@ -32,6 +32,14 @@ describe("handleCommand router (§4.3)", () => {
     expect(thread.length).toBeGreaterThan(1);
   });
 
+  it("routes \"list all\", \"list-all\" and \"help list all\" to the full command reference", async () => {
+    for (const text of ["list all", "list-all", "help list all", "help list-all"]) {
+      const thread = await handleCommand(ctx, text);
+      expect(thread.length, text).toBeGreaterThan(1);
+      expect(thread.join("\n"), text).toContain("divine");
+    }
+  });
+
   it("routes an unrecognized command to /help (§4.3)", async () => {
     const thread = await handleCommand(ctx, "bogus");
     expect(thread.join("\n")).toContain("Hottie");

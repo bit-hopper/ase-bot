@@ -19,8 +19,8 @@ describe("formatHelpQuick (default /help)", () => {
         "For more:",
         "",
         "set sun [sign] e.g set sun libra",
-        "reading — for a natal chart reading",
-        "list-all — to list all commands",
+        "reading — for a Sun sign reading",
+        "list all — to list all commands",
       ].join("\n"),
     ]);
   });
@@ -37,10 +37,10 @@ describe("formatHelpQuick (default /help)", () => {
     expect(post).toContain("reading");
   });
 
-  it("points to list-all, which really does open the full help when sent on its own", async () => {
-    expect(formatHelpQuick()[0]).toContain("list-all — to list all commands");
+  it("points to \"list all\", which really does open the full help when sent on its own", async () => {
+    expect(formatHelpQuick()[0]).toContain("list all — to list all commands");
     const { parseCommand } = await import("../../src/commands/parser.js");
-    expect(parseCommand("@hottie.tinylil.world list-all")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world list all")).toEqual({ command: "help", args: "list-all" });
   });
 });
 
