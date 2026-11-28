@@ -1780,6 +1780,34 @@ Pure data + a pure renderer; nothing is wired into the placeholder composer yet 
   (checkpoint after each post; a half-posted sign resumes at its second post). Thread volume roughly
   doubles: see "Post volume" in the session 3 notes (updated).
 
+**Session 5 implementation notes (shipped 2026-11-27, signed off)**
+
+Code map: `src/horoscope/copy/` `occupancies.ts`, `aspects.ts`, `lunations.ts` (phases + eclipses),
+`moonInSign.ts`, and `adviceLine.ts` (`adviceLineFor(candidate)`: one switch over every candidate kind;
+`house_fallback` still throws "session 6" until its line is authored).
+
+- **45 headline + supporting pairs:** occupancy 9 (the Moon has none), aspect 18 (2 tones × 9), phases 4,
+  eclipses 2, Moon-in-sign 12 (the only lines keyed by sign).
+- **Aspects stay a two-tone split** (user liked it): sextile + trine = *harmonious*, square + opposition =
+  *challenging* (`aspectTone` in ranking.ts). The frame names the exact aspect, so the advice doesn't.
+  Challenging lines keep "a little honest tension" ("Pressure sharpens who you are…", "A firm limit offers
+  structure…") but never read as a warning.
+- **Voice (user, 2026-11-27): positive, present-tense, permission-giving invitations** ("Allow yourself to
+  shine", "Welcome a fresh start"). A test rejects negations and doom words in batch B. Batch A (stations,
+  ingresses) was **not** re-voiced; the Rx headlines are the reused /check notes.
+- **Supporting connector rotates between "Meanwhile," and "Alongside this,"** (supersedes the single
+  "Meanwhile" of session 4; "Elsewhere" was tried and dropped). `pickConnector(seed)` is a pure FNV-1a hash,
+  never random, so a resumed thread rebuilds the same post; suggested seed `${cadence}|${periodKey}|${sign}`.
+  The renderer takes the connector as its 4th argument (default "Meanwhile"); budget tests price the longer one.
+- **Cross-batch guards** (`adviceLines.test.ts`, over batches A + B together): no duplicate line, no shared
+  stock **four**-word phrase between any two lines, and no shared **three**-word phrase between any headline
+  and any supporting line the engine could pair (different planets). Phrases that clash are reworded, not
+  whitelisted.
+- **Post-1 budget is now exact over every candidate kind** (header + headline + supporting ≤ 300, every
+  sign × candidate × cadence × supporting), with the real linkages: a non-ruler planet's ingress/station only
+  reaches the sign it enters; occupancy / phase / eclipse / Moon-in-sign are always in the reader's own sign;
+  an aspect needs a sign 2, 3, 4 or 6 away. This replaced the batch-A-only budget test.
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1832,7 +1860,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
 | 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
 | 4 ✅ | Content batch A + card layer — **DONE 2026-11-27** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; **card layer** `cards.ts` (22 Major + 36 decan glosses, emoji, exact degree + decan, `renderCardsPost` = post 2 of each sign's reply); `tests/horoscope/{copy,cards}.test.ts` (voice lint + exact per-post budget enumeration) | Tone review (batch A done; card glosses awaiting sign-off) |
-| 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
+| 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
 | 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
 | 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |
 | 8 | Live verification | Dry-run real threads, screenshot to check U+FE0E on Bluesky, sample every cadence, then enable the flag | Go-live decision |

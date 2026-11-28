@@ -12,13 +12,17 @@ import { titleCase } from "../../src/output/textUtils.js";
 import { houseOf } from "../../src/reading/houseSystem.js";
 import {
   ASPECT_VERB,
+  DEFAULT_CONNECTOR,
   ECLIPSE_LABEL,
   EVENT_FRAME,
   frameKeyOf,
   HOUSE_TAIL,
   houseTail,
+  LONGEST_CONNECTOR,
   PHASE_LABEL,
+  pickConnector,
   renderEventFrame,
+  SUPPORTING_CONNECTORS,
   SUPPORTING_FRAME,
   subjectPhrase,
   TIME_SLOT,
@@ -116,12 +120,12 @@ describe("horoscope copy batch A — completeness", () => {
   it("every frame kind has both a full and a short template, and each template names the slots the renderer fills", () => {
     const keys = Object.keys(EVENT_FRAME) as FrameKey[];
     expect(Object.keys(SUPPORTING_FRAME).sort()).toEqual([...keys].sort());
-    const knownSlots = new Set(["When", "subject", "sign", "tail", "aspectVerb", "phase", "eclipse"]);
+    const knownSlots = new Set(["When", "Connector", "subject", "sign", "tail", "aspectVerb", "phase", "eclipse"]);
     for (const template of [...Object.values(EVENT_FRAME), ...Object.values(SUPPORTING_FRAME)]) {
       for (const [, slot] of template.matchAll(/\{(\w+)\}/g)) expect(knownSlots.has(slot!), `unknown slot {${slot}} in "${template}"`).toBe(true);
     }
     for (const template of Object.values(EVENT_FRAME)) expect(template.startsWith("{When}, "), template).toBe(true);
-    for (const template of Object.values(SUPPORTING_FRAME)) expect(template.startsWith("Meanwhile, "), template).toBe(true);
+    for (const template of Object.values(SUPPORTING_FRAME)) expect(template.startsWith("{Connector}, "), template).toBe(true);
   });
 
   it("covers all 12 houses with a distinct tail, and house 1 says 'your own sign'", () => {
@@ -171,8 +175,8 @@ describe("horoscope copy batch A — voice lint (spec §9.5 / §16 guards)", () 
     }
   });
 
-  it("lines don't open with a connector — the assembler supplies 'Meanwhile,' and the time-slot", () => {
-    for (const { id, text } of allLines()) expect(text, id).not.toMatch(/^(meanwhile|also|and|but|so|then)\b/i);
+  it("lines don't open with a connector — the assembler supplies the connector and the time-slot", () => {
+    for (const { id, text } of allLines()) expect(text, id).not.toMatch(/^(meanwhile|alongside|elsewhere|also|and|but|so|then)\b/i);
   });
 
   it("no authored string contains an em-dash (semicolons instead)", () => {
@@ -258,6 +262,56 @@ function makeCandidate(over: Record<string, unknown>): Candidate {
     ...over,
   } as Candidate;
 }
+
+describe("supporting connector rotation", () => {
+  it("alternates Meanwhile / Alongside this, with Meanwhile as the default", () => {
+    expect([...SUPPORTING_CONNECTORS]).toEqual(["Meanwhile", "Alongside this"]);
+    expect(DEFAULT_CONNECTOR).toBe("Meanwhile");
+    expect(LONGEST_CONNECTOR).toBe("Alongside this");
+  });
+
+  it("pickConnector is deterministic: the same seed always gives the same connector (a resumed thread rebuilds the same post)", () => {
+    for (const seed of ["daily|2026-11-27|virgo", "weekly|2026-11-24|aries", "monthly|2026-11-09|pisces"]) {
+      expect(pickConnector(seed)).toBe(pickConnector(seed));
+      expect(SUPPORTING_CONNECTORS).toContain(pickConnector(seed));
+    }
+  });
+
+  it("spreads evenly: across a year of daily threads × 12 signs each connector is used close to half the time", () => {
+    const counts = new Map<string, number>();
+    for (let day = 0; day < 365; day++) {
+      for (const sign of ZODIAC_SIGNS) {
+        const date = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
+        const connector = pickConnector(`daily|${date}|${sign}`);
+        counts.set(connector, (counts.get(connector) ?? 0) + 1);
+      }
+    }
+    const total = 365 * 12;
+    for (const connector of SUPPORTING_CONNECTORS) expect((counts.get(connector) ?? 0) / total, connector).toBeGreaterThan(0.45);
+  });
+
+  it("the twelve replies of one thread don't all open the same way", () => {
+    const distinct = (period: string) => new Set(ZODIAC_SIGNS.map((s) => pickConnector(`daily|${period}|${s}`))).size;
+    for (let day = 1; day <= 60; day++) {
+      const period = new Date(Date.UTC(2026, 10, day)).toISOString().slice(0, 10);
+      expect(distinct(period), period).toBe(2);
+    }
+  });
+
+  it("each connector renders cleanly in every supporting frame; the full (headline) frame ignores it", () => {
+    const frame = makeCandidate({ kind: "ingress", planet: "mars", planetSign: "virgo", house: 6 });
+    expect(renderEventFrame(frame, "daily", "short", "Meanwhile")).toBe("Meanwhile, Mars enters Virgo.");
+    expect(renderEventFrame(frame, "daily", "short", "Alongside this")).toBe("Alongside this, Mars enters Virgo.");
+    expect(renderEventFrame(frame, "weekly", "full", "Alongside this")).toBe(renderEventFrame(frame, "weekly", "full"));
+    for (const key of Object.keys(SUPPORTING_FRAME) as FrameKey[]) {
+      for (const connector of SUPPORTING_CONNECTORS) {
+        const text = SUPPORTING_FRAME[key].replace("{Connector}", connector);
+        expect(text.startsWith(`${connector}, `), text).toBe(true);
+        expect(text.endsWith("."), text).toBe(true);
+      }
+    }
+  });
+});
 
 describe("renderEventFrame", () => {
   it("renders an ingress into the reader's own sign, in all three cadences", () => {
@@ -405,76 +459,4 @@ describe("horoscope copy batch A — real engine output", () => {
       }
     }
   });
-});
-
-describe("horoscope copy batch A — 300-grapheme budget for post 1 (header + headline + supporting)", () => {
-  // The Sun and Moon never turn retrograde, so they have no re-entry or station frame.
-  const FRAME_KINDS_WITH_LINES = (planet: Planet): FrameKey[] =>
-    RETROGRADE_CAPABLE_PLANETS.includes(planet) ? ["ingress", "ingress_retrograde", "station_retrograde", "station_direct"] : ["ingress"];
-
-  function lineFor(planet: Planet, key: FrameKey): { headline: string; supporting: string } {
-    if (key === "ingress" || key === "ingress_retrograde") return ingressLine(planet);
-    return stationLine(planet, key === "station_retrograde" ? "retrograde" : "direct");
-  }
-
-  function candidateFor(planet: Planet, key: FrameKey, isRulerEvent: boolean, planetSign: string, house: number): Candidate {
-    const detail =
-      key === "ingress" ? { kind: "ingress", fromSign: "aries" }
-      : key === "ingress_retrograde" ? { kind: "ingress", fromSign: "aries", isRetrograde: true }
-      : key === "station_retrograde" ? { kind: "station", direction: "retrograde", isRetrograde: true }
-      : { kind: "station", direction: "direct" };
-    return makeCandidate({ ...detail, planet, isRulerEvent, planetSign, house });
-  }
-
-  /**
-   * Reply layout (decided 2026-11-27): every sign's reply is a thread of 2.
-   *   post 1 = header / headline / supporting      post 2 = the two tarot cards with meaning (copy/cards.ts)
-   * Exact for everything authored here: for every addressee sign the ruling planet is fixed (only that planet's
-   * events carry "your ruling planet/body"), and the house is the real `houseOf(addressee, planetSign)`.
-   */
-  it("post 1 fits 300 graphemes in every sign × headline × supporting combination", () => {
-    let worst = 0;
-    let worstDesc = "";
-    const NEWLINES = 2;
-
-    for (const addressee of ZODIAC_SIGNS) {
-      const ruler = rulingPlanetOf(addressee);
-      const header = graphemes(`${monochromeGlyph(addressee)} ${titleCase(addressee)}`);
-
-      // Longest supporting sentence once `exclude` has been used as the headline planet.
-      const supportingMax = new Map<Planet, { len: number; text: string }>();
-      for (const exclude of PLANETS) {
-        let best = { len: 0, text: "" };
-        for (const planet of PLANETS) {
-          if (planet === exclude) continue; // the engine never pairs a planet with itself
-          for (const key of FRAME_KINDS_WITH_LINES(planet)) {
-            for (const planetSign of ZODIAC_SIGNS) {
-              const text = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, houseOf(addressee, planetSign)), "daily", "short")} ${lineFor(planet, key).supporting}`;
-              const len = graphemes(text);
-              if (len > best.len) best = { len, text };
-            }
-          }
-        }
-        supportingMax.set(exclude, best);
-      }
-
-      for (const planet of PLANETS) {
-        for (const key of FRAME_KINDS_WITH_LINES(planet)) {
-          for (const planetSign of ZODIAC_SIGNS) {
-            for (const cadence of CADENCES) {
-              const headline = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, houseOf(addressee, planetSign)), cadence, "full")} ${lineFor(planet, key).headline}`;
-              const supporting = supportingMax.get(planet)!;
-              const total = header + graphemes(headline) + supporting.len + NEWLINES;
-              if (total > worst) {
-                worst = total;
-                worstDesc = `${addressee}\n${headline}\n${supporting.text}`;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    expect(worst, `post 1 worst case is ${worst}:\n${worstDesc}`).toBeLessThanOrEqual(300);
-  }, 60_000);
 });

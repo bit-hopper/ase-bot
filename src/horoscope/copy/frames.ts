@@ -52,20 +52,47 @@ export const EVENT_FRAME: Record<FrameKey, string> = {
 };
 
 /**
- * The supporting sentence: "Meanwhile, …" with the same event but no time-slot and no house tail
+ * The words that open the supporting sentence: "Meanwhile" or "Alongside this" (user, 2026-11-27; a third,
+ * "Elsewhere", was tried and dropped). They alternate so a thread's twelve replies don't all open the same
+ * way. The pick is a pure function of a seed (see `pickConnector`), never random: a resumed thread has to
+ * rebuild exactly the post it would have posted.
+ */
+export const SUPPORTING_CONNECTORS = ["Meanwhile", "Alongside this"] as const;
+export const DEFAULT_CONNECTOR = SUPPORTING_CONNECTORS[0];
+
+/** The longest connector, so budget tests can price the worst case. */
+export const LONGEST_CONNECTOR = [...SUPPORTING_CONNECTORS].sort((a, b) => b.length - a.length)[0]!;
+
+/**
+ * Deterministic, evenly-spread connector for a given seed (FNV-1a hash, high bit so the two buckets don't
+ * track the seed's last character). Suggested seed: `${cadence}|${periodKey}|${sign}`: stable across a
+ * restart, varies from sign to sign and thread to thread.
+ */
+export function pickConnector(seed: string): (typeof SUPPORTING_CONNECTORS)[number] {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  hash = (hash ^ (hash >>> 15)) >>> 0; // fold the high bits down before taking the remainder
+  return SUPPORTING_CONNECTORS[hash % SUPPORTING_CONNECTORS.length]!;
+}
+
+/**
+ * The supporting sentence: `{Connector}, …` with the same event but no time-slot and no house tail
  * (the headline already placed the reader; this is the lighter second beat, and it saves the budget).
  */
 export const SUPPORTING_FRAME: Record<FrameKey, string> = {
-  ingress: "Meanwhile, {subject} enters {sign}.",
-  ingress_retrograde: "Meanwhile, {subject} slips back into {sign}.",
-  station_retrograde: "Meanwhile, {subject} turns retrograde in {sign}.",
-  station_direct: "Meanwhile, {subject} turns direct in {sign}.",
-  occupancy: "Meanwhile, {subject} is moving through {sign}.",
-  aspect: "Meanwhile, {subject} in {sign} {aspectVerb} your sign.",
-  phase: "Meanwhile, the {phase} lands in {sign}.",
-  eclipse: "Meanwhile, a {eclipse} falls in {sign}.",
-  moon_in_sign: "Meanwhile, the Moon is in {sign}.",
-  house_fallback: "Meanwhile, {subject} is in {sign}.",
+  ingress: "{Connector}, {subject} enters {sign}.",
+  ingress_retrograde: "{Connector}, {subject} slips back into {sign}.",
+  station_retrograde: "{Connector}, {subject} turns retrograde in {sign}.",
+  station_direct: "{Connector}, {subject} turns direct in {sign}.",
+  occupancy: "{Connector}, {subject} is moving through {sign}.",
+  aspect: "{Connector}, {subject} in {sign} {aspectVerb} your sign.",
+  phase: "{Connector}, the {phase} lands in {sign}.",
+  eclipse: "{Connector}, a {eclipse} falls in {sign}.",
+  moon_in_sign: "{Connector}, the Moon is in {sign}.",
+  house_fallback: "{Connector}, {subject} is in {sign}.",
 };
 
 /**
@@ -172,7 +199,7 @@ export function fillFrame(template: string, slots: Readonly<Record<string, strin
  * Renders one candidate as a sentence: the full headline frame (time-slot + house tail) or the
  * short "Meanwhile, …" supporting frame. Pure — the caller owns what goes around it.
  */
-export function renderEventFrame(candidate: Candidate, cadence: Cadence, form: FrameForm = "full"): string {
+export function renderEventFrame(candidate: Candidate, cadence: Cadence, form: FrameForm = "full", connector: string = DEFAULT_CONNECTOR): string {
   const key = frameKeyOf(candidate);
   const template = form === "full" ? EVENT_FRAME[key] : SUPPORTING_FRAME[key];
 
@@ -181,6 +208,7 @@ export function renderEventFrame(candidate: Candidate, cadence: Cadence, form: F
 
   return fillFrame(template, {
     When: TIME_SLOT[cadence],
+    Connector: connector,
     subject: subjectPhrase(candidate.planet, isRuler),
     sign: titleCase(candidate.planetSign),
     tail: houseTail(candidate.house),
