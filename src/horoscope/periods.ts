@@ -1,6 +1,6 @@
 import { dateToJulianDayUT, DEFAULT_CALC_FLAGS } from "../astro/ephemeris.js";
 import { findNextExactMoonPhase, findPreviousExactMoonPhase, NOTABLE_MOON_PHASES, type NotableMoonPhase } from "../astro/moonPhaseExact.js";
-import { pstDateParts, pstHourOfDay, zonedWallTimeToUtc } from "../whimsy/whimsyCadence.js";
+import { pstDateParts, zonedWallTimeToUtc } from "../whimsy/whimsyCadence.js";
 import type { Cadence, TimeWindow } from "./types.js";
 
 /**
@@ -10,6 +10,9 @@ import type { Cadence, TimeWindow } from "./types.js";
  *   daily   = 7:00am America/Los_Angeles → next 7:00am, period_key = the calendar date
  *   weekly  = a principal lunar phase → the next principal phase
  *   monthly = a real New Moon instant → the next New Moon (never a 29.5-day timer)
+ *
+ * Weekly and monthly threads are released at their phase instant, at any hour (no 7:00am floor: user,
+ * 2026-11-27). Only the daily has a fixed morning.
  */
 
 const TIMEZONE = "America/Los_Angeles";
@@ -22,7 +25,7 @@ export const DAILY_RELEASE_HOUR = 7;
  * Missed-tick grace (§16): a period still unposted this long after it became releasable is
  * skipped, never posted stale. Sized to the cadence — hours for daily, a day or two for the
  * lunar-anchored threads. The daily grace is wide enough for a full collision morning (monthly
- * 7:00 → weekly 7:45 → daily 8:30) plus a failed-and-retried post.
+ * 6:30 → weekly 7:15 → daily 8:00) plus a failed-and-retried post.
  */
 export const GRACE_MS: Record<Cadence, number> = {
   daily: 6 * HOUR_MS,
@@ -76,17 +79,6 @@ function dailyPeriod(year: number, month: number, day: number): HoroscopePeriod 
   };
 }
 
-/**
- * When a phase-anchored thread may go out: the phase instant itself, except that nothing goes out
- * before 7:00am Pacific — a 3am New Moon posts at 7:00am. That is also what makes a New Moon morning
- * a genuine collision with the daily (monthly → weekly → daily, spec §16 "Same-day collisions").
- */
-export function lunarReleaseAt(phaseInstant: Date): Date {
-  if (pstHourOfDay(phaseInstant) >= DAILY_RELEASE_HOUR) return phaseInstant;
-  const { year, month, day } = pstDateParts(phaseInstant);
-  return dailyRelease(year, month, day);
-}
-
 /** The next principal phase (any of the four) strictly after `instant`. */
 function nextPrincipalPhaseAfter(instant: Date, flags: number): Date {
   // +1h: step off the instant itself (exact-phase search resolves to ~1 minute) so the same phase
@@ -100,7 +92,7 @@ function nextNewMoonAfter(instant: Date, flags: number): Date {
 }
 
 function lunarPeriod(cadence: "weekly" | "monthly", phase: NotableMoonPhase, instant: Date, flags: number): HoroscopePeriod {
-  const releaseAt = lunarReleaseAt(instant);
+  const releaseAt = instant; // a phase thread goes out at the phase itself, whatever the hour (no 7am floor)
   const end = cadence === "monthly" ? nextNewMoonAfter(instant, flags) : nextPrincipalPhaseAfter(instant, flags);
   return {
     cadence,
@@ -123,8 +115,7 @@ export function findDuePeriods(now: Date, flags: number = DEFAULT_CALC_FLAGS): H
   // Checked on the cheap release/deadline numbers first, so the (pricier) window-end search only
   // runs for a period that can actually go out.
   const lunarIsDue = (cadence: "weekly" | "monthly", instant: Date): boolean => {
-    const release = lunarReleaseAt(instant);
-    return release <= now && now < new Date(release.getTime() + GRACE_MS[cadence]);
+    return instant <= now && now < new Date(instant.getTime() + GRACE_MS[cadence]);
   };
 
   // monthly: the most recent New Moon

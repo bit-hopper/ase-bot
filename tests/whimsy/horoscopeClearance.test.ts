@@ -5,8 +5,7 @@ import { placeholderComposer } from "../../src/horoscope/placeholderCopy.js";
 import { processHoroscopeTick } from "../../src/queue/processHoroscopeTick.js";
 import { isClearOfHoroscope, WHIMSY_CLEARANCE_MS } from "../../src/whimsy/horoscopeClearance.js";
 import { zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
-import { earlyMorningNewMoon, minutes, TEST_FLAGS } from "../horoscope/testMoons.js";
-import { lunarReleaseAt } from "../../src/horoscope/periods.js";
+import { minutes, morningNewMoon, TEST_FLAGS } from "../horoscope/testMoons.js";
 
 const pool = getPool();
 
@@ -67,9 +66,9 @@ describe("isClearOfHoroscope", () => {
     expect(await clear(pacific(y, m, d, 13, 5))).toBe(true); // daily's 6h window closed at 1:00pm
   });
 
-  it("on a New Moon morning, stays blocked across the whole monthly → weekly → daily run, then clears", async () => {
-    const sevenAm = lunarReleaseAt(earlyMorningNewMoon());
-    const at = (min: number) => new Date(sevenAm.getTime() + minutes(min));
+  it("on a New Moon morning (daily still unposted), stays blocked across the whole monthly → weekly → daily run, then clears", async () => {
+    const release = morningNewMoon(); // a 7-10am New Moon: all three threads are due together
+    const at = (min: number) => new Date(release.getTime() + minutes(min));
     await tick(at(1)); // monthly
     expect(await clear(at(20))).toBe(false); // weekly + daily still owed
     await tick(at(48)); // weekly

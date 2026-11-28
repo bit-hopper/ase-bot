@@ -15,7 +15,7 @@ export const INGRESS_LINES: Record<Planet, AdviceLine> = {
   mars: { headline: "Your energy finds a new style; aim it at what you care about.", supporting: "Spend your effort where it counts." },
   jupiter: { headline: "Growth opens a new doorway; walk through what feels true.", supporting: "Aim a little higher." },
   saturn: { headline: "A new chapter of structure begins; build what's meant to last.", supporting: "Choose what deserves your steadiness." },
-  uranus: { headline: "Something old loosens its grip; leave room for surprise.", supporting: "Try one thing you've never tried." },
+  uranus: { headline: "Something old loosens its grip; leave room for surprise.", supporting: "Try something delightfully new." },
   neptune: { headline: "The dream layer shifts; let your intuition do the talking.", supporting: "Let imagination take the lead." },
   pluto: { headline: "A deep current changes course; notice what's ready to move.", supporting: "Release what has already left." },
 };

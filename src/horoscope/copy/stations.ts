@@ -43,7 +43,7 @@ export const DIRECT_STATION_LINES: Record<StationPlanet, AdviceLine> = {
   jupiter: { headline: "Growth surfaces again; take the next generous step.", supporting: "Say yes to something bigger." },
   saturn: { headline: "What you reinforced is ready to carry real weight.", supporting: "Commit to the plan you trust." },
   uranus: { headline: "What shifted inside is ready to show; let it.", supporting: "Try the door you keep passing." },
-  neptune: { headline: "The clearer picture is yours; trust what you saw.", supporting: "Follow the pull you can't explain." },
+  neptune: { headline: "The clearer picture is yours; trust what you saw.", supporting: "Follow the gentle pull inside you." },
   pluto: { headline: "The deep change surfaces; meet it with open hands.", supporting: "Let go of what's ready to go." },
 };
 

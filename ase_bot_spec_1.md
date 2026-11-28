@@ -1680,11 +1680,12 @@ placeholder).
   (every 5 min, concurrency 1) like phenomena — restart-safe and failure-proof for free. Every tick
   recomputes what is due from the clock + the database, so a restarted or late process rebuilds the
   exact same decision. **At most one thread per tick**, which is itself what spaces threads apart.
-- **Release time.** Daily: 7:00am `America/Los_Angeles`. Weekly/monthly: the phase instant, *held to
-  7:00am Pacific if it falls earlier* (a 3am New Moon posts at 7:00) — this is what makes a New Moon
-  morning a real collision with the daily. A phase after 7am posts at its own instant, which can be
-  after that day's daily already went out (the monthly → weekly → daily order only governs
-  periods that are due *together*).
+- **Release time.** Daily: 7:00am `America/Los_Angeles`. Weekly/monthly: the phase instant, at any hour
+  (**user, 2026-11-27: the 7:00am Pacific floor they first had was dropped**, so a 3am New Moon posts at
+  3am; `lunarReleaseAt` is gone). A collision with the daily is now the exception: only a phase within
+  roughly 90 minutes before 7:00am (monthly 6:30 → weekly 7:15 → daily 8:00), or a morning the daily
+  was missed, makes all three due together. A phase after 7am can post after that day's daily already
+  went out (the monthly → weekly → daily order only governs periods that are due *together*).
 - **Grace (missed tick).** Daily 6h (wide enough for 7:00 / 7:45 / 8:30 plus a retry); weekly and
   monthly 36h. Measured from the release time. Past it, the period is skipped and logged, never posted stale.
 - **Collision gap = 45 min minimum**, measured from the previous thread's last *database* activity
@@ -1838,6 +1839,11 @@ helpers); `adviceLine.ts` now returns a line for every candidate kind (the "sess
   the session 7 composer owes `composeRoot` one ephemeris lookup at `window.start`.
 - **Open for session 7:** `placeholderComposer.composeRoot` is still the placeholder; wire `renderThreadRoot`
   in with the real assembler.
+- **Follow-ups (user, 2026-11-27, after sign-off):** (1) the 7:00am Pacific floor on weekly and monthly release
+  times is **dropped** (see "Release time" in the session 3 notes). (2) The **positive voice now covers batch A**
+  (ingress + direct-station lines; the retrograde headlines stay the reused /check notes). Only two lines broke
+  the rule and were reworded ("Try something delightfully new." for Uranus ingress; "Follow the gentle pull
+  inside you." for Neptune direct); the negation test now covers every line except those retrograde headlines.
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { findNextExactMoonPhase, NOTABLE_MOON_PHASES } from "../../src/astro/moonPhaseExact.js";
 import { dateToJulianDayUT } from "../../src/astro/ephemeris.js";
-import { findDuePeriods, GRACE_MS, lunarReleaseAt } from "../../src/horoscope/periods.js";
+import { findDuePeriods, GRACE_MS } from "../../src/horoscope/periods.js";
 import { pstHourOfDay, zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
-import { daytimeNewMoon, earlyMorningNewMoon, hours, minutes, TEST_FLAGS } from "./testMoons.js";
+import { daytimeNewMoon, earlyMorningNewMoon, morningNewMoon, minutes, TEST_FLAGS } from "./testMoons.js";
 
 const pacific7am = (y: number, m: number, d: number): Date => zonedWallTimeToUtc(y, m, d, 7, "America/Los_Angeles");
 
@@ -37,18 +37,20 @@ describe("daily period", () => {
   });
 });
 
-describe("lunarReleaseAt", () => {
-  it("holds a pre-7am phase until 7:00am Pacific of that same date", () => {
+describe("phase threads release at the phase instant, at any hour (no 7:00am floor)", () => {
+  it("a pre-7am New Moon sends monthly + weekly at its own instant, before the daily is even due", () => {
     const moon = earlyMorningNewMoon();
-    const release = lunarReleaseAt(moon);
-    expect(pstHourOfDay(release)).toBe(7);
-    expect(release.getTime()).toBeGreaterThan(moon.getTime());
-    expect(release.getTime() - moon.getTime()).toBeLessThan(hours(7));
+    expect(pstHourOfDay(moon)).toBeLessThan(7);
+    const kinds = (at: Date) => findDuePeriods(at, TEST_FLAGS).map((p) => p.cadence);
+    expect(kinds(new Date(moon.getTime() - minutes(1)))).not.toContain("monthly");
+    expect(kinds(new Date(moon.getTime() + minutes(2)))).toEqual(["monthly", "weekly"]);
   });
 
-  it("releases a daytime phase at its own instant", () => {
+  it("a daytime New Moon likewise releases at its own instant", () => {
     const moon = daytimeNewMoon();
-    expect(lunarReleaseAt(moon)).toEqual(moon);
+    const kinds = (at: Date) => findDuePeriods(at, TEST_FLAGS).map((p) => p.cadence);
+    expect(kinds(new Date(moon.getTime() - minutes(1)))).not.toContain("monthly");
+    expect(kinds(new Date(moon.getTime() + minutes(2)))).toContain("monthly");
   });
 });
 
@@ -81,13 +83,13 @@ describe("monthly and weekly periods", () => {
 
   it("every principal phase anchors a weekly thread, but only the New Moon anchors a monthly", () => {
     const first = findNextExactMoonPhase(dateToJulianDayUT(moon), "first_quarter", TEST_FLAGS).date;
-    const due = findDuePeriods(new Date(Math.max(first.getTime(), lunarReleaseAt(first).getTime()) + minutes(5)), TEST_FLAGS);
+    const due = findDuePeriods(new Date(first.getTime() + minutes(5)), TEST_FLAGS);
     expect(due.some((p) => p.cadence === "weekly" && p.periodKey.startsWith("first_quarter@"))).toBe(true);
     expect(due.some((p) => p.cadence === "monthly")).toBe(false);
   });
 
   it("is not due before its release, and is dropped once past the grace window", () => {
-    const release = lunarReleaseAt(moon);
+    const release = moon;
     expect(findDuePeriods(new Date(release.getTime() - minutes(1)), TEST_FLAGS).some((p) => p.cadence === "monthly")).toBe(false);
     expect(findDuePeriods(new Date(release.getTime() + GRACE_MS.monthly - minutes(1)), TEST_FLAGS).some((p) => p.cadence === "monthly")).toBe(true);
     expect(findDuePeriods(new Date(release.getTime() + GRACE_MS.monthly + minutes(1)), TEST_FLAGS).some((p) => p.cadence === "monthly")).toBe(false);
@@ -95,10 +97,9 @@ describe("monthly and weekly periods", () => {
 });
 
 describe("a New Moon morning (the collision case)", () => {
-  it("makes monthly, weekly and daily all due, in that order", () => {
-    const moon = earlyMorningNewMoon();
-    const sevenAm = lunarReleaseAt(moon);
-    const due = findDuePeriods(new Date(sevenAm.getTime() + minutes(1)), TEST_FLAGS);
+  it("a 7-10am New Moon that finds the daily still unposted makes monthly, weekly and daily all due, in that order", () => {
+    const moon = morningNewMoon();
+    const due = findDuePeriods(new Date(moon.getTime() + minutes(1)), TEST_FLAGS);
     const cadences = due.map((p) => p.cadence);
     expect(cadences).toEqual(["monthly", "weekly", "daily"]);
   });

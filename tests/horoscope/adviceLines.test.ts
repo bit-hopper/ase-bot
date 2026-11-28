@@ -62,7 +62,8 @@ function catalog(): Line[] {
 }
 
 const batchB = () => catalog().filter((l) => l.batch === "B");
-const batchBC = () => catalog().filter((l) => l.batch !== "A");
+/** Every line held to the positive voice: all of batches B and C, plus batch A except the retrograde headlines (the /check notes, reused as written). */
+const positiveVoiceLines = () => catalog().filter((l) => l.batch !== "A" || !l.id.endsWith("/station_retrograde/headline"));
 
 // ---- completeness -------------------------------------------------------------------------------
 
@@ -135,9 +136,9 @@ describe("horoscope copy batches B + C: voice lint (spec §9.5 / §16 guards)", 
     }
   });
 
-  it("batches B and C are positive and present-tense: invitations, not warnings (no negations or doom words)", () => {
+  it("every line but the reused /check retrograde headlines is positive and present-tense: invitations, not warnings (no negations or doom words)", () => {
     const negative = /\b(don't|do not|doesn't|never|stop|avoid|fail\w*|lose|loss|bad|worst|wrong|can't|cannot|no one|nothing|without|resurface\w*)\b/i;
-    for (const { id, text } of batchBC()) expect(text, `${id}: "${text}"`).not.toMatch(negative);
+    for (const { id, text } of positiveVoiceLines()) expect(text, `${id}: "${text}"`).not.toMatch(negative);
   });
 
   it("lines are brief: headline ≤ 66 graphemes, supporting ≤ 40", () => {

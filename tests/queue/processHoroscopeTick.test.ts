@@ -2,13 +2,13 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { PostRef } from "../../src/atproto/postReply.js";
 import { getPool } from "../../src/db/client.js";
 import { getRecentThreads } from "../../src/horoscope/horoscopePostedLog.js";
-import { findDuePeriods, GRACE_MS, lunarReleaseAt } from "../../src/horoscope/periods.js";
+import { findDuePeriods, GRACE_MS } from "../../src/horoscope/periods.js";
 import { placeholderComposer } from "../../src/horoscope/placeholderCopy.js";
 import type { ThreadPoster } from "../../src/horoscope/postThread.js";
 import { MIN_THREAD_GAP_MS } from "../../src/horoscope/schedule.js";
 import { processHoroscopeTick } from "../../src/queue/processHoroscopeTick.js";
-import { zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
-import { earlyMorningNewMoon, hours, minutes, TEST_FLAGS } from "../horoscope/testMoons.js";
+import { pstDateParts, zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
+import { hours, minutes, morningNewMoon, TEST_FLAGS } from "../horoscope/testMoons.js";
 
 const pool = getPool();
 
@@ -146,20 +146,21 @@ describe("late ticks (grace window)", () => {
 });
 
 describe("a New Moon morning: three separate threads, monthly → weekly → daily, spaced apart", () => {
-  const moon = earlyMorningNewMoon();
-  const sevenAm = lunarReleaseAt(moon);
+  // A 7-10am New Moon on a morning the daily has not gone out yet (the bot was down at 7, say): all three are due together.
+  const moon = morningNewMoon();
+  const sevenAm = moon; // the lunar threads' release (the phase instant); the offsets below count from it
   const rootTexts = (posts: Posted[]): string[] => threadsOf(posts).map((p) => p.text);
 
   it("posts one thread per tick, in order, each at least the minimum gap after the last", async () => {
     const { poster, posts } = fakePoster();
     const at = (offsetMs: number): Date => new Date(sevenAm.getTime() + offsetMs);
 
-    // 7:01 — monthly goes first, and only monthly
+    // moon + 1 min — monthly goes first, and only monthly
     expect((await processHoroscopeTick(tickDeps(poster, at(minutes(1))))).action).toBe("post");
     expect(rootTexts(posts)).toHaveLength(1);
     expect(rootTexts(posts)[0]).toContain("Monthly");
 
-    // 7:06 .. 7:40 — the weekly is due but held back by the gap
+    // moon + 6 .. 40 min — the weekly is due but held back by the gap
     for (const m of [6, 20, 40]) {
       const plan = await processHoroscopeTick(tickDeps(poster, at(minutes(m))));
       expect(plan.action).toBe("wait");
@@ -185,12 +186,12 @@ describe("a New Moon morning: three separate threads, monthly → weekly → dai
 
   it("holds the gap after a late catch-up post, measured from when the previous thread actually went out", async () => {
     const { poster, posts } = fakePoster();
-    // the bot was down at 7am and comes back at 9:00 — the monthly goes out then...
+    // the bot was down at the phase and comes back two hours later — the monthly goes out then...
     const lateStart = new Date(sevenAm.getTime() + hours(2));
     await processHoroscopeTick(tickDeps(poster, lateStart));
     expect(rootTexts(posts)).toHaveLength(1);
 
-    // ...and the weekly must NOT follow immediately just because its 7am release is long past
+    // ...and the weekly must NOT follow immediately just because its release is long past
     expect((await processHoroscopeTick(tickDeps(poster, new Date(lateStart.getTime() + minutes(5))))).action).toBe("wait");
     expect(rootTexts(posts)).toHaveLength(1);
     expect((await processHoroscopeTick(tickDeps(poster, new Date(lateStart.getTime() + MIN_THREAD_GAP_MS + minutes(1))))).action).toBe("post");
@@ -201,7 +202,8 @@ describe("a New Moon morning: three separate threads, monthly → weekly → dai
     const { poster, posts } = fakePoster();
     // woke up very late: monthly and weekly still fit their 36h windows, but by the time the
     // gaps are served the daily's 6h window (7:00–13:00) has closed
-    const now = new Date(sevenAm.getTime() + hours(5) + minutes(50));
+    const { year, month, day } = pstDateParts(moon);
+    const now = new Date(pacific(year, month, day, 13).getTime() - minutes(10));
     await processHoroscopeTick(tickDeps(poster, now)); // monthly at 12:50
     await processHoroscopeTick(tickDeps(poster, new Date(now.getTime() + MIN_THREAD_GAP_MS + minutes(1)))); // weekly at 13:36
     await processHoroscopeTick(tickDeps(poster, new Date(now.getTime() + 2 * MIN_THREAD_GAP_MS + minutes(2)))); // daily is past 13:00 by then
