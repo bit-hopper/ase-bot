@@ -1,6 +1,6 @@
 import type { AtpAgent } from "@atproto/api";
 import type { ReplyThread } from "../output/replyThread.js";
-import { postReplyThread, type PostRef } from "./postReply.js";
+import { postReplyThread, type MentionTarget, type PostRef } from "./postReply.js";
 
 /**
  * Why this exists: the bot hears about a mention on the firehose the instant it is written, and a simple
@@ -93,7 +93,7 @@ export function appViewLookup(agent: AtpAgent): IsPostIndexed {
 /** Replies to a mention once the AppView can see it (see the top of this file), then posts the whole thread. */
 export async function replyToMention(
   agent: AtpAgent,
-  mentionPost: PostRef,
+  mentionPost: MentionTarget,
   thread: ReplyThread,
   options: IndexWaitOptions = {},
   deps: IndexWaitDeps = {},

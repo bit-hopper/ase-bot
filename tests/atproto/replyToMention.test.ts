@@ -147,6 +147,20 @@ describe("replyToMention", () => {
     expect(events.filter((e) => e.startsWith("post:"))).toEqual(["post:one", "post:two"]);
   });
 
+  it("passes the thread root through to the reply when the mention is itself a reply", async () => {
+    const created: unknown[] = [];
+    const { agent } = makeAgent(1);
+    const repo = (agent as unknown as { com: { atproto: { repo: { createRecord: (p: { record: unknown }) => Promise<unknown> } } } }).com.atproto.repo;
+    const original = repo.createRecord;
+    repo.createRecord = async (p) => {
+      created.push(p.record);
+      return original(p);
+    };
+    const root = { uri: "at://did:plc:author/app.bsky.feed.post/root1", cid: "cid-root" };
+    await replyToMention(agent, { ...MENTION, root }, ["hi"], {}, fakeClock());
+    expect(created[0]).toMatchObject({ reply: { root, parent: MENTION } });
+  });
+
   it("looks the mention up by its URI", async () => {
     let asked: string[] = [];
     const { agent } = makeAgent(1);

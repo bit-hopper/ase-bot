@@ -1,7 +1,7 @@
 import { IdResolver } from "@atproto/identity";
 import { Firehose } from "@atproto/sync";
 import type { CursorStore } from "./firehoseCursor.js";
-import { mentionsBotDid, type PostRecordLike } from "./mentionFacets.js";
+import { mentionsBotDid, threadRootOf, type PostRecordLike } from "./mentionFacets.js";
 import type { ReadingJob } from "../queue/types.js";
 
 export interface MentionListenerDeps {
@@ -63,9 +63,11 @@ export function startMentionListener(deps: MentionListenerDeps): Firehose {
 
       const authorHandle = await deps.resolveAuthorHandle(evt.did);
 
+      const threadRoot = threadRootOf(record);
       const job: ReadingJob = {
         mentionUri: evt.uri.toString(),
         mentionCid: evt.cid.toString(),
+        ...(threadRoot ? { rootUri: threadRoot.uri, rootCid: threadRoot.cid } : {}),
         authorDid: evt.did,
         authorHandle,
         command: record.text,

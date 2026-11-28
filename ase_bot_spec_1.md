@@ -1129,10 +1129,24 @@ the outage are missed — beats a silent, possibly multi-hour catch-up that look
 
 Use `com.atproto.repo.createRecord` with `app.bsky.feed.post`. For threaded replies, each post must include:
 
-- `reply.root` — the CID and URI of the original mention post
-- `reply.parent` — the CID and URI of the immediate parent post in the thread
+- `reply.root` — the CID and URI of the **root of the thread the mention is in**: the mention itself when it is a
+  top-level post, otherwise the mention's own `reply.root` (read off the firehose record and carried on the job as
+  `rootUri`/`rootCid`)
+- `reply.parent` — the CID and URI of the immediate parent post in the thread (the mention for the first reply, then
+  the previous reply)
 
-**Don't reply before the AppView has the mention (found in production, 2026-11-28).** The bot hears about a mention on
+**The root must be the real thread root (found in production, 2026-11-28).** Bluesky checks that a reply's declared
+root matches its parent's, and hides replies that don't. When someone mentions the bot in a *reply* (a second command
+in the same conversation), answering with `root = the mention` is stored on the PDS but never renders under the
+thread. The first spec wording ("the original mention post") was wrong for that case. Confirmed on a live thread: the
+bot's reply to the top-level `draw` rendered, while its three `list all` replies, declaring the nested mention as root,
+were absent from the thread view even though the mention showed `replyCount=1`.
+
+**Don't reply before the AppView has the mention (a precaution, 2026-11-28; NOT what caused the missing replies above).**
+This was first built as the fix for replies that didn't render, on the guess that it was a race. It wasn't: production
+logs showed the AppView already had the mention at the very first look in every case (about 2.1s, which is just the
+floor plus the settle beat). The wait is kept as cheap insurance against the race that can in principle happen, at the
+cost of about 2s per reply; it can be removed if that latency is unwanted. The bot hears about a mention on
 the firehose the instant it is written, and a simple command ("help") is answered in milliseconds. Bluesky's AppView
 (what bsky.app and the apps read) indexes posts a moment later, from a different pipeline. A reply created before the
 AppView knows its parent is stored fine on the PDS but is **orphaned in the AppView**: it doesn't render under the

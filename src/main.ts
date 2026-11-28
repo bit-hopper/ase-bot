@@ -56,7 +56,9 @@ async function main(): Promise<void> {
     pool,
     postReply: async (job, reply) => {
       // Held until Bluesky's AppView can see the mention, so the reply isn't orphaned (see replyToMention.ts).
-      await replyToMention(agent, { uri: job.mentionUri, cid: job.mentionCid }, reply, {}, { log: (m) => console.log(m) });
+      // `root` matters when the mention is itself a reply: the reply must declare the thread's real root, or Bluesky hides it.
+      const root = job.rootUri && job.rootCid ? { uri: job.rootUri, cid: job.rootCid } : undefined;
+      await replyToMention(agent, { uri: job.mentionUri, cid: job.mentionCid, root }, reply, {}, { log: (m) => console.log(m) });
     },
   });
 

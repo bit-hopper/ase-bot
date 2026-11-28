@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { mentionsBotDid } from "../../src/atproto/mentionFacets.js";
+import { mentionsBotDid, threadRootOf } from "../../src/atproto/mentionFacets.js";
+
+describe("threadRootOf (the root a reply to this mention must declare)", () => {
+  const ROOT = { uri: "at://did:plc:author/app.bsky.feed.post/root1", cid: "cid-root-1" };
+
+  it("is null for a top-level mention, which is its own root", () => {
+    expect(threadRootOf({ text: "@bot help" })).toBeNull();
+  });
+
+  it("is the mention's own reply.root when the mention is itself a reply (not its parent)", () => {
+    const parent = { uri: "at://did:plc:author/app.bsky.feed.post/parent1", cid: "cid-parent-1" };
+    expect(threadRootOf({ text: "@bot list all", reply: { root: ROOT, parent } })).toEqual(ROOT);
+  });
+
+  it("ignores a malformed reply ref rather than inventing a root", () => {
+    expect(threadRootOf({ text: "x", reply: { root: { uri: ROOT.uri } } })).toBeNull();
+    expect(threadRootOf({ text: "x", reply: { root: { uri: 5, cid: "c" } } })).toBeNull();
+    expect(threadRootOf({ text: "x", reply: {} })).toBeNull();
+  });
+});
 
 const BOT_DID = "did:plc:asebot0000000000000000000";
 const OTHER_DID = "did:plc:someoneelse0000000000000";
