@@ -1879,6 +1879,31 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   punctuation, and every "your ruling …" is "planet" for planets and "body" for the Sun and Moon. Card *names* are
   exempt (proper nouns: "Wheel of Fortune" would trip the "fortune" pattern).
 
+**Session 8 notes (started 2026-11-27, in progress)**
+
+- **Dry run, production ephemeris (done).** One real daily (Fri Nov 27 2026), the latest real weekly (Full Moon
+  Nov 24) and the latest real monthly (New Moon Nov 9) were built end to end with the real Swiss Ephemeris files
+  (not the Moshier test flags), the real scanner and the real composer: **75 posts, worst 242 graphemes** (limit 300).
+  The structure assertions (U+FE0E headers, no stray slots, 🪐 closers) live in `assemble.test.ts`; the dry run
+  was read through by eye against them. A spot check of the
+  daily's headline "your ruling body the Moon enters Leo" confirmed it against the raw ephemeris: the Moon
+  really crosses into Leo at 11:20 UTC on Nov 28, inside the 7am-to-7am window (the Moon was running ~14.8°/day).
+- **Live check (blocked, nothing posted).** The plan was one short thread per cadence (root + one sign's two posts =
+  9 posts), a bsky.app screenshot to confirm U+FE0E renders monochrome and the card emoji render as intended, then
+  delete the test posts (same pattern as the phenomena and whimsy live checks). Login failed with
+  `Invalid identifier or password`: the handle resolves publicly, but the app password in `.env` (written Aug 30)
+  is rejected, so it has most likely been revoked or rotated. A new app password is needed before this step can run.
+  The throwaway script `zz_session8.ts` (repo root, untracked; modes `dry` / `live` / `delete`) is ready for it.
+- **Finding for the go-live decision: repeated card posts within one thread.** Cards come from the *headline planet*,
+  and on a real day one transiting planet leads many signs: the Fri Nov 27 daily shows Mars' Tower + Eight of
+  Pentacles post on 6 of 12 signs' replies, the weekly the same Mars cards on 8, the monthly the Sun's cards on 5.
+  The copy is correct (each sign's card post is its own reply and reads fine alone) but a reader scrolling the whole
+  thread sees the same two cards repeat. The ×0.5 repeat penalty only works across threads. Options if this reads
+  as too repetitive live: (a) leave as is, (b) key post 2 on the *supporting* candidate when two signs share a
+  headline planet, (c) vary the minor card by the sign's own decan placement. Not changed; user's call.
+- **"Today" and the window.** A daily covers 7:00am to 7:00am Pacific, so "Today, the Moon enters Leo" can fall
+  after midnight (here 3:20am Nov 28). Accurate for the window; noted in case it should read "Today and tonight".
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1933,8 +1958,8 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 4 ✅ | Content batch A + card layer — **DONE 2026-11-27** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; **card layer** `cards.ts` (22 Major + 36 decan glosses, emoji, exact degree + decan, `renderCardsPost` = post 2 of each sign's reply); `tests/horoscope/{copy,cards}.test.ts` (voice lint + exact per-post budget enumeration) | Tone review (batch A done; card glosses awaiting sign-off) |
 | 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
 | 6 ✅ | Content batch C — **DONE 2026-11-27, signed off** (see "Session 6 implementation notes") | `src/horoscope/copy/`: ruler-house fallback lines (10, planet-keyed) in `houseFallbacks.ts`; thread-root openers (4 × 3 cadences) + sky/date helpers in `threadRoot.ts`; connector openers were already done in session 5; `tests/horoscope/threadRoot.test.ts` (764 tests overall) | Tone review (done) |
-| 7 ✅ | Assembler + tarot — **BUILT 2026-11-27, awaiting sign-off** (see "Session 7 implementation notes") | `copy/assemble.ts` (post 1 + post 2), real `horoscopeComposer` (`composer.ts`), 2-posts-per-sign resumable thread (`replies_done` counts posts 0-24, headline logged with a sign's last post), every-combination budget through the real assembler, voice lint on assembled output; 782/782 tests | Sign-off on real sample threads |
-| 8 | Live verification | Dry-run real threads, screenshot to check U+FE0E on Bluesky, sample every cadence, then enable the flag | Go-live decision |
+| 7 ✅ | Assembler + tarot — **DONE 2026-11-27, signed off, committed `8662961`** (see "Session 7 implementation notes") | `copy/assemble.ts` (post 1 + post 2), real `horoscopeComposer` (`composer.ts`), 2-posts-per-sign resumable thread (`replies_done` counts posts 0-24, headline logged with a sign's last post), every-combination budget through the real assembler, voice lint on assembled output; 782/782 tests | Sign-off on real sample threads |
+| 8 | Live verification — **IN PROGRESS 2026-11-27** (dry-run done; live Bluesky check **blocked on the bot's app password**, see "Session 8 notes") | Dry-run real threads (done, production ephemeris, 75 posts), screenshot to check U+FE0E on Bluesky (blocked), sample every cadence (dry-run done; live pending), then enable the flag | A working `ASE_APP_PASSWORD`; go-live decision |
 
 Sessions 1-3 need no authored content; 4-6 are pure authoring and can be done in any order or
 interleaved with 2-3. Each session should end by ticking its row here and updating the memory
