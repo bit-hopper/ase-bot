@@ -63,12 +63,14 @@ export interface CandidateBase {
   /** planetWeight[cadence][planet] (or 1 for lunar phases / eclipses). */
   weight: number;
   retrogradeMultiplier: number;
+  /** ×1.15 for the phase (or the eclipse covering it) that opens the window; otherwise 1. */
+  anchorMultiplier: number;
   repeatMultiplier: number;
-  /** base × weight × retrogradeMultiplier × repeatMultiplier. */
+  /** base × weight × retrogradeMultiplier × anchorMultiplier × repeatMultiplier. */
   score: number;
   /**
-   * Slow-planet (Saturn–Pluto) occupancy / aspect: "background, not news" (§16). Ranked below
-   * every non-background candidate regardless of score.
+   * Slow-planet (Saturn–Pluto) *aspect*: "background, not news" (§16). Ranked below every
+   * non-background candidate regardless of score. (Their occupancy of the sign itself is not.)
    */
   background: boolean;
 }

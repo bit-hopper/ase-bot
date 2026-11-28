@@ -3,6 +3,7 @@ import { rulingPlanetOf } from "../data/rulingPlanet.js";
 import { ZODIAC } from "../data/zodiac.js";
 import { houseOf } from "../reading/houseSystem.js";
 import {
+  ANCHOR_PHASE_MULTIPLIER,
   BASE_SCORE,
   isBackgroundCandidate,
   isRepeat,
@@ -14,7 +15,7 @@ import {
   wholeSignAspect,
 } from "./ranking.js";
 import type { Cadence, Candidate, CandidateDetail, HeadlineKey, RecentHeadlinesLookup } from "./types.js";
-import { planetSegments, type EclipseScan, type PhaseScan, type WindowScan } from "./windowScanner.js";
+import { PHASE_EDGE_SLACK_DAYS, planetSegments, type EclipseScan, type PhaseScan, type WindowScan } from "./windowScanner.js";
 
 interface Draft {
   sign: ZodiacSign;
@@ -26,6 +27,7 @@ interface Draft {
   at: Date | null;
   base: number;
   weight: number;
+  anchored?: boolean;
   detail: CandidateDetail;
 }
 
@@ -37,11 +39,22 @@ function signDistance(a: ZodiacSign, b: ZodiacSign): number {
 
 const ONE_DAY_MS = 86_400_000;
 
-/** A phase that *is* an eclipse (new moon ↔ solar, full moon ↔ lunar) is reported once, as the eclipse. */
-function isCoveredByEclipse(phase: PhaseScan, eclipses: readonly EclipseScan[]): boolean {
+/** True when `eclipse` is the eclipse of `phase` (new moon ↔ solar, full moon ↔ lunar, within a day). */
+function eclipseCoversPhase(eclipse: EclipseScan, phase: PhaseScan): boolean {
   const matching = phase.phase === "new_moon" ? "solar" : phase.phase === "full_moon" ? "lunar" : null;
-  if (matching === null) return false;
-  return eclipses.some((e) => e.eclipse === matching && Math.abs(e.at.getTime() - phase.at.getTime()) < ONE_DAY_MS);
+  return matching !== null && eclipse.eclipse === matching && Math.abs(eclipse.at.getTime() - phase.at.getTime()) < ONE_DAY_MS;
+}
+
+/** A phase that *is* an eclipse is reported once, as the eclipse. */
+function isCoveredByEclipse(phase: PhaseScan, eclipses: readonly EclipseScan[]): boolean {
+  return eclipses.some((e) => eclipseCoversPhase(e, phase));
+}
+
+const ANCHOR_TOLERANCE_MS = PHASE_EDGE_SLACK_DAYS * ONE_DAY_MS;
+
+/** The phase this window opens on, if any (weekly: a principal phase; monthly: a New Moon). */
+function isAnchorPhase(phase: PhaseScan, windowStart: Date): boolean {
+  return Math.abs(phase.at.getTime() - windowStart.getTime()) <= ANCHOR_TOLERANCE_MS;
 }
 
 /**
@@ -104,6 +117,7 @@ export function buildCandidates(scan: WindowScan, sign: ZodiacSign, cadence: Cad
           at: event.at,
           base: quarter ? BASE_SCORE.quarterPhase : BASE_SCORE.phaseOrEclipse,
           weight: LUMINARY_EVENT_WEIGHT,
+          anchored: isAnchorPhase(event, scan.window.start),
           detail: { kind: "phase", phase: event.phase },
         });
         break;
@@ -120,6 +134,8 @@ export function buildCandidates(scan: WindowScan, sign: ZodiacSign, cadence: Cad
           at: event.at,
           base: BASE_SCORE.phaseOrEclipse,
           weight: LUMINARY_EVENT_WEIGHT,
+          // An eclipse stands in for its own New/Full Moon, so it inherits that phase's anchor boost.
+          anchored: scan.events.some((p) => p.type === "phase" && eclipseCoversPhase(event, p) && isAnchorPhase(p, scan.window.start)),
           detail: { kind: "eclipse", eclipse: event.eclipse },
         });
         break;
@@ -176,17 +192,23 @@ export function buildCandidates(scan: WindowScan, sign: ZodiacSign, cadence: Cad
 }
 
 function scoreDraft(draft: Draft, recent: readonly HeadlineKey[]): Candidate | null {
-  const retrogradeMultiplier = draft.isRetrograde ? RETROGRADE_MULTIPLIER : 1;
+  // The ×1.25 rewards a retrograde *event* (station, ingress) or an aspect from a retrograde body.
+  // Plain occupancy is exempt (2026-11-27): a planet merely sitting in a sign has no event to reward, and
+  // retrograde Uranus/Neptune/Saturn/Pluto (~40% of the year) would otherwise score 100 monthly and
+  // outrank a Full Moon in the sign (90).
+  const retrogradeMultiplier = draft.isRetrograde && draft.detail.kind !== "occupancy" ? RETROGRADE_MULTIPLIER : 1;
+  const anchorMultiplier = draft.anchored ? ANCHOR_PHASE_MULTIPLIER : 1;
   const repeatMultiplier = isRepeat({ planet: draft.planet, kind: draft.detail.kind }, recent) ? REPEAT_PENALTY : 1;
-  const score = roundScore(draft.base * draft.weight * retrogradeMultiplier * repeatMultiplier);
+  const score = roundScore(draft.base * draft.weight * retrogradeMultiplier * anchorMultiplier * repeatMultiplier);
   if (score <= 0) return null;
 
-  const { detail, ...rest } = draft;
+  const { detail, anchored: _anchored, ...rest } = draft;
   return {
     ...rest,
     ...detail,
     house: houseOf(draft.sign, draft.planetSign),
     retrogradeMultiplier,
+    anchorMultiplier,
     repeatMultiplier,
     score,
     background: isBackgroundCandidate(draft.planet, detail.kind),

@@ -87,6 +87,14 @@ describe("selectHoroscopes — every sign, every cadence, real skies", () => {
     }
   }
 
+  it("2026-03-20 weekly opens on the New Moon in Pisces and Pisces headlines it, not the Mercury station that used to tie it", () => {
+    const selection = selectHoroscope(realWindows("2026-03-20").weekly, "pisces", "weekly", NO_RECENT_HEADLINES);
+
+    expect(selection.headline.kind).toBe("phase");
+    expect(selection.headline.anchorMultiplier).toBe(1.15);
+    expect(selection.supporting?.planet).toBe("mercury");
+  });
+
   it("is deterministic: the same scan twice, and the scan's events in reverse order, give identical selections", () => {
     const scan = realWindows("2026-11-27").monthly;
     const first = selectHoroscopes(scan, "monthly", NO_RECENT_HEADLINES);
@@ -120,6 +128,32 @@ describe("scoring", () => {
 
     expect(candidate.retrogradeMultiplier).toBe(1.25);
     expect(candidate.score).toBeCloseTo(100 * 0.9 * 1.25);
+  });
+
+  it("does not apply the retrograde multiplier to plain occupancy (retrograde Neptune in Aries stays 80 monthly)", () => {
+    const scan = syntheticScan({ neptune: { sign: "aries", retrograde: true } }, [], "gemini");
+    const candidate = buildCandidates(scan, "aries", "monthly", NO_RECENT_HEADLINES).find((c) => c.planet === "neptune")!;
+
+    expect(candidate.kind).toBe("occupancy");
+    expect(candidate.retrogradeMultiplier).toBe(1);
+    expect(candidate.score).toBe(80);
+  });
+
+  it("lets a Full Moon in the sign (90) beat a retrograde slow planet sitting in it", () => {
+    const fullMoon: ScannedEvent = { type: "phase", phase: "full_moon", sign: "gemini", degreeInSign: 2, ...at("2026-01-04T12:00:00Z") };
+    const scan = syntheticScan({ uranus: { sign: "gemini", retrograde: true } }, [fullMoon], "aquarius");
+    const selection = selectHoroscope(scan, "gemini", "monthly", NO_RECENT_HEADLINES);
+
+    expect(selection.headline.kind).toBe("phase");
+    expect(selection.supporting?.planet).toBe("uranus");
+  });
+
+  it("still boosts an aspect from a retrograde body", () => {
+    const scan = syntheticScan({ mercury: { sign: "virgo", retrograde: true } }, [], "gemini");
+    const candidate = buildCandidates(scan, "taurus", "daily", NO_RECENT_HEADLINES).find((c) => c.planet === "mercury")!;
+
+    expect(candidate.kind).toBe("aspect");
+    expect(candidate.score).toBeCloseTo(60 * 0.9 * 1.25);
   });
 
   it("does not boost a direct station", () => {
@@ -183,6 +217,58 @@ describe("scoring", () => {
     expect(kinds).not.toContain("phase");
   });
 
+  describe("anchor boost — the phase a window opens on", () => {
+    const phaseAt = (phase: "new_moon" | "first_quarter", sign: ZodiacSign, when: Date): ScannedEvent => ({ type: "phase", phase, sign, degreeInSign: 5, at: when, jdUt: dateToJulianDayUT(when) });
+    const minutes = (n: number) => new Date(START.getTime() + n * 60_000);
+
+    it("multiplies the phase at the window start by 1.15 (New Moon 103.5, quarter 80.5)", () => {
+      const newMoon = buildCandidates(syntheticScan({}, [phaseAt("new_moon", "leo", START)]), "leo", "weekly", NO_RECENT_HEADLINES).find((c) => c.kind === "phase")!;
+      const quarter = buildCandidates(syntheticScan({}, [phaseAt("first_quarter", "leo", START)]), "leo", "weekly", NO_RECENT_HEADLINES).find((c) => c.kind === "phase")!;
+
+      expect(newMoon.anchorMultiplier).toBe(1.15);
+      expect(newMoon.score).toBeCloseTo(103.5);
+      expect(quarter.score).toBeCloseTo(80.5);
+    });
+
+    it("still counts when the phase instant lands a minute either side of the window start", () => {
+      for (const offset of [-1, 1]) {
+        const c = buildCandidates(syntheticScan({}, [phaseAt("new_moon", "leo", minutes(offset))]), "leo", "weekly", NO_RECENT_HEADLINES).find((x) => x.kind === "phase")!;
+        expect(c.anchorMultiplier).toBe(1.15);
+      }
+    });
+
+    it("does not boost a phase in the middle of the window", () => {
+      const c = buildCandidates(syntheticScan({}, [phaseAt("new_moon", "leo", minutes(3 * 24 * 60))]), "leo", "weekly", NO_RECENT_HEADLINES).find((x) => x.kind === "phase")!;
+      expect(c.anchorMultiplier).toBe(1);
+      expect(c.score).toBe(90);
+    });
+
+    it("lets the anchor phase beat a same-weight ingress it would otherwise tie (90 vs 90)", () => {
+      const events = [phaseAt("new_moon", "leo", START), ingress("mercury", "cancer", "leo")];
+      const scan = syntheticScan({ mercury: { sign: "cancer" } }, events, "aquarius");
+      expect(selectHoroscope(scan, "leo", "weekly", NO_RECENT_HEADLINES).headline.kind).toBe("phase");
+
+      const unanchored = syntheticScan({ mercury: { sign: "cancer" } }, [phaseAt("new_moon", "leo", minutes(3 * 24 * 60)), ingress("mercury", "cancer", "leo")], "aquarius");
+      expect(selectHoroscope(unanchored, "leo", "weekly", NO_RECENT_HEADLINES).headline.planet).toBe("mercury");
+    });
+
+    it("is not enough to beat a retrograde station (112.5)", () => {
+      const scan = syntheticScan({ mars: { sign: "leo", retrograde: true } }, [phaseAt("new_moon", "leo", START), station("mars", "leo", "retrograde")], "aquarius");
+      expect(selectHoroscope(scan, "leo", "weekly", NO_RECENT_HEADLINES).headline.kind).toBe("station");
+    });
+
+    it("passes the boost to the eclipse that stands in for the anchor New Moon", () => {
+      const events: ScannedEvent[] = [
+        phaseAt("new_moon", "leo", START),
+        { type: "eclipse", eclipse: "solar", sign: "leo", degreeInSign: 5, at: minutes(12), jdUt: dateToJulianDayUT(minutes(12)) },
+      ];
+      const candidates = buildCandidates(syntheticScan({}, events), "leo", "weekly", NO_RECENT_HEADLINES).filter((c) => c.kind === "phase" || c.kind === "eclipse");
+
+      expect(candidates.map((c) => c.kind)).toEqual(["eclipse"]);
+      expect(candidates[0]!.score).toBeCloseTo(103.5);
+    });
+  });
+
   it("does not treat the Moon as an aspecting body, and scores Moon-in-sign only on the daily cadence at 40", () => {
     const scan = syntheticScan({ moon: { sign: "leo" } }, [], "aries");
     const moonCandidates = (cadence: Cadence, sign: ZodiacSign) => buildCandidates(scan, sign, cadence, NO_RECENT_HEADLINES).filter((c) => c.planet === "moon");
@@ -230,20 +316,49 @@ describe("tie-breaks", () => {
   });
 });
 
-describe("slow planets are background", () => {
-  it("Saturn occupancy (monthly 80) loses to a weaker fresh candidate, and wins only when nothing else exists", () => {
-    // Taurus: Saturn sits in it; Mercury trines it. Mercury aspect monthly = 60×0.7 = 42 < Saturn occupancy 80, yet Mercury leads.
+describe("slow planets: aspects are background, occupancy of the sign itself is not", () => {
+  it("a Saturn aspect to the sign loses to a weaker fresh candidate, and wins only when nothing else exists", () => {
+    // Taurus: Saturn (Capricorn) trines it at monthly 60×1.0 = 60; Mercury (Virgo) trines it at 60×0.7 = 42. Mercury still leads.
+    const scan = syntheticScan({ saturn: { sign: "capricorn" }, mercury: { sign: "virgo" } }, [], "gemini");
+    const selection = selectHoroscope(scan, "taurus", "monthly", NO_RECENT_HEADLINES);
+
+    expect(selection.headline.planet).toBe("mercury");
+    expect(selection.headline.background).toBe(false);
+
+    // Everyone else parked one sign from Taurus (Gemini): no aspect, no occupancy — only the Saturn aspect remains.
+    const alone = selectHoroscope(syntheticScan({ saturn: { sign: "capricorn" } }, [], "gemini"), "taurus", "monthly", NO_RECENT_HEADLINES);
+    expect(alone.headline.planet).toBe("saturn");
+    expect(alone.headline.kind).toBe("aspect");
+    expect(alone.headline.background).toBe(true);
+  });
+
+  it("Saturn in the sign itself is not background: monthly 80 beats a Mercury aspect (42)", () => {
     const scan = syntheticScan({ saturn: { sign: "taurus" }, mercury: { sign: "virgo" } }, [], "gemini");
     const selection = selectHoroscope(scan, "taurus", "monthly", NO_RECENT_HEADLINES);
 
-    expect(selection.headline.planet).not.toBe("saturn");
+    expect(selection.headline.planet).toBe("saturn");
+    expect(selection.headline.kind).toBe("occupancy");
     expect(selection.headline.background).toBe(false);
+    expect(selection.headline.score).toBe(80);
+  });
 
-    // Strip every non-background candidate away: park everyone else where they form nothing with Taurus.
-    const quiet = syntheticScan({ saturn: { sign: "taurus" } }, [], "gemini"); // Gemini is 1 sign from Taurus: no aspect, no occupancy
-    const alone = selectHoroscope(quiet, "taurus", "monthly", NO_RECENT_HEADLINES);
-    expect(alone.headline.planet).toBe("saturn");
-    expect(alone.headline.background).toBe(true);
+  it("scores slow-planet occupancy by the ordinary weights: daily 40 loses to a Mars aspect (54), weekly 56 beats it", () => {
+    const scan = syntheticScan({ saturn: { sign: "taurus" }, mars: { sign: "virgo" } }, [], "gemini");
+
+    expect(selectHoroscope(scan, "taurus", "daily", NO_RECENT_HEADLINES).headline.planet).toBe("mars");
+    expect(selectHoroscope(scan, "taurus", "daily", NO_RECENT_HEADLINES).supporting?.planet).toBe("saturn");
+
+    const weekly = selectHoroscope(scan, "taurus", "weekly", NO_RECENT_HEADLINES).headline;
+    expect(weekly.planet).toBe("saturn");
+    expect(weekly.score).toBeCloseTo(56);
+  });
+
+  it("the repeat penalty rotates a slow planet's occupancy out after it has headlined", () => {
+    const scan = syntheticScan({ saturn: { sign: "taurus" }, sun: { sign: "taurus" } }, [], "gemini");
+    const recent = new InMemoryRecentHeadlines();
+    expect(selectHoroscope(scan, "taurus", "monthly", recent).headline.planet).toBe("saturn"); // 80 = 80, slower planet wins the tie
+    recent.record("taurus", "monthly", { planet: "saturn", kind: "occupancy" });
+    expect(selectHoroscope(scan, "taurus", "monthly", recent).headline.planet).toBe("sun");
   });
 
   it("slow-planet ingresses and stations are NOT background", () => {

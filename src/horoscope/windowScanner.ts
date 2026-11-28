@@ -81,7 +81,7 @@ const REFINE_TOLERANCE_DAYS = 10 / 86_400;
  * The same offset is applied to both edges so adjacent windows partition events without
  * double-counting or dropping one.
  */
-const PHASE_EDGE_SLACK_DAYS = 2 / 1440;
+export const PHASE_EDGE_SLACK_DAYS = 2 / 1440;
 
 function bisectTransition(
   loJd: number,

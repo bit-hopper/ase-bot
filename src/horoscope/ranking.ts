@@ -25,6 +25,14 @@ export const BASE_SCORE = {
 
 export const RETROGRADE_MULTIPLIER = 1.25;
 export const REPEAT_PENALTY = 0.5;
+/**
+ * The phase a window *opens on* (a weekly thread starts at a principal phase; a monthly one at a New
+ * Moon) gets a small boost so it isn't lost to a coincidental tie: an unboosted New Moon in S
+ * scores 90, exactly a Mercury/Venus/Mars ingress or station at 100 × 0.9. ×1.15 puts the anchor
+ * phase ahead of those (103.5 / 80.5 for quarters) but still below a retrograde station (112.5)
+ * and a ruler event at weight 1.0 (110). Agreed 2026-11-27.
+ */
+export const ANCHOR_PHASE_MULTIPLIER = 1.15;
 /** A headline repeats if it matches one of the sign's last N headlines for the same cadence. */
 export const REPEAT_LOOKBACK = 3;
 
@@ -42,11 +50,16 @@ export const PLANET_WEIGHT: Record<Cadence, Record<Planet, number>> = {
  */
 export const LUMINARY_EVENT_WEIGHT = 1.0;
 
-/** Saturn–Pluto occupancy and aspects last years: background, not news (§16). */
+/**
+ * Saturn–Pluto *aspects* to a sign last years: background, not news (§16). Their *occupancy* of the
+ * sign itself is deliberately NOT background (softened 2026-11-27): "Saturn is in your sign" is the
+ * defining story for that sign, so it competes on its normal score (weekly 56, monthly 80) instead
+ * of being buried under every passing aspect. Their ingresses and stations were never background.
+ */
 const BACKGROUND_PLANETS: ReadonlySet<Planet> = new Set<Planet>(["saturn", "uranus", "neptune", "pluto"]);
 
 export function isBackgroundCandidate(planet: Planet, kind: CandidateKind): boolean {
-  return BACKGROUND_PLANETS.has(planet) && (kind === "occupancy" || kind === "aspect");
+  return BACKGROUND_PLANETS.has(planet) && kind === "aspect";
 }
 
 /** Whole-sign distance (in signs, 0-6) → the §16 aspect it forms, or null (conjunction, semisextile, quincunx). */

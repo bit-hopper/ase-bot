@@ -28,6 +28,7 @@ function houseFallback(scan: WindowScan, sign: ZodiacSign): Candidate {
     base: 0,
     weight: 0,
     retrogradeMultiplier: 1,
+    anchorMultiplier: 1,
     repeatMultiplier: 1,
     score: 0,
     background: false,

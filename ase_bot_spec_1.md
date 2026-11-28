@@ -1598,6 +1598,61 @@ takes an arbitrary Julian Day, so a window scan (sampled positions → detect si
 retrograde flip) fits the existing engine; it is new code, though, since `phenomena/` only diffs
 the *current* state against the last stored one.
 
+**Session 2 implementation notes (shipped 2026-11-27 in `src/horoscope/`)**
+
+Code map: `windowScanner.ts` (`scanWindow` → start snapshot + time-ordered ingress / station / phase /
+eclipse events; `planetSegments`), `candidates.ts` (§16 table → scored candidates per sign),
+`ranking.ts` (**every number lives here**: `BASE_SCORE`, `PLANET_WEIGHT`, multipliers, comparator),
+`selectHoroscopes.ts` (headline, supporting, Major + Minor card as pure data), `recentHeadlines.ts`
+(`RecentHeadlinesLookup` + in-memory fake). No posting, DB or copy yet.
+
+Where the draft table was silent, the engine decided as follows — **all open for the user's
+sign-off**:
+
+- **Sampling:** every body is sampled hourly and consecutive samples are diffed with the existing
+  `detectStationsAndIngresses`, then each event is bisected to ~10 s (a 30-day window is ~7 200
+  ephemeris calls, well under 100 ms). A station's degree is the exact station degree.
+- **Window edges:** `[start, end)`. Phases/eclipses use a 2-minute slack on *both* edges so the
+  phase a weekly/monthly window is anchored on is never lost to the ~1-minute resolution of
+  `moonPhaseExact.ts`, while adjacent windows still partition events with no double-count.
+- **Phases and eclipses score at a flat 1.0 weight**, not the Moon's cadence weight (which would
+  zero them monthly). A New Moon that is also a solar eclipse (or Full Moon + lunar eclipse) is
+  reported once, as the eclipse. A phase counts for the **Moon's** sign.
+- **Anchor boost (agreed 2026-11-27):** the phase a window *opens on* (a weekly thread's principal
+  phase, a monthly thread's New Moon) scores **×1.15** (New/Full 103.5, quarters 80.5); an eclipse
+  that stands in for the anchor New/Full Moon inherits it. Without it the anchor tied a Mercury/
+  Venus/Mars ingress or station at 90 and lost on "slower planet". 103.5 still sits below a
+  retrograde station (112.5) and a full-weight ruler event (110). Composite is now
+  `base × planetWeight × retrograde × anchor × repeat`.
+- **The Moon** forms no aspect candidates and has no generic "occupancy 80": its only state-based
+  candidate is "Moon in S" (40, daily only). Its ingresses, ruler events (Cancer) and phases still
+  apply on any cadence the weight table allows.
+- **Slow-planet aspects are a tier, not a discount:** Saturn–Pluto whole-sign *aspects* sort below
+  *every* non-background candidate regardless of score, and are used only when nothing else
+  scored. **Softened 2026-11-27:** their *occupancy of the sign itself* ("Saturn is in your sign")
+  is **not** background — it competes on its ordinary score (daily 40, weekly 56, monthly 80), so
+  e.g. Saturn/Neptune in Aries can headline Aries weekly/monthly instead of being buried under
+  passing aspects. Ingresses and stations were never affected. Moon aspects stay **off** (decided
+  2026-11-27).
+- **Retrograde ×1.25 skips plain occupancy (2026-11-27):** it applies to retrograde stations,
+  ingresses and aspects from a retrograde body, not to a planet merely sitting in S. Otherwise
+  retrograde Uranus/Neptune/Saturn/Pluto in a sign (≈40% of the year) would score 100 monthly and
+  outrank a Full Moon in that sign (90).
+- **Ingress-created occupancy is not double-counted:** a planet that *enters* S already has an
+  ingress candidate; it gets no extra occupancy candidate for S (so the repeat penalty can't be
+  dodged by the same planet reappearing as "occupying").
+- **Supporting line = next-ranked candidate by a different *planet*** (stricter than "different
+  event"); `null` only if nothing else scored, which never happens on real skies (tested).
+- **Retrograde re-entry:** a retrograde planet slipping back into the previous sign is an ingress
+  with `isRetrograde = true` and `degreeInSign ≈ 30°` (decan 3 of the old sign), not 0°, so it
+  also earns ×1.25. The copy frames (sessions 4-6) will want a "slips back into" variant.
+- **Ties** resolve by: non-background → score → ruler event → slower planet (Pluto … Mercury,
+  Moon) → `PLANETS` order → kind → time → a stable discriminator; scores are rounded to 6 d.p.
+  so 100 × 0.9 and 90 × 1.0 are a genuine tie.
+- **Fallback chain:** no scoring candidate → `house_fallback` for the sign's ruling planet's
+  position at window start (`houseOf`), Major = the sign's own card; Moon-in-sign headlines also
+  use the sign's own Major.
+
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
 Goal: like `/reading`'s ~26-entry connector library (§9.6) rather than `/divine`'s 432 blocks —
@@ -1622,48 +1677,6 @@ event reads differently for each of the 12 signs), so one advice line per (plane
 yields 12 distinct headlines. Variants (2 per advice line) are only worth adding for the
 repeat-prone fast planets (Moon, Mercury, Venus, Sun, Mars) — deferrable, since the repeat
 penalty (above) already rotates headlines.
-**Session 2 implementation notes (shipped 2026-11-27 in `src/horoscope/`)**
-
-Code map: `windowScanner.ts` (`scanWindow` → start snapshot + time-ordered ingress / station / phase /
-eclipse events; `planetSegments`), `candidates.ts` (§16 table → scored candidates per sign),
-`ranking.ts` (**every number lives here**: `BASE_SCORE`, `PLANET_WEIGHT`, multipliers, comparator),
-`selectHoroscopes.ts` (headline, supporting, Major + Minor card as pure data), `recentHeadlines.ts`
-(`RecentHeadlinesLookup` + in-memory fake). No posting, DB or copy yet.
-
-Where the draft table was silent, the engine decided as follows — **all open for the user's
-sign-off**:
-
-- **Sampling:** every body is sampled hourly and consecutive samples are diffed with the existing
-  `detectStationsAndIngresses`, then each event is bisected to ~10 s (a 30-day window is ~7 200
-  ephemeris calls, well under 100 ms). A station's degree is the exact station degree.
-- **Window edges:** `[start, end)`. Phases/eclipses use a 2-minute slack on *both* edges so the
-  phase a weekly/monthly window is anchored on is never lost to the ~1-minute resolution of
-  `moonPhaseExact.ts`, while adjacent windows still partition events with no double-count.
-- **Phases and eclipses score at a flat 1.0 weight**, not the Moon's cadence weight (which would
-  zero them monthly). A New Moon that is also a solar eclipse (or Full Moon + lunar eclipse) is
-  reported once, as the eclipse. A phase counts for the **Moon's** sign.
-- **The Moon** forms no aspect candidates and has no generic "occupancy 80": its only state-based
-  candidate is "Moon in S" (40, daily only). Its ingresses, ruler events (Cancer) and phases still
-  apply on any cadence the weight table allows.
-- **Slow-planet occupancy/aspect is a tier, not a discount:** Saturn–Pluto occupancy/aspect
-  candidates sort below *every* non-background candidate regardless of score, and are used only
-  when nothing else scored. (A pure weight reading would let Pluto's 80 × 1.0 win every monthly
-  thread for Aquarius.) Their ingresses and stations are unaffected.
-- **Ingress-created occupancy is not double-counted:** a planet that *enters* S already has an
-  ingress candidate; it gets no extra occupancy candidate for S (so the repeat penalty can't be
-  dodged by the same planet reappearing as "occupying").
-- **Supporting line = next-ranked candidate by a different *planet*** (stricter than "different
-  event"); `null` only if nothing else scored, which never happens on real skies (tested).
-- **Retrograde re-entry:** a retrograde planet slipping back into the previous sign is an ingress
-  with `isRetrograde = true` and `degreeInSign ≈ 30°` (decan 3 of the old sign), not 0°, so it
-  also earns ×1.25. The copy frames (sessions 4-6) will want a "slips back into" variant.
-- **Ties** resolve by: non-background → score → ruler event → slower planet (Pluto … Mercury,
-  Moon) → `PLANETS` order → kind → time → a stable discriminator; scores are rounded to 6 d.p.
-  so 100 × 0.9 and 90 × 1.0 are a genuine tie.
-- **Fallback chain:** no scoring candidate → `house_fallback` for the sign's ruling planet's
-  position at window start (`houseOf`), Major = the sign's own card; Moon-in-sign headlines also
-  use the sign's own Major.
-
 
 **Supporting line — decided 2026-11-27: richer.** A dedicated short line per (planet × event
 kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is accepted and will be
