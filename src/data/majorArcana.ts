@@ -37,27 +37,27 @@ interface MajorArcanaSeed {
  *  for the Majors; existing sources either omit reversed entirely or apply one general uniform
  *  reversal rule. */
 const MAJOR_ARCANA_SEED: MajorArcanaSeed[] = [
-  { name: "The Fool", uprightMeaning: "A leap into the unknown, spontaneous adventure, faith over certainty, unlimited potential waiting to unfold", reversedMeaning: "Recklessness, hesitating at the obvious leap" },
+  { name: "The Fool", uprightMeaning: "A leap into the unknown, spontaneous adventure, trust over certainty, unlimited potential waiting to unfold", reversedMeaning: "Recklessness, hesitating at the obvious leap" },
   { name: "The Magician", uprightMeaning: "Focused will, creative power claimed with clear intent, a conduit between vision and action", reversedMeaning: "Manipulation, untapped potential, scattered focus" },
   { name: "The High Priestess", uprightMeaning: "Guarding the unconscious, unlimited potential held in stillness, truths that reveal themselves only through patience", reversedMeaning: "Secrets withheld too long, disconnection from inner voice" },
   { name: "The Empress", uprightMeaning: "Fertile abundance, sensory pleasure, nurturing rooted in nature's rhythms", reversedMeaning: "Neglect, creative block, smothering care" },
   { name: "The Emperor", uprightMeaning: "Commanding structure, disciplined authority, the steady hand of a protector and provider", reversedMeaning: "Rigidity, domineering control, loss of stability" },
-  { name: "The Hierophant", uprightMeaning: "Shared belief and tradition, learning within structured community, guidance through established convention", reversedMeaning: "Rigid dogma, resisting convention, hollow ritual" },
+  { name: "The Hierophant", uprightMeaning: "Shared belief and tradition, learning within structured community, guidance through established convention", reversedMeaning: "Rigid rules, resisting convention, empty routine" },
   { name: "The Lovers", uprightMeaning: "Deep union, an attraction beyond reason, a values-driven choice at the crossroads", reversedMeaning: "Misalignment, avoiding the real choice" },
   { name: "The Chariot", uprightMeaning: "Hard-won victory, disciplined self-mastery, forward drive through sheer force of will", reversedMeaning: "Directionless force, losing the reins" },
   { name: "Strength", uprightMeaning: "Quiet inner strength, patient compassion, taming instinct through gentleness rather than force", reversedMeaning: "Self-doubt, force mistaken for strength" },
   { name: "The Hermit", uprightMeaning: "Solitary searching for deeper truth, quiet introspection, wisdom that becomes guidance for others", reversedMeaning: "Isolation, withdrawing too far from others" },
   { name: "Wheel of Fortune", uprightMeaning: "Destiny's turning point, unexpected twists of fate, a wider vision found by stepping back", reversedMeaning: "Resisting change, a run of bad timing" },
   { name: "Justice", uprightMeaning: "Impartial judgment, cause and effect coming due, responsibility weighed and accepted", reversedMeaning: "Imbalance, avoided consequence, skewed judgment" },
-  { name: "The Hanged Man", uprightMeaning: "Surrender as strength, a paradox where letting go moves you forward, truth seen from a reversed vantage", reversedMeaning: "Needless martyrdom, stalling instead of yielding" },
+  { name: "The Hanged Man", uprightMeaning: "Surrender as strength, a paradox where letting go moves you forward, truth seen from a reversed vantage", reversedMeaning: "Needless suffering, stalling instead of yielding" },
   { name: "Death", uprightMeaning: "An inexorable ending, transformation that clears space for what's next, letting go of what no longer serves", reversedMeaning: "Clinging to what's already over, stagnation" },
   { name: "Temperance", uprightMeaning: "Calm equilibrium, patient blending of opposites, the steady center that holds through extremes", reversedMeaning: "Excess, discord between competing needs" },
   { name: "The Devil", uprightMeaning: "Bondage to appetite, willful ignorance of the truth, a self-made cage mistaken for reality", reversedMeaning: "Breaking free, recognizing a self-made cage" },
   { name: "The Tower", uprightMeaning: "Sudden upheaval that forces a wake-up, the collapse of a false structure, a jarring release into clarity", reversedMeaning: "Delayed reckoning, fearing a fall already averted" },
-  { name: "The Star", uprightMeaning: "Hope rekindled after despair, quiet inspiration, an open-hearted generosity that restores faith", reversedMeaning: "Disillusionment, faith running dry" },
+  { name: "The Star", uprightMeaning: "Hope rekindled after despair, quiet inspiration, an open-hearted generosity that restores trust", reversedMeaning: "Disillusionment, hope running dry" },
   { name: "The Moon", uprightMeaning: "Fear and illusion in the dark, imagination running past what's known, finding your way back through the fog", reversedMeaning: "Fear clearing, illusions coming into focus" },
   { name: "The Sun", uprightMeaning: "Radiant vitality, unguarded confidence, clarity and warmth that guarantee success", reversedMeaning: "Clouded optimism, joy delayed not denied" },
-  { name: "Judgement", uprightMeaning: "A clear-eyed reckoning, rebirth cleansed of old guilt, an inner calling answered without judgment", reversedMeaning: "Self-doubt, ignoring the call to change" },
+  { name: "Judgement", uprightMeaning: "A clear-eyed reckoning, a fresh start free of old regret, an inner calling answered without judgment", reversedMeaning: "Self-doubt, ignoring the call to change" },
   { name: "The World", uprightMeaning: "Wholeness achieved through dynamic balance, fulfillment earned by genuine involvement, a cycle completed through active contribution", reversedMeaning: "Unfinished business, a near-completion that stalls" },
 ];
 

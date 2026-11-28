@@ -1228,7 +1228,7 @@
     "card": "six_of_wands",
     "orientation": "reversed",
     "relationshipType": "resonance",
-    "synthesis": "{{currentSeason}} shares your {{sun}} Sun's fire, and the {{cardName}}, reversed, shows a fall from grace that stings more because you'd started believing your own hype.",
+    "synthesis": "{{currentSeason}} shares your {{sun}} Sun's fire, and the {{cardName}}, reversed, shows a fall from favor that stings more because you'd started believing your own hype.",
     "closing": "What would it look like to rebuild your confidence on something more solid?"
   },
   {
@@ -2258,7 +2258,7 @@
     "orientation": "reversed",
     "relationshipType": "tension",
     "synthesis": "{{currentSeason}} squares your {{sun}} Sun, and the {{cardName}}, reversed, shows a releasing that still has to push through real resistance before it feels okay.",
-    "closing": "What are you still guilty about letting go of?"
+    "closing": "What are you still uneasy about letting go of?"
   },
   {
     "card": "ten_of_wands",

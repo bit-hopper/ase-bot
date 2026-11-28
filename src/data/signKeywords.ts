@@ -14,7 +14,7 @@ export const SIGN_KEYWORDS: Record<ZodiacSign, string> = {
   gemini: "Curious, quick, fluent in everything.",
   cancer: "Protective, intuitive, deeply loyal.",
   leo: "Warm, magnetic, born to be seen.",
-  virgo: "Precise, devoted, quietly relentless.",
+  virgo: "Precise, dedicated, quietly relentless.",
   libra: "Charming, fair-minded, seeks balance.",
   scorpio: "Intense, perceptive, all or nothing.",
   sagittarius: "Restless, honest, chasing the horizon.",

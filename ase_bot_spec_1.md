@@ -736,6 +736,18 @@ in a dedicated content-tone pass. Register violations to watch for even in short
 diagnostic terms ("paralysis," "acute anxiety," "nervous system," "toxic," "calcification") and
 archaic moral-judgment words ("vice," "cruelty," "malice," "corruption," "prodigality").
 
+**No religious or dogmatic wording either (found live, 2026-11-28).** A third register slipped through the same way:
+the Hanged Man reversed read "Needless martyrdom". The source tarot writing (Waite and its descendants) is churchy even
+about non-religious ideas, and that vocabulary came across with it: "martyrdom," "dogma," "ritual," "sin," "sacred,"
+"blessed," "devotion," "virtue," "faith," "mercy," "guilt," "cleansed," "spiritual," "fall from grace." Hottie is an
+oracle, not a pulpit: the language is plain and secular, and nothing sounds like doctrine or a verdict on how you
+should live. Card *names* are exempt (The Hierophant, Judgement, The Devil, The High Priestess are the cards' names).
+Same fix as before: keep the underlying idea, change the register ("Needless martyrdom" became "Needless
+suffering"; "Rigid dogma, hollow ritual" became "Rigid rules, empty routine"; "cleansed of old guilt" became "free
+of old regret"; "faith" became "trust" or "hope"; "fall from grace" became "falling out of favor"). It is enforced by
+`tests/data/religiousTone.test.ts`, which scans every card meaning, the 432 `/divine` templates, the horoscope card
+glosses and the planet / moon / house / sign text. The whimsy one-liners are a playful voice and are judged separately.
+
 ### 9.6 Template Selection & Content — `/reading` (Sun/Moon/Rising)
 
 The new `/reading` (§6.7-6.9) does not use the `card × orientation × relationship_type` matrix at

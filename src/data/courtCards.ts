@@ -51,7 +51,7 @@ if (ACES.length !== 4) {
 
 const COURT_MEANINGS: Record<CourtRank, Record<TarotSuit, { uprightMeaning: string; reversedMeaning: string }>> = {
   page: {
-    wands: { uprightMeaning: "A faithful messenger, eager news, family loyalty", reversedMeaning: "Bad news, indecision, restless instability" },
+    wands: { uprightMeaning: "A dependable messenger, eager news, family loyalty", reversedMeaning: "Bad news, indecision, restless instability" },
     cups: { uprightMeaning: "A studious, gentle youth, tender news, reflective service", reversedMeaning: "Charm masking true feelings, mixed signals" },
     swords: { uprightMeaning: "Vigilance, quiet watchfulness, sharp examination", reversedMeaning: "Caught off guard, restless unease, news that surprises" },
     pentacles: { uprightMeaning: "Diligent study, careful management, grounded ambition", reversedMeaning: "Overspending, wasted indulgence, news that disappoints" },
@@ -63,15 +63,15 @@ const COURT_MEANINGS: Record<CourtRank, Record<TarotSuit, { uprightMeaning: stri
     pentacles: { uprightMeaning: "Steady reliability, dependable service, patient responsibility", reversedMeaning: "Inertia, stagnation, discouraged carelessness" },
   },
   queen: {
-    wands: { uprightMeaning: "Warm hospitality, business success, magnetic devotion", reversedMeaning: "Warmth held back, jealousy, wandering attention" },
-    cups: { uprightMeaning: "Devoted loving intelligence, visionary happiness, quiet virtue", reversedMeaning: "Trust misplaced, a warmth that isn't quite genuine" },
+    wands: { uprightMeaning: "Warm hospitality, business success, magnetic charm", reversedMeaning: "Warmth held back, jealousy, wandering attention" },
+    cups: { uprightMeaning: "Caring, loving intelligence, visionary happiness, quiet integrity", reversedMeaning: "Trust misplaced, a warmth that isn't quite genuine" },
     swords: { uprightMeaning: "Clear-eyed independence born from hard experience, truths faced alone", reversedMeaning: "Sharp words, judgment turned unkind, guardedness curdling into coldness" },
     pentacles: { uprightMeaning: "Generous opulence, security, magnanimous ease", reversedMeaning: "Suspicion, mistrust, fear eroding generosity" },
   },
   king: {
     wands: { uprightMeaning: "Honest authority, a friendly leader, unexpected fortune", reversedMeaning: "Severity beneath tolerance, sternness overtaking warmth" },
     cups: { uprightMeaning: "Responsible goodwill, creative intelligence, diplomatic equity", reversedMeaning: "Composure slipping into deceit, trust broken at real cost" },
-    swords: { uprightMeaning: "Clear authority, decisive judgment, command that others trust", reversedMeaning: "Authority turned harsh, judgment without mercy" },
+    swords: { uprightMeaning: "Clear authority, decisive judgment, command that others trust", reversedMeaning: "Authority turned harsh, judgment without compassion" },
     pentacles: { uprightMeaning: "Grounded success, practical wisdom, steady achievement", reversedMeaning: "Ambition curdling into excess, success built on shaky ground" },
   },
 };

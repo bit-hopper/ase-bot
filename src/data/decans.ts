@@ -34,7 +34,7 @@ const RAW_DECANS: Array<
   { sign: "aries", decan: 2, chaldeanRuler: "sun", suit: "wands", number: 3, uprightMeaning: "Expansion, foresight, ventures returning", reversedMeaning: "Delays, disappointment, looking backward" },
   { sign: "aries", decan: 3, chaldeanRuler: "venus", suit: "wands", number: 4, uprightMeaning: "Celebration, home harmony, stable foundation", reversedMeaning: "Domestic tension, internalized peace, transition" },
 
-  { sign: "taurus", decan: 1, chaldeanRuler: "mercury", suit: "pentacles", number: 5, uprightMeaning: "Scarcity mindset, external loss", reversedMeaning: "Spiritual renewal, structural recovery" },
+  { sign: "taurus", decan: 1, chaldeanRuler: "mercury", suit: "pentacles", number: 5, uprightMeaning: "Scarcity mindset, external loss", reversedMeaning: "Inner renewal, structural recovery" },
   { sign: "taurus", decan: 2, chaldeanRuler: "moon", suit: "pentacles", number: 6, uprightMeaning: "Balanced giving, reciprocity", reversedMeaning: "Power dynamics in generosity, strings attached" },
   { sign: "taurus", decan: 3, chaldeanRuler: "saturn", suit: "pentacles", number: 7, uprightMeaning: "Patient assessment, long-term investment", reversedMeaning: "Impatience, wasted effort, short-termism" },
 
@@ -47,7 +47,7 @@ const RAW_DECANS: Array<
   { sign: "cancer", decan: 3, chaldeanRuler: "moon", suit: "cups", number: 4, uprightMeaning: "Introspection, dynamic stagnation", reversedMeaning: "Renewed motivation, noticing unseen options" },
 
   { sign: "leo", decan: 1, chaldeanRuler: "saturn", suit: "wands", number: 5, uprightMeaning: "Creative friction, competition, growth-testing", reversedMeaning: "Chaotic infighting, bypassing necessary struggle" },
-  { sign: "leo", decan: 2, chaldeanRuler: "jupiter", suit: "wands", number: 6, uprightMeaning: "Public victory, hard-won validation", reversedMeaning: "Fall from grace, hollow confidence" },
+  { sign: "leo", decan: 2, chaldeanRuler: "jupiter", suit: "wands", number: 6, uprightMeaning: "Public victory, hard-won validation", reversedMeaning: "Falling out of favor, hollow confidence" },
   { sign: "leo", decan: 3, chaldeanRuler: "mars", suit: "wands", number: 7, uprightMeaning: "Defending your position, high ground", reversedMeaning: "Exhaustion, yielding under pressure" },
 
   { sign: "virgo", decan: 1, chaldeanRuler: "sun", suit: "pentacles", number: 8, uprightMeaning: "Relentless craft, skill-building", reversedMeaning: "Perfectionism stalling output, rushed work" },
