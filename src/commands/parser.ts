@@ -38,6 +38,10 @@ export function parseCommand(text: string): ParsedCommand {
   const match = body.match(COMMAND_TOKEN);
   if (!match) return { command: null, args: body.trim() };
 
+  // The quick help tells people to send "list-all" on its own, so it has to work without the "help" in front.
+  // (Checked on the raw body: the token regex stops at the hyphen and would read it as "list".)
+  if (/^list-all\b/i.test(body)) return { command: "help", args: "list-all" };
+
   const [, token, rest] = match;
   const lower = token!.toLowerCase();
   const args = (rest ?? "").trim();

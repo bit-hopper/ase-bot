@@ -74,6 +74,15 @@ describe("parseCommand (§4.3 — first word, no slash)", () => {
     expect(parseCommand("draw 3")).toEqual({ command: "draw", args: "3" });
   });
 
+  it("a bare \"list-all\" (as the quick help tells people to send) opens the full help, with or without the mention", () => {
+    expect(parseCommand("list-all")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world list-all")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("@hottie.tinylil.world LIST-ALL")).toEqual({ command: "help", args: "list-all" });
+    expect(parseCommand("help list-all")).toEqual({ command: "help", args: "list-all" });
+    // ...but only as the FIRST word: ordinary chat containing it is still ignored (§4.3)
+    expect(parseCommand("@hottie.tinylil.world please list-all of them").command).toBeNull();
+  });
+
   it("keeps 'pull' working as a silent alias that resolves to draw", () => {
     expect(parseCommand("pull")).toEqual({ command: "draw", args: "" });
     expect(parseCommand("PULL")).toEqual({ command: "draw", args: "" });

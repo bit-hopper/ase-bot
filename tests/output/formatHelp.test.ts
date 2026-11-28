@@ -9,27 +9,38 @@ describe("formatHelpQuick (default /help)", () => {
     expect(fitsInOnePost(thread[0]!)).toBe(true);
   });
 
-  it("points to /help list-all for the rest of the commands", () => {
-    expect(formatHelpQuick()[0]).toContain("help list-all");
+  it("is exactly the wording the user chose (2026-11-27)", () => {
+    expect(formatHelpQuick()).toEqual([
+      [
+        "🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?",
+        "",
+        "Try '@hottie.tinylil.world draw' to draw a random card",
+        "",
+        "For more:",
+        "",
+        "set sun [sign] e.g set sun libra",
+        "reading — for a natal chart reading",
+        "list-all — to list all commands",
+      ].join("\n"),
+    ]);
   });
 
   it("introduces the bot as Hottie and leads with a copy-pasteable draw example", () => {
     const post = formatHelpQuick()[0]!;
     expect(post).toContain("Hi, I'm Hottie — what's your star sign?");
-    expect(post).toContain("Try '@hottie.tinylil.world draw' for a random card");
+    expect(post).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
   });
 
-  it("mentions the daily, weekly and monthly horoscope threads, and still fits one post", () => {
+  it("includes the two most important commands, with a copy-pasteable set example", () => {
     const post = formatHelpQuick()[0]!;
-    expect(post).toContain("horoscopes daily, weekly & monthly");
-    expect(post.trimEnd().endsWith("🪐 I also post horoscopes daily, weekly & monthly")).toBe(true);
-    expect([...post].length).toBeLessThanOrEqual(300);
-  });
-
-  it("includes the two most important commands", () => {
-    const post = formatHelpQuick()[0]!;
-    expect(post).toContain("set sun [sign] moon [sign] rising [sign]");
+    expect(post).toContain("set sun [sign] e.g set sun libra");
     expect(post).toContain("reading");
+  });
+
+  it("points to list-all, which really does open the full help when sent on its own", async () => {
+    expect(formatHelpQuick()[0]).toContain("list-all — to list all commands");
+    const { parseCommand } = await import("../../src/commands/parser.js");
+    expect(parseCommand("@hottie.tinylil.world list-all")).toEqual({ command: "help", args: "list-all" });
   });
 });
 
@@ -44,7 +55,7 @@ describe("formatHelpFull (help list-all)", () => {
   it("opens with the same Hottie greeting and draw example as the quick help", () => {
     const first = formatHelpFull()[0]!;
     expect(first).toContain("Hi, I'm Hottie — what's your star sign?");
-    expect(first).toContain("Try '@hottie.tinylil.world draw' for a random card");
+    expect(first).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
   });
 
   it("does not advertise the silent pull alias", () => {

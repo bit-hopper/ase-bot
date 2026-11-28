@@ -1,19 +1,17 @@
 import type { ReplyThread } from "./replyThread.js";
 
-/** Default help — a quick getting-started summary that fits in a single post. */
+/** Default help — a quick getting-started summary that fits in a single post. Wording is the user's (2026-11-27). */
 export function formatHelpQuick(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world draw' for a random card
+Try '@hottie.tinylil.world draw' to draw a random card
 
 For more:
 
-set sun [sign] moon [sign] rising [sign]
-reading  — for a Sun, Moon & Rising reading
-help list-all     — to list all commands
-
-🪐 I also post horoscopes daily, weekly & monthly`,
+set sun [sign] e.g set sun libra
+reading — for a natal chart reading
+list-all — to list all commands`,
   ];
 }
 
@@ -27,7 +25,7 @@ export function formatHelpFull(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
 
-Try '@hottie.tinylil.world draw' for a random card
+Try '@hottie.tinylil.world draw' to draw a random card
 
 All commands:
 
