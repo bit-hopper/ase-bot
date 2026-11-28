@@ -1,6 +1,6 @@
 # Hottie — 🧚🏾‍♀️ Whimsical Astrology Bot: Implementation Specification
 
-**Version:** 1.5.0  
+**Version:** 1.5.1  
 **Protocol:** AT Protocol (Bluesky / ATProto ecosystem)  
 **Bot Handle:** `@hottie.tinylil.world` (live — formerly `@ase.tinylil.world`; login uses `ASE_HANDLE`, preferably set to the DID)  
 **Engine Name:** 🧚🏾‍♀️ Whimsical Astrology Engine
@@ -9,6 +9,13 @@
 moved from `@ase.tinylil.world` to `@hottie.tinylil.world` — the DID is unchanged. The
 `app.ase.profile` lexicon id, the `ASE_*` environment variables, and the repo/directory names
 keep "ase".
+
+**v1.5.1 change note:** a bug-fix release. (1) **Replies that never rendered are fixed (§11.3):** when someone mentioned
+the bot in a *reply* (a second command in the same conversation), the bot declared the mention as the reply's root
+instead of the thread's real root, and Bluesky hides replies whose declared root doesn't match, so they were stored but
+never shown. The bot now carries the mention's own `reply.root` and uses it. (2) Mention replies now wait until
+Bluesky's AppView can see the mention (about 2s), as a precaution against a possible indexing race. (3) The quick help
+reads "reading — for a Sun sign reading" and "list all — to list all commands", and "list all" opens the full help.
 
 **v1.5.0 change note:** the **horoscope threads** (§16) are complete and live-checked: a daily (7:00am Pacific),
 weekly (each principal lunar phase) and monthly (New Moon) thread, each a root post plus a two-post reply for every
