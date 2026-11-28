@@ -1497,7 +1497,7 @@ established short-and-warm register and checked against §9.5's voice rules.
 - Weekly digest (`/weekly`)
 - Custom AT Protocol application records beyond the bot
 
-### Planned — Horoscope upgrade (decisions recorded 2026-11-27; session 1 of 8 shipped, horoscope posts NOT yet built)
+### Planned — Horoscope upgrade (decisions recorded 2026-11-27; sessions 1-2 of 8 shipped, horoscope posts NOT yet built)
 
 Design decisions agreed in a planning session. Work items 2-3 below and session 1 are **done**
 (shipped 2026-11-27, 546/546 tests passing); the horoscope pipeline itself is not built. Implement as a dedicated
@@ -1622,6 +1622,48 @@ event reads differently for each of the 12 signs), so one advice line per (plane
 yields 12 distinct headlines. Variants (2 per advice line) are only worth adding for the
 repeat-prone fast planets (Moon, Mercury, Venus, Sun, Mars) — deferrable, since the repeat
 penalty (above) already rotates headlines.
+**Session 2 implementation notes (shipped 2026-11-27 in `src/horoscope/`)**
+
+Code map: `windowScanner.ts` (`scanWindow` → start snapshot + time-ordered ingress / station / phase /
+eclipse events; `planetSegments`), `candidates.ts` (§16 table → scored candidates per sign),
+`ranking.ts` (**every number lives here**: `BASE_SCORE`, `PLANET_WEIGHT`, multipliers, comparator),
+`selectHoroscopes.ts` (headline, supporting, Major + Minor card as pure data), `recentHeadlines.ts`
+(`RecentHeadlinesLookup` + in-memory fake). No posting, DB or copy yet.
+
+Where the draft table was silent, the engine decided as follows — **all open for the user's
+sign-off**:
+
+- **Sampling:** every body is sampled hourly and consecutive samples are diffed with the existing
+  `detectStationsAndIngresses`, then each event is bisected to ~10 s (a 30-day window is ~7 200
+  ephemeris calls, well under 100 ms). A station's degree is the exact station degree.
+- **Window edges:** `[start, end)`. Phases/eclipses use a 2-minute slack on *both* edges so the
+  phase a weekly/monthly window is anchored on is never lost to the ~1-minute resolution of
+  `moonPhaseExact.ts`, while adjacent windows still partition events with no double-count.
+- **Phases and eclipses score at a flat 1.0 weight**, not the Moon's cadence weight (which would
+  zero them monthly). A New Moon that is also a solar eclipse (or Full Moon + lunar eclipse) is
+  reported once, as the eclipse. A phase counts for the **Moon's** sign.
+- **The Moon** forms no aspect candidates and has no generic "occupancy 80": its only state-based
+  candidate is "Moon in S" (40, daily only). Its ingresses, ruler events (Cancer) and phases still
+  apply on any cadence the weight table allows.
+- **Slow-planet occupancy/aspect is a tier, not a discount:** Saturn–Pluto occupancy/aspect
+  candidates sort below *every* non-background candidate regardless of score, and are used only
+  when nothing else scored. (A pure weight reading would let Pluto's 80 × 1.0 win every monthly
+  thread for Aquarius.) Their ingresses and stations are unaffected.
+- **Ingress-created occupancy is not double-counted:** a planet that *enters* S already has an
+  ingress candidate; it gets no extra occupancy candidate for S (so the repeat penalty can't be
+  dodged by the same planet reappearing as "occupying").
+- **Supporting line = next-ranked candidate by a different *planet*** (stricter than "different
+  event"); `null` only if nothing else scored, which never happens on real skies (tested).
+- **Retrograde re-entry:** a retrograde planet slipping back into the previous sign is an ingress
+  with `isRetrograde = true` and `degreeInSign ≈ 30°` (decan 3 of the old sign), not 0°, so it
+  also earns ×1.25. The copy frames (sessions 4-6) will want a "slips back into" variant.
+- **Ties** resolve by: non-background → score → ruler event → slower planet (Pluto … Mercury,
+  Moon) → `PLANETS` order → kind → time → a stable discriminator; scores are rounded to 6 d.p.
+  so 100 × 0.9 and 90 × 1.0 are a genuine tie.
+- **Fallback chain:** no scoring candidate → `house_fallback` for the sign's ruling planet's
+  position at window start (`houseOf`), Major = the sign's own card; Moon-in-sign headlines also
+  use the sign's own Major.
+
 
 **Supporting line — decided 2026-11-27: richer.** A dedicated short line per (planet × event
 kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is accepted and will be
@@ -1646,7 +1688,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | # | Session | Delivers | Needs from user |
 | --- | --- | --- | --- |
 | 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day; `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
-| 2 | Event scanner + ranking engine | Forward-in-time window scan (ingress/station/phase/eclipse over a window); candidate scoring per §16 proposal; headline + supporting selection; repeat-penalty log | Sign-off on ranking numbers |
+| 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
 | 3 | Scheduler, queue & dedup | `horoscope_posted_log` (migration 009), claim-before-post + resumable thread progress, 7am PST / lunar-phase anchors, 30–45 min collision spacing, queue/worker, feature flag — with placeholder copy | — |
 | 4 | Content batch A | Event frames; station (Rx reuse + direct) and ingress headline + supporting lines | Tone review |
 | 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
