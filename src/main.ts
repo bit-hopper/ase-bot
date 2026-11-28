@@ -5,7 +5,7 @@ import { createCursorStore } from "./atproto/firehoseCursor.js";
 import { startFirehoseWatchdog } from "./atproto/firehoseWatchdog.js";
 import { createHandleResolver } from "./atproto/handleResolver.js";
 import { startMentionListener } from "./atproto/mentionListener.js";
-import { postReplyThread } from "./atproto/postReply.js";
+import { replyToMention } from "./atproto/replyToMention.js";
 import { postStandalonePost } from "./atproto/postStandalone.js";
 import { postThreadReply } from "./atproto/postThreadReply.js";
 import { loadEnv } from "./config/env.js";
@@ -55,7 +55,8 @@ async function main(): Promise<void> {
     redis: rateLimitConnection,
     pool,
     postReply: async (job, reply) => {
-      await postReplyThread(agent, { uri: job.mentionUri, cid: job.mentionCid }, reply);
+      // Held until Bluesky's AppView can see the mention, so the reply isn't orphaned (see replyToMention.ts).
+      await replyToMention(agent, { uri: job.mentionUri, cid: job.mentionCid }, reply, {}, { log: (m) => console.log(m) });
     },
   });
 

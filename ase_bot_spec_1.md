@@ -1132,6 +1132,19 @@ Use `com.atproto.repo.createRecord` with `app.bsky.feed.post`. For threaded repl
 - `reply.root` — the CID and URI of the original mention post
 - `reply.parent` — the CID and URI of the immediate parent post in the thread
 
+**Don't reply before the AppView has the mention (found in production, 2026-11-28).** The bot hears about a mention on
+the firehose the instant it is written, and a simple command ("help") is answered in milliseconds. Bluesky's AppView
+(what bsky.app and the apps read) indexes posts a moment later, from a different pipeline. A reply created before the
+AppView knows its parent is stored fine on the PDS but is **orphaned in the AppView**: it doesn't render under the
+mention and isn't back-filled. So `replyToMention` (`src/atproto/replyToMention.ts`) holds the reply: a 1.5s floor,
+then it polls `app.bsky.feed.getPosts` for the mention every 0.5s until the AppView returns it, then a 0.5s settle
+beat, then posts the thread. It gives up after 15s and replies anyway (late and possibly orphaned beats no answer),
+and a failing lookup counts as "not visible yet", not as an error. A missing post comes back from `getPosts` as
+HTTP 200 with an empty list (checked against the public AppView), so the wait can't mistake absence for failure.
+Each reply logs how long the AppView took (`Mention … visible to the AppView after Nms`), which is the data for
+tuning the numbers. Only replies to mentions need this: the horoscope, whimsy and phenomena posts are written to the
+bot's own repo, which the AppView ingests in order, so a thread there can't outrun its own parent.
+
 ### 11.4 Custom Lexicon: `app.ase.profile`
 
 Store user natal data as a structured record in the user's own PDS. This requires the user to authorize Hottie to write to their repo.
