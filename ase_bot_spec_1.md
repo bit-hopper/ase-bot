@@ -1837,13 +1837,47 @@ helpers); `adviceLine.ts` now returns a line for every candidate kind (the "sess
   *on* a principal phase but the exact-phase search is only good to ~1 minute, so their elongation snaps to the
   nearest principal phase (otherwise 359.99° would read "Dark Moon"). The root renders from that struct, so
   the session 7 composer owes `composeRoot` one ephemeris lookup at `window.start`.
-- **Open for session 7:** `placeholderComposer.composeRoot` is still the placeholder; wire `renderThreadRoot`
-  in with the real assembler.
+- **Done in session 7:** `composeRoot` now renders `renderThreadRoot` from the scan's `startPositions` (see
+  "Session 7 implementation notes").
 - **Follow-ups (user, 2026-11-27, after sign-off):** (1) the 7:00am Pacific floor on weekly and monthly release
   times is **dropped** (see "Release time" in the session 3 notes). (2) The **positive voice now covers batch A**
   (ingress + direct-station lines; the retrograde headlines stay the reused /check notes). Only two lines broke
   the rule and were reworded ("Try something delightfully new." for Uranus ingress; "Follow the gentle pull
   inside you." for Neptune direct); the negation test now covers every line except those retrograde headlines.
+
+**Session 7 implementation notes (built 2026-11-27, awaiting sign-off)**
+
+Code map: `src/horoscope/copy/assemble.ts` (the pure assembler: `renderSignHeader`, `renderSignPost`,
+`renderSignReply`, `POSTS_PER_SIGN`), `src/horoscope/composer.ts` (the `HoroscopeComposer` interface, moved here
+from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (2-posts-per-sign resume),
+`tests/horoscope/assemble.test.ts`, `tests/horoscope/candidateSpace.ts` (the shared candidate generator).
+`main.ts` now wires `horoscopeComposer`; **`HOROSCOPE_ENABLED` stays off** until session 8's live dry-run.
+
+- **Composer interface changed.** `composeRoot(cadence, window, sky)` takes the Sun and Moon `{sign, longitude}`
+  (the window scan's `startPositions` already hold them, so the composer needs no ephemeris call of its own);
+  `composeReply(selection, periodKey)` returns **`string[]` of exactly 2** posts. The period key seeds the
+  supporting connector (`${cadence}|${periodKey}|${sign}`), so a resumed thread rebuilds the same post.
+- **Post 1** = `♍︎ Virgo` / headline sentence + headline advice / supporting sentence + supporting advice (omitted
+  when `selection.supporting` is null, always so for the ruler-house fallback). **Post 2** = `renderCardsPost`.
+  **🪐 closes post 2 only** (as in the session 4 layout); post 1 carries no 🪐. The root carries its own.
+- **Resume counts reply *posts*, not signs.** `replies_done` is now 0-24: sign = `floor(n / 2)`, part =
+  `n % 2`. No migration: the column keeps its name (it still counts replies), and no live row can exist
+  because the flag has never been on. A thread is **1 root + 24 replies = 25 posts**. A crash or failure between
+  a sign's two posts resumes at that sign's *second* post, chained onto its first.
+- **The headline is logged with a sign's LAST post, not its first.** `recordReply(…, headline | null)`. The
+  repeat penalty reads `horoscope_headline_log`; logging after post 1 would let a resume re-select the sign
+  against a history containing its own headline, and post 2's cards could then disagree with post 1. A test
+  proves it: an interrupted thread's posts equal an uninterrupted thread's, text for text, whether interrupted
+  between a sign's two posts or at a sign boundary.
+- **Budget, through the real assembler.** `assemble.test.ts` renders post 1 for every sign × headline
+  candidate × cadence × supporting candidate (different planet) × connector, plus the no-supporting case
+  (~2.6M combinations; UTF-16 length is an upper bound on graphemes, so the segmenter only runs when a text could
+  set a new worst) and asserts ≤ 300. Post 2 keeps the per-Major × decan × planet proof in `cards.test.ts`;
+  `assemble.test.ts` adds every real selection from 8 skies × 3 cadences.
+- **Voice lint on assembled sentences:** every distinct headline and supporting sentence the assembler can emit
+  (all signs, cadences and connectors) passes `FORBIDDEN_PATTERNS`, no em-dash / stray slot / doubled
+  punctuation, and every "your ruling …" is "planet" for planets and "body" for the Sun and Moon. Card *names* are
+  exempt (proper nouns: "Wheel of Fortune" would trip the "fortune" pattern).
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
@@ -1899,7 +1933,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 4 ✅ | Content batch A + card layer — **DONE 2026-11-27** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; **card layer** `cards.ts` (22 Major + 36 decan glosses, emoji, exact degree + decan, `renderCardsPost` = post 2 of each sign's reply); `tests/horoscope/{copy,cards}.test.ts` (voice lint + exact per-post budget enumeration) | Tone review (batch A done; card glosses awaiting sign-off) |
 | 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
 | 6 ✅ | Content batch C — **DONE 2026-11-27, signed off** (see "Session 6 implementation notes") | `src/horoscope/copy/`: ruler-house fallback lines (10, planet-keyed) in `houseFallbacks.ts`; thread-root openers (4 × 3 cadences) + sky/date helpers in `threadRoot.ts`; connector openers were already done in session 5; `tests/horoscope/threadRoot.test.ts` (764 tests overall) | Tone review (done) |
-| 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |
+| 7 ✅ | Assembler + tarot — **BUILT 2026-11-27, awaiting sign-off** (see "Session 7 implementation notes") | `copy/assemble.ts` (post 1 + post 2), real `horoscopeComposer` (`composer.ts`), 2-posts-per-sign resumable thread (`replies_done` counts posts 0-24, headline logged with a sign's last post), every-combination budget through the real assembler, voice lint on assembled output; 782/782 tests | Sign-off on real sample threads |
 | 8 | Live verification | Dry-run real threads, screenshot to check U+FE0E on Bluesky, sample every cadence, then enable the flag | Go-live decision |
 
 Sessions 1-3 need no authored content; 4-6 are pure authoring and can be done in any order or

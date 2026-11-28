@@ -4,7 +4,8 @@ import { getPool } from "../../src/db/client.js";
 import { getRecentThreads } from "../../src/horoscope/horoscopePostedLog.js";
 import { findDuePeriods, GRACE_MS } from "../../src/horoscope/periods.js";
 import { placeholderComposer } from "../../src/horoscope/placeholderCopy.js";
-import type { ThreadPoster } from "../../src/horoscope/postThread.js";
+import { horoscopeComposer } from "../../src/horoscope/composer.js";
+import { REPLY_POSTS, type ThreadPoster } from "../../src/horoscope/postThread.js";
 import { MIN_THREAD_GAP_MS } from "../../src/horoscope/schedule.js";
 import { processHoroscopeTick } from "../../src/queue/processHoroscopeTick.js";
 import { pstDateParts, zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
@@ -71,15 +72,18 @@ function quietMorning(): Date {
 
 const threadsOf = (posts: Posted[]): Posted[] => posts.filter((p) => p.kind === "root");
 
+/** A finished thread: the root, then two posts for each of the 12 signs. */
+const THREAD_POSTS = 1 + REPLY_POSTS;
+
 describe("a normal morning", () => {
-  it("posts the daily as one root + 12 chained sign replies, and marks it complete", async () => {
+  it("posts the daily as one root + 24 chained reply posts (2 per sign), and marks it complete", async () => {
     const sevenAm = quietMorning();
     const { poster, posts } = fakePoster();
 
     const plan = await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(5))));
     expect(plan.action).toBe("post");
 
-    expect(posts).toHaveLength(13);
+    expect(posts).toHaveLength(THREAD_POSTS);
     expect(posts[0]!.kind).toBe("root");
     expect(posts[0]!.text).toContain("Daily");
     const root = posts[0]!.ref;
@@ -87,11 +91,12 @@ describe("a normal morning", () => {
       expect(p.root).toEqual(root); // every reply points at the thread root
       expect(p.parent).toEqual(posts[i]!.ref); // ...and chains onto the post before it
     });
-    expect(posts[1]!.text).toContain("Aries");
-    expect(posts[12]!.text).toContain("Pisces");
+    expect(posts[1]!.text).toContain("Aries"); // each sign's first post carries its header
+    expect(posts[2]!.text).not.toContain("Aries");
+    expect(posts[23]!.text).toContain("Pisces");
 
     const [row] = await getRecentThreads(pool, new Date(0));
-    expect(row).toMatchObject({ status: "complete", repliesDone: 12 });
+    expect(row).toMatchObject({ status: "complete", repliesDone: REPLY_POSTS });
     const logged = await pool.query("SELECT COUNT(*)::int AS n FROM horoscope_headline_log");
     expect(logged.rows[0].n).toBe(12);
   });
@@ -113,7 +118,7 @@ describe("restart and overlapping ticks", () => {
     await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(10))));
     await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + hours(2))));
     expect(threadsOf(posts)).toHaveLength(1);
-    expect(posts).toHaveLength(13);
+    expect(posts).toHaveLength(THREAD_POSTS);
   });
 
   it("two ticks racing at the same instant post the thread once", async () => {
@@ -122,7 +127,7 @@ describe("restart and overlapping ticks", () => {
     const now = new Date(sevenAm.getTime() + minutes(5));
     await Promise.all([processHoroscopeTick(tickDeps(poster, now)), processHoroscopeTick(tickDeps(poster, now))]);
     expect(threadsOf(posts)).toHaveLength(1);
-    expect(posts).toHaveLength(13);
+    expect(posts).toHaveLength(THREAD_POSTS);
   });
 });
 
@@ -132,7 +137,7 @@ describe("late ticks (grace window)", () => {
     const { poster, posts } = fakePoster();
     const plan = await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + GRACE_MS.daily - minutes(1))));
     expect(plan.action).toBe("post");
-    expect(posts).toHaveLength(13);
+    expect(posts).toHaveLength(THREAD_POSTS);
   });
 
   it("skips it — never posts stale — once past the grace window", async () => {
@@ -177,11 +182,11 @@ describe("a New Moon morning: three separate threads, monthly → weekly → dai
     // ...then goes last
     expect((await processHoroscopeTick(tickDeps(poster, at(minutes(2) + 2 * MIN_THREAD_GAP_MS + minutes(2))))).action).toBe("post");
     expect(rootTexts(posts).map((t) => t.match(/Monthly|Weekly|Daily/)![0])).toEqual(["Monthly", "Weekly", "Daily"]);
-    expect(posts).toHaveLength(39);
+    expect(posts).toHaveLength(3 * THREAD_POSTS);
 
     // and then it is all quiet
     expect((await processHoroscopeTick(tickDeps(poster, at(hours(4))))).action).toBe("idle");
-    expect(posts).toHaveLength(39);
+    expect(posts).toHaveLength(3 * THREAD_POSTS);
   });
 
   it("holds the gap after a late catch-up post, measured from when the previous thread actually went out", async () => {
@@ -212,15 +217,15 @@ describe("a New Moon morning: three separate threads, monthly → weekly → dai
 });
 
 describe("a mid-thread failure", () => {
-  it("never reposts the whole thread: the next tick resumes from the reply that failed", async () => {
+  it("never reposts the whole thread: a failure at a sign boundary resumes at that sign's first post", async () => {
     const sevenAm = quietMorning();
-    // post #1 = root, #2-#5 = Aries..Cancer, #6 (Leo) fails
-    const { poster, posts, failAt } = fakePoster(6);
+    // post #1 = root, #2-#7 = Aries, Taurus, Gemini (2 posts each), #8 (Cancer's first post) fails
+    const { poster, posts, failAt } = fakePoster(8);
 
     await expect(processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(5))))).rejects.toThrow("simulated Bluesky failure");
-    expect(posts).toHaveLength(5);
+    expect(posts).toHaveLength(7);
     const [partial] = await getRecentThreads(pool, new Date(0));
-    expect(partial).toMatchObject({ status: "in_progress", repliesDone: 4, leaseUntil: null });
+    expect(partial).toMatchObject({ status: "in_progress", repliesDone: 6, leaseUntil: null });
     expect(partial!.root).toEqual({ uri: "at://post/1", cid: "cid1" });
 
     // Bluesky recovers; the very next tick (no waiting out the gap) finishes the same thread
@@ -229,14 +234,60 @@ describe("a mid-thread failure", () => {
     expect(plan).toMatchObject({ action: "post", resume: true });
 
     expect(threadsOf(posts)).toHaveLength(1); // one root, ever
-    expect(posts).toHaveLength(13);
-    expect(posts[5]!.text).toContain("Leo");
-    expect(posts[5]!.parent).toEqual(posts[4]!.ref); // continues the chain from Cancer's reply
-    expect(posts[5]!.root).toEqual(posts[0]!.ref);
-    const signsPosted = posts.slice(1).map((p) => p.text.split("\n")[0]!);
-    expect(new Set(signsPosted).size).toBe(12); // no sign twice
-    expect((await getRecentThreads(pool, new Date(0)))[0]).toMatchObject({ status: "complete", repliesDone: 12 });
+    expect(posts).toHaveLength(THREAD_POSTS);
+    expect(posts[7]!.text).toContain("Cancer");
+    expect(posts[7]!.parent).toEqual(posts[6]!.ref); // continues the chain from Gemini's second post
+    expect(posts[7]!.root).toEqual(posts[0]!.ref);
+    const headers = posts.slice(1).filter((_, i) => i % 2 === 0).map((p) => p.text.split("\n")[0]!);
+    expect(new Set(headers).size).toBe(12); // no sign twice
+    expect((await getRecentThreads(pool, new Date(0)))[0]).toMatchObject({ status: "complete", repliesDone: REPLY_POSTS });
   });
+
+  it("a failure BETWEEN a sign's two posts resumes at its second post, not its first", async () => {
+    const sevenAm = quietMorning();
+    // #2-#5 = Aries, Taurus; #6 = Gemini's first post; #7 (Gemini's second post) fails
+    const { poster, posts, failAt } = fakePoster(7);
+
+    await expect(processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(5))))).rejects.toThrow("simulated Bluesky failure");
+    expect(posts).toHaveLength(6);
+    const [partial] = await getRecentThreads(pool, new Date(0));
+    expect(partial).toMatchObject({ status: "in_progress", repliesDone: 5, leaseUntil: null });
+    expect(partial!.last).toEqual(posts[5]!.ref);
+    // Gemini's headline is only logged once its second post is up, so a resume re-selects against the same history
+    const logged = await pool.query<{ sign: string }>("SELECT sign FROM horoscope_headline_log ORDER BY id");
+    expect(logged.rows.map((r) => r.sign)).toEqual(["aries", "taurus"]);
+
+    failAt.n = undefined;
+    await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(10))));
+    expect(posts).toHaveLength(THREAD_POSTS);
+    expect(posts[6]!.parent).toEqual(posts[5]!.ref); // Gemini's second post chains onto Gemini's first
+    expect(posts[6]!.text).not.toContain("Gemini"); // it is the second-post text (no header)
+    expect(posts[5]!.text).toContain("Gemini");
+    expect(threadsOf(posts)).toHaveLength(1);
+    expect((await getRecentThreads(pool, new Date(0)))[0]).toMatchObject({ status: "complete", repliesDone: REPLY_POSTS });
+    const all = await pool.query("SELECT COUNT(*)::int AS n FROM horoscope_headline_log");
+    expect(all.rows[0].n).toBe(12);
+  });
+
+  it("a thread interrupted between a sign's two posts reads exactly like one that was never interrupted (real copy)", async () => {
+    const sevenAm = quietMorning();
+    const tick = (poster: ThreadPoster, offset: number) =>
+      processHoroscopeTick({ ...tickDeps(poster, new Date(sevenAm.getTime() + minutes(offset))), composer: horoscopeComposer });
+
+    const clean = fakePoster();
+    await tick(clean.poster, 5);
+    expect(clean.posts).toHaveLength(THREAD_POSTS);
+
+    // #9 is Cancer's second post (interrupted between its two posts); #12 is Virgo's first post (interrupted at a sign boundary)
+    for (const failOn of [9, 12]) {
+      await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log");
+      const flaky = fakePoster(failOn);
+      await expect(tick(flaky.poster, 5)).rejects.toThrow("simulated Bluesky failure");
+      flaky.failAt.n = undefined;
+      await tick(flaky.poster, 10);
+      expect(flaky.posts.map((p) => p.text), `failed on post #${failOn}`).toEqual(clean.posts.map((p) => p.text));
+    }
+  }, 60_000);
 
   it("a failure on the root leaves nothing posted and the next tick starts the thread", async () => {
     const sevenAm = quietMorning();
@@ -246,7 +297,7 @@ describe("a mid-thread failure", () => {
 
     failAt.n = undefined;
     await processHoroscopeTick(tickDeps(poster, new Date(sevenAm.getTime() + minutes(10))));
-    expect(posts).toHaveLength(13);
+    expect(posts).toHaveLength(THREAD_POSTS);
   });
 
   it("a thread that keeps failing is abandoned once past its grace window, not resumed stale", async () => {

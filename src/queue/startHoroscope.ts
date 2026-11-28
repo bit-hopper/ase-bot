@@ -1,6 +1,6 @@
 import type pg from "pg";
 import type { ConnectionOptions } from "bullmq";
-import type { HoroscopeComposer } from "../horoscope/placeholderCopy.js";
+import type { HoroscopeComposer } from "../horoscope/composer.js";
 import type { ThreadPoster } from "../horoscope/postThread.js";
 import { createHoroscopeQueue, HOROSCOPE_TICK_INTERVAL_MS, scheduleHoroscopeTicks } from "./horoscopeQueue.js";
 import { createHoroscopeWorker } from "./horoscopeWorker.js";

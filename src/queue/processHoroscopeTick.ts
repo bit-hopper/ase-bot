@@ -1,8 +1,8 @@
 import type pg from "pg";
 import { acquireThread, getRecentThreads, lastThreadActivity, releaseLease } from "../horoscope/horoscopePostedLog.js";
 import { findDuePeriods } from "../horoscope/periods.js";
-import { postHoroscopeThread, type ThreadPoster } from "../horoscope/postThread.js";
-import type { HoroscopeComposer } from "../horoscope/placeholderCopy.js";
+import { postHoroscopeThread, REPLY_POSTS, type ThreadPoster } from "../horoscope/postThread.js";
+import type { HoroscopeComposer } from "../horoscope/composer.js";
 import { planNextThread, type TickPlan } from "../horoscope/schedule.js";
 
 export interface ProcessHoroscopeTickDeps {
@@ -44,7 +44,7 @@ export async function processHoroscopeTick(deps: ProcessHoroscopeTickDeps): Prom
   const acquired = await acquireThread(deps.pool, plan.period, now);
   if (!acquired) return plan;
 
-  log(`Horoscope ${plan.period.cadence} ${plan.period.periodKey}: ${acquired.resumed ? `resuming at reply ${acquired.row.repliesDone + 1}/12` : "posting"}.`);
+  log(`Horoscope ${plan.period.cadence} ${plan.period.periodKey}: ${acquired.resumed ? `resuming at reply post ${acquired.row.repliesDone + 1}/${REPLY_POSTS}` : "posting"}.`);
   try {
     await postHoroscopeThread({ pool: deps.pool, poster: deps.poster, composer: deps.composer, now: deps.now ?? (() => new Date()), calcFlags: deps.calcFlags }, acquired.row);
   } catch (err) {

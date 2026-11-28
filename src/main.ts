@@ -13,7 +13,7 @@ import { getPool } from "./db/client.js";
 import { createReadingQueue, enqueueReadingJob } from "./queue/queue.js";
 import { createPhenomenaQueue, schedulePhenomenaChecks } from "./queue/phenomenaQueue.js";
 import { createPhenomenaWorker } from "./queue/phenomenaWorker.js";
-import { placeholderComposer } from "./horoscope/placeholderCopy.js";
+import { horoscopeComposer } from "./horoscope/composer.js";
 import { startHoroscope } from "./queue/startHoroscope.js";
 import { createWhimsyQueue, seedWhimsyChainIfEmpty } from "./queue/whimsyQueue.js";
 import { createWhimsyWorker } from "./queue/whimsyWorker.js";
@@ -103,13 +103,13 @@ async function main(): Promise<void> {
     console.log("Whimsy posting is disabled (WHIMSY_ENABLED is not set to true).");
   }
 
-  // Feature-flagged off by default (HOROSCOPE_ENABLED, spec §16). The composer is still the
-  // placeholder one until sessions 4-7 land, so startHoroscope warns loudly if this is switched on.
+  // Feature-flagged off by default (HOROSCOPE_ENABLED, spec §16). The real composer is wired in (session 7),
+  // but the flag stays off until the session 8 live dry-run signs the copy off on Bluesky.
   const horoscope = await startHoroscope({
     enabled: env.horoscopeEnabled,
     createConnection: createRedisClient,
     pool,
-    composer: placeholderComposer,
+    composer: horoscopeComposer,
     poster: {
       postRoot: (text) => postStandalonePost(agent, text),
       postReply: (root, parent, text) => postThreadReply(agent, root, parent, text),

@@ -27,6 +27,7 @@ export interface ThreadRow {
   periodEnd: Date;
   status: "in_progress" | "complete";
   root: PostRef | null;
+  /** Reply POSTS up (0-24; two per sign, in zodiac order): sign = floor(n / 2), part = n % 2. */
   repliesDone: number;
   /** Newest post in the chain — the parent of the next reply. */
   last: PostRef | null;
@@ -159,16 +160,20 @@ export async function saveRoot(pool: pg.Pool, id: number, root: PostRef, now: Da
 }
 
 /**
- * Records one sign's reply AND that sign's headline in a single transaction, so "reply is up" and
- * "headline is logged" can never disagree (a resumed thread would otherwise score its remaining
- * signs against a stale history, or log a sign twice).
+ * Records one reply post AND, when it is a sign's last post, that sign's headline, in a single
+ * transaction, so "reply is up" and "headline is logged" can never disagree (a resumed thread would
+ * otherwise score its remaining signs against a stale history, or log a sign twice).
+ *
+ * A sign's reply is two posts, so pass `headline = null` for its first post and the headline with the
+ * second: the headline log must not contain a sign's own headline until its reply is complete, or a
+ * resume between the two posts would re-select that sign against a history that already includes it.
  */
 export async function recordReply(
   pool: pg.Pool,
   thread: { id: number; cadence: Cadence; periodKey: string },
   reply: PostRef,
   sign: ZodiacSign,
-  headline: HeadlineKey,
+  headline: HeadlineKey | null,
   now: Date,
   leaseMs: number = THREAD_LEASE_MS,
 ): Promise<void> {
@@ -181,12 +186,14 @@ export async function recordReply(
         WHERE id = $1`,
       [thread.id, reply.uri, reply.cid, new Date(now.getTime() + leaseMs), now],
     );
-    await client.query(
-      `INSERT INTO horoscope_headline_log (cadence, period_key, sign, planet, kind, posted_at)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (cadence, period_key, sign) DO NOTHING`,
-      [thread.cadence, thread.periodKey, sign, headline.planet, headline.kind, now],
-    );
+    if (headline) {
+      await client.query(
+        `INSERT INTO horoscope_headline_log (cadence, period_key, sign, planet, kind, posted_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (cadence, period_key, sign) DO NOTHING`,
+        [thread.cadence, thread.periodKey, sign, headline.planet, headline.kind, now],
+      );
+    }
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");

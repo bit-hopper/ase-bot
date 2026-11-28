@@ -1,19 +1,12 @@
 import { monochromeGlyph } from "../data/zodiac.js";
 import { titleCase } from "../output/textUtils.js";
-import type { Cadence, HoroscopeSelection, TimeWindow } from "./types.js";
+import type { HoroscopeComposer } from "./composer.js";
 
 /**
- * What the thread poster needs from the copy layer. Session 3 ships the PLACEHOLDER implementation
- * below purely so the scheduler can be exercised end to end; sessions 4-7 replace it with the real
- * assembler (spec §16: header → headline → supporting → tarot line + 🪐) behind this same interface.
+ * Stand-in copy that exists only so the scheduler and the resumable thread can be exercised end to end
+ * without the real ephemeris-backed copy. The real composer is `horoscopeComposer` in `composer.ts`.
+ * Same shape as the real one: a root, then two posts per sign.
  */
-export interface HoroscopeComposer {
-  /** True for stand-in copy that must never reach a live audience. */
-  readonly isPlaceholder: boolean;
-  composeRoot(cadence: Cadence, window: TimeWindow): string;
-  composeReply(selection: HoroscopeSelection): string;
-}
-
 export const placeholderComposer: HoroscopeComposer = {
   isPlaceholder: true,
 
@@ -24,9 +17,8 @@ export const placeholderComposer: HoroscopeComposer = {
   composeReply(selection) {
     const { sign, headline, majorCard, minorDecanCard } = selection;
     return [
-      `${monochromeGlyph(sign)} ${titleCase(sign)}`,
-      `[placeholder] ${titleCase(headline.planet)} · ${headline.kind}`,
-      `${majorCard.name} · ${minorDecanCard.cardName} 🪐`,
-    ].join("\n");
+      `${monochromeGlyph(sign)} ${titleCase(sign)}\n[placeholder] ${titleCase(headline.planet)} · ${headline.kind}`,
+      `[placeholder] ${majorCard.name} · ${minorDecanCard.cardName} 🪐`,
+    ];
   },
 };
