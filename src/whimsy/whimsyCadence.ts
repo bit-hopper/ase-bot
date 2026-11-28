@@ -1,3 +1,5 @@
+import { dateToJulianDayUT, DEFAULT_CALC_FLAGS } from "../astro/ephemeris.js";
+import { findPreviousExactMoonPhase } from "../astro/moonPhaseExact.js";
 import { randomFloat } from "../random/csprng.js";
 
 /** §2 round 5: a hard cap on posts/day, confined to a 6am-6pm PST window — supersedes round 4's
@@ -7,7 +9,7 @@ import { randomFloat } from "../random/csprng.js";
 const TIMEZONE = "America/Los_Angeles";
 const WINDOW_START_HOUR = 6;
 const WINDOW_END_HOUR = 18;
-const POSTS_PER_DAY = 3;
+const POSTS_PER_DAY = 2;
 /** Uniform +/- jitter around the day's ideal spacing, so posts don't land on the exact clock hour
  *  every time. */
 const JITTER_HOURS = 0.5;
@@ -73,24 +75,57 @@ export function windowStartUtc(referenceDate: Date): Date {
 }
 
 /**
+ * True when a New Moon falls on `date`'s Pacific calendar day. Whimsy stays quiet that day: it is
+ * the day the monthly, weekly and daily horoscope threads all go out (spec §16).
+ */
+export function isNewMoonDay(date: Date, calcFlags: number = DEFAULT_CALC_FLAGS): boolean {
+  const { year, month, day } = pstDateParts(date);
+  const dayStart = zonedWallTimeToUtc(year, month, day, 0, TIMEZONE);
+  const nextDayStart = zonedWallTimeToUtc(year, month, day + 1, 0, TIMEZONE); // Date.UTC normalises day overflow
+  const latestNewMoon = findPreviousExactMoonPhase(dateToJulianDayUT(nextDayStart), "new_moon", calcFlags).date;
+  return latestNewMoon >= dayStart;
+}
+
+export interface WhimsyDelayOptions {
+  /** Test seam — defaults to the real ephemeris-backed isNewMoonDay. */
+  isNewMoonDay?: (date: Date) => boolean;
+}
+
+/** Delay until the next 6am window that is not a New Moon day (never more than a few iterations:
+ *  New Moons are ~29.5 days apart). */
+function delayToNextOpenWindow(now: Date, skipDay: (date: Date) => boolean): number {
+  for (let days = 1; days <= 3; days++) {
+    const candidate = addDays(now, days);
+    if (!skipDay(candidate)) return windowStartUtc(candidate).getTime() - now.getTime();
+  }
+  return windowStartUtc(addDays(now, 1)).getTime() - now.getTime();
+}
+
+/**
  * Computes the delay in ms until the next whimsy post should fire, given the current time and how
  * many whimsy posts have already gone out since today's window opened (round 5: a hard cap, not a
  * self-bounding approximation).
  *
- * - If the cap is already met, or `now` is at/past 6pm PST, waits for tomorrow's 6am PST window.
+ * - On a New Moon day (Pacific calendar date) there are no whimsy posts at all: waits for the next
+ *   window that isn't one.
+ * - If the cap is already met, or `now` is at/past 6pm PST, waits for tomorrow's 6am PST window
+ *   (or the first later one that isn't a New Moon day).
  * - If `now` is before 6am PST, waits for today's 6am PST window.
  * - Otherwise, spaces the remaining posts evenly across the remaining window time (so a delayed
  *   tick compresses the remaining spacing rather than dropping a post or overrunning past 6pm),
  *   with jitter layered on top so posts don't land on the exact clock hour every time.
  */
-export function nextWhimsyDelayMs(now: Date, postsToday: number): number {
+export function nextWhimsyDelayMs(now: Date, postsToday: number, options: WhimsyDelayOptions = {}): number {
+  const skipDay = options.isNewMoonDay ?? ((date: Date) => isNewMoonDay(date));
+  if (skipDay(now)) return delayToNextOpenWindow(now, skipDay);
+
   const nowPstHour = pstHourOfDay(now);
   const capReached = postsToday >= POSTS_PER_DAY;
   const beforeWindow = nowPstHour < WINDOW_START_HOUR;
   const afterWindow = nowPstHour >= WINDOW_END_HOUR;
 
   if (capReached || afterWindow) {
-    return windowStartUtc(addDays(now, 1)).getTime() - now.getTime();
+    return delayToNextOpenWindow(now, skipDay);
   }
   if (beforeWindow) {
     return windowStartUtc(now).getTime() - now.getTime();

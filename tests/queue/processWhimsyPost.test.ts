@@ -31,6 +31,7 @@ function makeDeps(overrides: Partial<ProcessWhimsyPostDeps> = {}) {
       posted.push(text);
     },
     now: () => new Date("2026-02-10T18:00:00Z"), // 10am PST — mid-window
+    isNewMoonDay: () => false, // offline: the real check needs the ephemeris files
     ...overrides,
   };
   return { deps, posted, queue };
@@ -67,6 +68,20 @@ describe("processWhimsyPost", () => {
       const logRows = await pool.query("SELECT COUNT(*) FROM whimsy_post_log");
       expect(Number(logRows.rows[0]!.count)).toBe(0);
 
+      const counts = await queue.getJobCounts("delayed", "waiting");
+      expect((counts.delayed ?? 0) + (counts.waiting ?? 0)).toBe(1);
+    } finally {
+      await queue.close();
+    }
+  });
+
+  it("posts nothing on a New Moon day, logs nothing, and still keeps the chain alive", async () => {
+    const { deps, posted, queue } = makeDeps({ isNewMoonDay: () => true });
+    try {
+      await processWhimsyPost(deps);
+      expect(posted).toHaveLength(0);
+      const logRows = await pool.query("SELECT COUNT(*) FROM whimsy_post_log");
+      expect(Number(logRows.rows[0]!.count)).toBe(0);
       const counts = await queue.getJobCounts("delayed", "waiting");
       expect((counts.delayed ?? 0) + (counts.waiting ?? 0)).toBe(1);
     } finally {

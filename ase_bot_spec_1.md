@@ -1525,8 +1525,9 @@ start of each session and mark items done as they ship.
    text and spec wording updated. Deliberately **unchanged**: `src/tarot/pullDraw.ts` /
    `pullOrientation.ts` / `formatPull.ts` / `renderPull.ts` identifiers, the `last_pull_at` DB
    column, and the `ratelimit:pulls:<did>` Redis key (kept so in-flight counters survive).
-3. ✅ **DONE — Whimsy 6 → 3 posts/day** — `POSTS_PER_DAY` = 3 in `src/whimsy/whimsyCadence.ts`,
-   with its tests updated. The 6am–6pm PST window is unchanged.
+3. ✅ **DONE — Whimsy 6 → 3 posts/day (later 2)** — `POSTS_PER_DAY` was 3 in `src/whimsy/whimsyCadence.ts`,
+   with its tests updated. The 6am–6pm PST window is unchanged. **Cut again to 2/day on 2026-11-27**
+   (`POSTS_PER_DAY` = 2), and **no whimsy at all on a New Moon day** — see "Post volume" below.
 3b. ✅ **DONE — Monochrome sign glyphs in readings** — new `monochromeGlyph(sign)` /
    `TEXT_PRESENTATION_SELECTOR` (U+FE0E) in `src/data/zodiac.ts`, used by the natal line of
    `/reading` only (`formatBigThreeReading.ts`). **`/divine` was deliberately kept as it was**
@@ -1706,9 +1707,13 @@ placeholder).
 - **Headline log.** `recordReply` writes the reply checkpoint and that sign's headline
   (`horoscope_headline_log`, `UNIQUE (cadence, period_key, sign)`) in one transaction;
   `loadRecentHeadlines` returns each sign's last 3 for the cadence, newest first.
-- **Posting volume (the "budget" question):** ~13 posts per thread. A normal day is 13 (daily) + 3
-  whimsy + phenomena events; a New Moon morning is 39 horoscope posts + 3 whimsy; weekly adds one
-  more thread roughly every 7 days. Averaged: ~18 posts/day plus phenomena.
+- **Post volume — decided 2026-11-27.** Whimsy is **2 posts/day, anywhere in its 6am–6pm Pacific
+  window** (`POSTS_PER_DAY` = 2), and **none on a New Moon day**: `isNewMoonDay()` in
+  `whimsyCadence.ts` is true for the whole Pacific calendar date of the exact New Moon instant, and
+  `nextWhimsyDelayMs` rolls past such a day (the whimsy tick also skips posting on one, as a backstop,
+  and keeps its chain alive). A horoscope thread is ~13 posts, so a normal day is 13 (daily) + 2
+  whimsy; a New Moon day is 39 horoscope posts and zero whimsy; the weekly adds another thread about
+  every 7 days. Averaged: ~17 posts/day plus phenomena events.
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
@@ -1757,7 +1762,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 
 | # | Session | Delivers | Needs from user |
 | --- | --- | --- | --- |
-| 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day; `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
+| 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day (later 2/day, none on New Moon days); `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
 | 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
 | 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
 | 4 | Content batch A | Event frames; station (Rx reuse + direct) and ingress headline + supporting lines | Tone review |
@@ -1774,12 +1779,13 @@ note.
 
 - *(Cadence anchors, collision order, gap, daily-thread atomicity and the resumable-thread design are
   now all decided and built — see "Session 3 implementation notes".)* Still open:
-  - **Whimsy vs. horoscope threads.** Whimsy's 6am–6pm window overlaps the horoscope slot and the two
-    schedulers don't know about each other, so a whimsy post can land between two replies of a
-    thread or a few minutes after one. Session 3 leaves them independent. If that reads badly in the
-    live dry-run (session 8), keep whimsy ≥30–45 min clear of horoscope threads by having the whimsy
-    tick consult `lastThreadActivity`.
-  - **Confirm the post volume** above (~18 posts/day average, 42 on a New Moon morning).
+  - **Whimsy vs. horoscope threads — partly settled.** The user cut whimsy to 2/day and banned it on
+    New Moon days (the one day with three stacked threads), which removes the worst overlap but does
+    not *guarantee* clearance elsewhere: whimsy still picks its own times in 6am–6pm and the two
+    schedulers don't know about each other, so on an ordinary day a whimsy post can still land between
+    a daily thread's replies (7:00am onward, minutes long) or just after it. If the live dry-run
+    (session 8) shows that reading badly, have the whimsy tick hold off while
+    `lastThreadActivity` is recent.
 - **Headline selection per sign — PROPOSAL drafted, awaiting approval** (see "Proposed headline
   ranking" below).
 - **Content authoring.** Likely needs a template/fragment library per (sign × headline type ×

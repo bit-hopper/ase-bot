@@ -8,7 +8,7 @@ export function createWhimsyQueue(connection: ConnectionOptions): Queue<WhimsyPo
 }
 
 /**
- * Self-rescheduling delay chain (§2 round 5: window-bound, hard-capped at 3 posts/day, still with
+ * Self-rescheduling delay chain (§2 round 5: window-bound, hard-capped at 2 posts/day, none on a New Moon day, still with
  * jittered spacing rather than a fixed interval) — unlike phenomena's upsertJobScheduler. Each
  * tick computes its own next delay via whimsyCadence.ts and re-adds itself (see
  * processWhimsyPost.ts), so this only needs to seed the very first job on startup.

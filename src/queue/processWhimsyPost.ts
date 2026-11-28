@@ -3,7 +3,7 @@ import type { Queue } from "bullmq";
 import { selectUniqueWhimsyFragments } from "../whimsy/selectUniqueWhimsyFragments.js";
 import { formatWhimsyPost } from "../whimsy/composeWhimsyPost.js";
 import { countWhimsyPostsSince, getRecentWhimsyPosts, recordWhimsyPost } from "../whimsy/whimsyPostLog.js";
-import { nextWhimsyDelayMs, windowStartUtc } from "../whimsy/whimsyCadence.js";
+import { isNewMoonDay, nextWhimsyDelayMs, windowStartUtc } from "../whimsy/whimsyCadence.js";
 import { scheduleNextWhimsyPost } from "./whimsyQueue.js";
 import type { WhimsyPostJob } from "./whimsyTypes.js";
 
@@ -15,6 +15,8 @@ export interface ProcessWhimsyPostDeps {
   queue: Queue<WhimsyPostJob>;
   postStandalone: (text: string) => Promise<void>;
   now?: () => Date;
+  /** Test seam — defaults to the ephemeris-backed check. */
+  isNewMoonDay?: (date: Date) => boolean;
 }
 
 /**
@@ -29,7 +31,13 @@ export interface ProcessWhimsyPostDeps {
 export async function processWhimsyPost(deps: ProcessWhimsyPostDeps): Promise<void> {
   const now = (deps.now ?? (() => new Date()))();
 
+  const newMoonDay = deps.isNewMoonDay ?? ((date: Date) => isNewMoonDay(date));
+
   try {
+    // No whimsy on a New Moon day (the delay calculation already steers away from them; this is the
+    // backstop for a job that was queued before that rule, or a clock that disagrees by a minute).
+    if (newMoonDay(now)) return;
+
     const recentPosts = await getRecentWhimsyPosts(deps.pool, HISTORY_LOOKBACK);
     const fragments = selectUniqueWhimsyFragments(recentPosts);
     const text = formatWhimsyPost(fragments);
@@ -38,6 +46,6 @@ export async function processWhimsyPost(deps: ProcessWhimsyPostDeps): Promise<vo
     await recordWhimsyPost(deps.pool, fragments);
   } finally {
     const postsToday = await countWhimsyPostsSince(deps.pool, windowStartUtc(now));
-    await scheduleNextWhimsyPost(deps.queue, nextWhimsyDelayMs(now, postsToday));
+    await scheduleNextWhimsyPost(deps.queue, nextWhimsyDelayMs(now, postsToday, { isNewMoonDay: newMoonDay }));
   }
 }
