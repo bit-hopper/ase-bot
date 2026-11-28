@@ -30,6 +30,7 @@ import { NO_RECENT_HEADLINES } from "../../src/horoscope/recentHeadlines.js";
 import { selectHoroscopes } from "../../src/horoscope/selectHoroscopes.js";
 import { CADENCES, type Cadence, type Candidate } from "../../src/horoscope/types.js";
 import { scanWindow } from "../../src/horoscope/windowScanner.js";
+import { FORBIDDEN_PATTERNS, graphemes } from "./copyLint.js";
 
 const TEST_FLAGS = constants.SEFLG_MOSEPH | constants.SEFLG_SPEED;
 
@@ -72,8 +73,6 @@ function allAuthoredText(): { id: string; text: string }[] {
   ];
 }
 
-const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-const graphemes = (s: string): number => [...segmenter.segment(s)].length;
 
 // ---- completeness -------------------------------------------------------------------------------
 
@@ -137,26 +136,6 @@ describe("horoscope copy batch A — completeness", () => {
 
 // ---- voice lint ---------------------------------------------------------------------------------
 
-/** §9.5 forbidden list + the clinical/diagnostic and Victorian-moralizing registers from the /draw tone pass. */
-const FORBIDDEN_PATTERNS: RegExp[] = [
-  // clinical / diagnostic register
-  /\b(paralysis|paralyz\w*|anxiety|anxious|trauma\w*|toxic|nervous system|depress\w*|disorder|diagnos\w*|symptom\w*|syndrome|calcif\w*|pathology|neurotic|psychosis|mental(ly)? (ill|health))\b/i,
-  // Victorian moralizing
-  /\b(vice|vices|cruelty|cruel|malice|corruption|corrupt|perfidy|depravity|bigotry|prodigal\w*|roguery|sin|sinful|wicked|evil|shameful)\b/i,
-  // predictions of death, illness, harm
-  /\b(death|die|dies|dying|dead|illness|disease|disaster|doom\w*|ruin\w*|curse\w*|fatal\w*|danger\w*|harm)\b/i,
-  // fatalistic absolutes and romantic/financial certainty
-  /\bwill (fail|end|die|lose|break|never|always)\b/i,
-  /\bno way out\b/i,
-  /\bguarantee\w*/i,
-  /\b(soulmate|true love|jackpot|windfall|get rich|fortune)\b/i,
-  // medical or financial advice
-  /\b(invest\w*|stocks?|medicat\w*|medicine|dosage|prescri\w*|lawsuit|loan)\b/i,
-  // archaic register
-  /\b(thee|thy|thou|hath)\b/i,
-  // "your ruling planet" is always spelled out, never "your ruler" (or any bare "ruler")
-  /\bruler\b/i,
-];
 
 describe("horoscope copy batch A — voice lint (spec §9.5 / §16 guards)", () => {
   it("no authored string trips a forbidden pattern", () => {
@@ -428,7 +407,7 @@ describe("horoscope copy batch A — real engine output", () => {
   });
 });
 
-describe("horoscope copy batch A — 300-grapheme budget per post (a sign's reply may be a thread of 2)", () => {
+describe("horoscope copy batch A — 300-grapheme budget for post 1 (header + headline + supporting)", () => {
   // The Sun and Moon never turn retrograde, so they have no re-entry or station frame.
   const FRAME_KINDS_WITH_LINES = (planet: Planet): FrameKey[] =>
     RETROGRADE_CAPABLE_PLANETS.includes(planet) ? ["ingress", "ingress_retrograde", "station_retrograde", "station_direct"] : ["ingress"];
@@ -447,51 +426,55 @@ describe("horoscope copy batch A — 300-grapheme budget per post (a sign's repl
     return makeCandidate({ ...detail, planet, isRulerEvent, planetSign, house });
   }
 
-  // Tarot line = "<Major> · <Minor> 🪐". Bounded by the longest pairing of any Major with any decan card
-  // (session 7 enumerates it exactly with the assembler).
-  const tarotBound = Math.max(...MAJOR_ARCANA.flatMap((m) => DECAN_MATRIX.map((d) => graphemes(`${m.name} · ${d.cardName} 🪐`))));
-
   /**
-   * Reply layout (agreed 2026-11-27): header / tarot line / headline / supporting. When all four don't fit one
-   * post the reply becomes a thread of 2, split before the supporting line:
-   *   post 1 = header + tarot + headline      post 2 = supporting
-   * So the guarantee this batch owes the assembler is that EACH of those fits 300 in every combination.
-   * Exact for everything authored here: for every addressee sign the ruling planet is fixed (only that
-   * planet's events carry "your ruling planet/body") and the house is the real `houseOf(addressee, planetSign)`.
+   * Reply layout (decided 2026-11-27): every sign's reply is a thread of 2.
+   *   post 1 = header / headline / supporting      post 2 = the two tarot cards with meaning (copy/cards.ts)
+   * Exact for everything authored here: for every addressee sign the ruling planet is fixed (only that planet's
+   * events carry "your ruling planet/body"), and the house is the real `houseOf(addressee, planetSign)`.
    */
-  it("post 1 (header + tarot + headline) and post 2 (supporting) each fit 300 graphemes in every combination", () => {
-    let worstPost1 = 0;
-    let worstPost1Desc = "";
-    let worstPost2 = 0;
-    let worstPost2Desc = "";
+  it("post 1 fits 300 graphemes in every sign × headline × supporting combination", () => {
+    let worst = 0;
+    let worstDesc = "";
+    const NEWLINES = 2;
 
     for (const addressee of ZODIAC_SIGNS) {
       const ruler = rulingPlanetOf(addressee);
       const header = graphemes(`${monochromeGlyph(addressee)} ${titleCase(addressee)}`);
 
+      // Longest supporting sentence once `exclude` has been used as the headline planet.
+      const supportingMax = new Map<Planet, { len: number; text: string }>();
+      for (const exclude of PLANETS) {
+        let best = { len: 0, text: "" };
+        for (const planet of PLANETS) {
+          if (planet === exclude) continue; // the engine never pairs a planet with itself
+          for (const key of FRAME_KINDS_WITH_LINES(planet)) {
+            for (const planetSign of ZODIAC_SIGNS) {
+              const text = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, houseOf(addressee, planetSign)), "daily", "short")} ${lineFor(planet, key).supporting}`;
+              const len = graphemes(text);
+              if (len > best.len) best = { len, text };
+            }
+          }
+        }
+        supportingMax.set(exclude, best);
+      }
+
       for (const planet of PLANETS) {
         for (const key of FRAME_KINDS_WITH_LINES(planet)) {
           for (const planetSign of ZODIAC_SIGNS) {
-            const house = houseOf(addressee, planetSign);
             for (const cadence of CADENCES) {
-              const headline = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, house), cadence, "full")} ${lineFor(planet, key).headline}`;
-              const post1 = header + 1 + tarotBound + 1 + graphemes(headline);
-              if (post1 > worstPost1) {
-                worstPost1 = post1;
-                worstPost1Desc = `${addressee}: ${headline}`;
+              const headline = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, houseOf(addressee, planetSign)), cadence, "full")} ${lineFor(planet, key).headline}`;
+              const supporting = supportingMax.get(planet)!;
+              const total = header + graphemes(headline) + supporting.len + NEWLINES;
+              if (total > worst) {
+                worst = total;
+                worstDesc = `${addressee}\n${headline}\n${supporting.text}`;
               }
-            }
-            const supporting = `${renderEventFrame(candidateFor(planet, key, planet === ruler, planetSign, house), "daily", "short")} ${lineFor(planet, key).supporting}`;
-            if (graphemes(supporting) > worstPost2) {
-              worstPost2 = graphemes(supporting);
-              worstPost2Desc = supporting;
             }
           }
         }
       }
     }
 
-    expect(worstPost1, `post 1 worst case is ${worstPost1}: ${worstPost1Desc}`).toBeLessThanOrEqual(300);
-    expect(worstPost2, `post 2 worst case is ${worstPost2}: ${worstPost2Desc}`).toBeLessThanOrEqual(300);
+    expect(worst, `post 1 worst case is ${worst}:\n${worstDesc}`).toBeLessThanOrEqual(300);
   }, 60_000);
 });

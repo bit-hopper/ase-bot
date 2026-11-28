@@ -1382,7 +1382,7 @@ silently discard.
 | Suit         | Element | Signs                    |
 | ------------ | ------- | ------------------------ |
 | 🔥 Wands     | Fire    | Aries, Leo, Sagittarius  |
-| 🪶 Swords    | Air     | Gemini, Libra, Aquarius  |
+| ⚔️ Swords    | Air     | Gemini, Libra, Aquarius  |
 | 💧 Cups      | Water   | Cancer, Scorpio, Pisces  |
 | 🪙 Pentacles | Earth   | Taurus, Virgo, Capricorn |
 
@@ -1711,9 +1711,14 @@ placeholder).
   window** (`POSTS_PER_DAY` = 2), and **none on a New Moon day**: `isNewMoonDay()` in
   `whimsyCadence.ts` is true for the whole Pacific calendar date of the exact New Moon instant, and
   `nextWhimsyDelayMs` rolls past such a day (the whimsy tick also skips posting on one, as a backstop,
-  and keeps its chain alive). A horoscope thread is ~13 posts, so a normal day is 13 (daily) + 2
-  whimsy; a New Moon day is 39 horoscope posts and zero whimsy; the weekly adds another thread about
-  every 7 days. Averaged: ~17 posts/day plus phenomena events.
+  and keeps its chain alive). A horoscope thread was designed as ~13 posts (root + 12 signs), so a normal
+  day was 13 (daily) + 2 whimsy; a New Moon day was 39 horoscope posts and zero whimsy; the weekly adds
+  another thread about every 7 days. Averaged: ~17 posts/day plus phenomena events.
+  **Superseded by the session 4 card layer (2026-11-27): each sign's reply is now 2 posts, so a thread is
+  25 posts (root + 12 × 2).** A normal day is 25 (daily) + 2 whimsy; a New Moon day is **75** horoscope
+  posts (monthly + weekly + daily all start that day: 3 × 25) and zero whimsy; a thread is ~every 7.4 days
+  for the weekly. Averaged: ~31 posts/day (daily 25 + weekly ~3.4 + monthly ~0.85 + whimsy 2) plus
+  phenomena events.
 - **Whimsy never posts beside a horoscope thread (hard guarantee, 2026-11-27).** While
   `HOROSCOPE_ENABLED` is on, `processWhimsyPost` asks `isClearOfHoroscope` (`whimsy/horoscopeClearance.ts`)
   before posting; whimsy yields, the horoscope scheduler is untouched. It is clear only if (a) no thread
@@ -1748,15 +1753,32 @@ Pure data + a pure renderer; nothing is wired into the placeholder composer yet 
   em-dash → semicolon. No em-dashes in any horoscope copy; advice lines use semicolons.
 - **Lines are combinable:** they name no sign, house, time or cadence, so one line serves all 12 signs,
   12 houses and 3 cadences. A test forbids any shared stock 3-word phrase between any two lines.
-- **Reply layout (decided 2026-11-27):** header / tarot line (with 🪐) / headline / supporting:
-  `♍︎ Virgo` · `The Magician · Eight of Wands 🪐` · `This lunar cycle, …` · `Meanwhile, …`.
-- **Budget → thread of 2 when needed.** Enumerating every real combination (sign → ruling planet and
-  house tied together, ~5.3M headline × supporting pairings) shows ~0.06% would exceed 300 graphemes as one
-  post (max +15, almost all monthly: the long reused Mercury/Uranus/Jupiter Rx notes + monthly slot + a
-  ruler subject). **A sign's reply is one post when it fits, otherwise a thread of 2 split before the
-  supporting line** (post 1 = header + tarot + headline; post 2 = supporting). Each post is proven ≤ 300 in
-  every combination. The session-7 assembler owns the split; the resumable-thread progress counter
-  (§16 session 3, one post per sign today) must tolerate a sign taking 2 posts.
+- **Reply layout (decided 2026-11-27, supersedes the earlier "one post when it fits"): every sign's
+  reply is a thread of 2 posts.** Post 1 = `♍︎ Virgo` / headline / supporting. Post 2 = the card layer
+  (`src/horoscope/copy/cards.ts`, `renderCardsPost`), closing with 🪐:
+  ```
+  🪄 The Magician · Mercury's card
+  Focused will and clear intent turn ideas into action.
+  🔥 Eight of Wands · Mercury at 3°15' Sagittarius, 1st decan
+  Swift movement and quick alignment. 🪐
+  ```
+  Why always 2: card meanings are long. Measured over every real combination (~5.3M, sign → ruling
+  planet and house tied together): a names-only tarot line overflowed one post 0.06% of the time, +emoji
+  and degree ~8%, +a short meaning ~33%, +meaning for both cards ~98%. Each post is proven ≤ 300
+  graphemes in every combination (`copy.test.ts` for post 1, `cards.test.ts` for post 2).
+- **Card layer.** Major = emoji + name + owner label + one warm gloss; Minor = suit emoji + name + *where
+  the planet actually is* (exact degree to the arcminute, truncated, whole degrees drop the minutes: "0°",
+  "14°31'") + decan ordinal + gloss. 22 Major glosses (all 22 appear: 10 via a planet, 12 via a sign) and 36
+  decan glosses, authored fresh in horoscope voice (upright only; the `/draw` meanings are too heavy for a
+  broadcast). Owner label = "Mars' card" / "the Moon's card" / "Virgo's card" (sign card on Moon-in-sign and
+  ruler-house fallbacks), **dropped when it would repeat the card's own name** (The Sun). Card emoji are a
+  deliberate, user-requested exception to §9.5's "prefer glyphs over pictographic emoji", scoped to card
+  lines only. Major emoji: 🃏 🪄 🔮 🌹 🏛️ 📜 💞 🛡️ 🦁 🏮 🎡 ⚖️ 🙃 💀 🏺 😈 🗼 ⭐ 🌙 ☀️ 📯 🌍 (Fool → World);
+  suits 🔥 Wands · 💧 Cups · ⚔️ Swords (was 🪶, changed 2026-11-27; §15.3 updated) · 🪙 Pentacles.
+- **Consequences for session 7:** the assembler posts 2 per sign, so the session-3 resumable-thread
+  progress (`replies_done`, one post per sign today) and `postThread.ts` must tolerate 2 posts per sign
+  (checkpoint after each post; a half-posted sign resumes at its second post). Thread volume roughly
+  doubles: see "Post volume" in the session 3 notes (updated).
 
 **Proposed content library (DRAFT 2026-11-27 — shape agreed; supporting-line option decided as "richer")**
 
@@ -1809,7 +1831,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 1 ✅ | Small shippable changes — **DONE 2026-11-27** | Whimsy 6→3/day (later 2/day, none on New Moon days); `pull`→`draw` with silent `pull` alias; U+FE0E glyphs in `/reading` only (`/divine` unchanged); tests + spec text (546/546 passing) | — |
 | 2 ✅ | Event scanner + ranking engine — **DONE 2026-11-27** (numbers still awaiting sign-off, see "Session 2 implementation notes") | `src/horoscope/`: forward window scan (ingress/station/phase/eclipse + start snapshot); candidate scoring; headline + supporting + Major/Minor selection as data; `RecentHeadlinesLookup` interface + in-memory fake (real table = session 3); 606/606 tests passing | Sign-off on ranking numbers |
 | 3 ✅ | Scheduler, queue & dedup — **DONE 2026-11-27** (see "Session 3 implementation notes") | `horoscope_posted_log` + `horoscope_headline_log` (migration 009), claim-before-post + resumable thread progress, 7am Pacific / lunar-phase anchors, 45 min collision spacing, `ase-horoscope` queue/worker, `HOROSCOPE_ENABLED` flag — all with **placeholder copy**; 665/665 tests passing | Decide the two open scheduling questions below |
-| 4 ✅ | Content batch A — **DONE 2026-11-27, signed off** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; `tests/horoscope/copy.test.ts` (27 tests incl. voice lint + exact per-post budget enumeration) | Tone review (done) |
+| 4 ✅ | Content batch A + card layer — **DONE 2026-11-27** (see "Session 4 implementation notes") | `src/horoscope/copy/`: 10 event frames (full + short), 12 house phrases, 8 Rx + 8 direct station lines, 10 ingress lines (Moon included), `renderEventFrame`; **card layer** `cards.ts` (22 Major + 36 decan glosses, emoji, exact degree + decan, `renderCardsPost` = post 2 of each sign's reply); `tests/horoscope/{copy,cards}.test.ts` (voice lint + exact per-post budget enumeration) | Tone review (batch A done; card glosses awaiting sign-off) |
 | 5 | Content batch B | Occupancy + aspect headline/supporting lines; phase/eclipse lines; Moon-in-sign (12) | Tone review |
 | 6 | Content batch C | Thread-root openers (3 cadences), connector openers, ruler-house fallback line | Tone review |
 | 7 | Assembler + tarot | Reply assembler (header/headline/supporting/tarot + 🪐), Major + Minor lookup, enumerate-every-combination ≤300-grapheme test, voice lint | — |

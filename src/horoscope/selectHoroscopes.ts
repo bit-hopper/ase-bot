@@ -36,7 +36,7 @@ function houseFallback(scan: WindowScan, sign: ZodiacSign): Candidate {
 }
 
 /** Moon-in-sign and ruler-house fallbacks have no planet-card of their own worth showing: use the sign's. */
-function usesSignCard(headline: Candidate): boolean {
+export function usesSignCard(headline: Candidate): boolean {
   return headline.kind === "moon_in_sign" || headline.kind === "house_fallback";
 }
 
