@@ -134,7 +134,7 @@ describe("renderCardsPost", () => {
       [
         "🪄 The Magician · Mercury's card",
         "Focused will and clear intent turn ideas into action.",
-        "——————————————",
+        "˙⋆⋆｡°✩⋆˚࿔✶⋆.˚✧.·.",
         "🔥 Eight of Wands · Mercury at 3°15' Sagittarius, 1st decan",
         "Swift movement and quick alignment. 🪐",
       ].join("\n"),
@@ -219,9 +219,8 @@ describe("renderCardsPost", () => {
         const scan = scanWindow({ start, end: new Date(start.getTime() + days * 86_400_000) }, TEST_FLAGS);
         for (const sel of selectHoroscopes(scan, cadence, NO_RECENT_HEADLINES)) {
           const post = renderCardsPost(sel);
-          expect(post, `${day} ${cadence} ${sel.sign}`).toMatch(
-            /^\S+ [^\n]+\n[^\n]+\.\n—{14}\n\S+ [^\n]+ · [^\n]+ at \d+°(\d\d')? [A-Z][a-z]+, (1st|2nd|3rd) decan\n[^\n]+\. 🪐$/u,
-          );
+          const shape = /^\S+ [^\n]+\n[^\n]+\.\nDIVIDER\n\S+ [^\n]+ · [^\n]+ at \d+°(\d\d')? [A-Z][a-z]+, (1st|2nd|3rd) decan\n[^\n]+\. 🪐$/u;
+          expect(post.replace(`\n${CARD_DIVIDER}\n`, "\nDIVIDER\n"), `${day} ${cadence} ${sel.sign}`).toMatch(shape);
           // the placement shown is the decan the card was routed from
           expect(post).toContain(`${sel.minorDecanCard.cardName} · `);
           expect(post).toContain(` ${titleCase(sel.minorDecanCard.sign)}, `);

@@ -13,7 +13,7 @@ import { PLANET_LABEL } from "./frames.js";
  *
  *   🪄 The Magician · Mercury's card
  *   Focused will and clear intent turn ideas into action.
- *   ——————————————
+ *   ˙⋆⋆｡°✩⋆˚࿔✶⋆.˚✧.·.
  *   🔥 Eight of Wands · Mercury at 3°12' Sagittarius, 1st decan
  *   Swift movement and quick alignment. 🪐
  *
@@ -191,12 +191,11 @@ export function minorCardLines(decan: DecanEntry, placement: DecanPlacement): [s
 }
 
 /**
- * The line between the two cards (user, 2026-11-27). Em-dashes, 14 of them: Bluesky's own font (Inter) sets an
- * em-dash one em wide, so 14 is 224px at the 16px post size. The user's first sketch was 22 (352px), which would
- * wrap on a phone; wrapping would turn the divider into two ragged lines. Not a column trick: a divider is one
- * unbroken run, so the proportional font can't misalign it.
+ * The line between the two cards. Originally 14 em-dashes (user, 2026-11-27); replaced 2026-11-28 with the user's
+ * own sparkle string. All 17 glyphs are narrow (well under an em each), so it stays one line on a phone. Not a
+ * column trick: a divider is one unbroken run, so the proportional font can't misalign it.
  */
-export const CARD_DIVIDER = "—".repeat(14);
+export const CARD_DIVIDER = "˙⋆⋆｡°✩⋆˚࿔✶⋆.˚✧.·.";
 
 /** The whole second post of a sign's reply: Major, divider, Minor, closing with 🪐. */
 export function renderCardsPost(selection: CardPostInput): string {

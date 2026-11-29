@@ -1980,6 +1980,8 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   post size and would wrap on a phone, while 14 is 224px. Checked at a 290px phone-width column and on the live post:
   it stays one unbroken line. The em-dash ban applies to authored prose; the divider is the one deliberate exception,
   and the tests strip it before linting. Adds 15 graphemes to post 2; the every-combination budget still passes.
+  **Superseded 2026-11-28 (user):** the divider is now `˙⋆⋆｡°✩⋆˚࿔✶⋆.˚✧.·.` (17 narrow glyphs, so no wrap risk, and
+  no em-dashes left in it). Not yet deployed or checked live.
 - **Real full-thread check (user-approved, 2026-11-27).** A complete real daily (root + 24 replies = 25 posts) was posted
   on `@hottie.tinylil.world` so the repeated cards could be seen live; Bluesky shows it as one thread, 1/25 to 25/25.
   Left up at the user's request until they have looked (delete with the throwaway script's `delete` mode).
