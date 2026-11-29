@@ -5,6 +5,9 @@ import { processPhenomenaCheck, type ProcessPhenomenaDeps } from "../../src/queu
 import { computeAllPlanetPositions, dateToJulianDayUT } from "../../src/astro/ephemeris.js";
 import { findNextSolarEclipse } from "../../src/astro/eclipses.js";
 import { findNextExactMoonPhase } from "../../src/astro/moonPhaseExact.js";
+import { DECAN_MATRIX } from "../../src/data/decans.js";
+import { PLANETS } from "../../src/data/types.js";
+import { decanIndexOf } from "../../src/phenomena/decanCrossings.js";
 import { toPhenomenaState } from "../../src/phenomena/detectStationsAndIngresses.js";
 import { getPhenomenaState, storePhenomenaState } from "../../src/phenomena/phenomenaState.js";
 
@@ -113,5 +116,60 @@ describe("processPhenomenaCheck", () => {
     const { deps: deps2, posted: posted2 } = makeDeps({ now: () => closeNow, checkIntervalHours: 2 });
     await processPhenomenaCheck(deps2);
     expect(posted2.filter((t) => t.includes("Solar eclipse"))).toEqual([]);
+  });
+
+  describe("decan crossings", () => {
+    /** A body clear of the crossing margin on NOW, so one decan behind it is unambiguously a crossing. */
+    function plainBody() {
+      const positions = computeAllPlanetPositions(NOW, TEST_FLAGS);
+      const planet = PLANETS.find((p) => positions[p].longitude % 10 > 0.5 && positions[p].longitude % 10 < 9.5)!;
+      return { positions, planet, decan: decanIndexOf(positions[planet].longitude) };
+    }
+
+    it("a first tick with no recorded decans posts nothing, then records them so the next tick can diff", async () => {
+      const seeded = toPhenomenaState(computeAllPlanetPositions(NOW, TEST_FLAGS));
+      for (const p of PLANETS) delete seeded[p].decan; // state as it was before the migration
+      await storePhenomenaState(pool, seeded);
+
+      const { deps, posted } = makeDeps();
+      await processPhenomenaCheck(deps);
+      expect(posted).toEqual([]);
+
+      const stored = await getPhenomenaState(pool);
+      for (const p of PLANETS) expect(stored![p].decan).toBeTypeOf("number");
+    });
+
+    it("posts one crossing when a body's recorded decan is one behind, and not again on the next tick", async () => {
+      const { positions, planet, decan } = plainBody();
+      const seeded = toPhenomenaState(positions);
+      seeded[planet] = { ...seeded[planet], decan: (decan + 35) % 36 };
+      await storePhenomenaState(pool, seeded);
+
+      const { deps, posted } = makeDeps();
+      await processPhenomenaCheck(deps);
+      const from = DECAN_MATRIX[(decan + 35) % 36]!.cardName;
+      const to = DECAN_MATRIX[decan]!.cardName;
+      expect(posted).toHaveLength(1);
+      const name = planet[0]!.toUpperCase() + planet.slice(1);
+      expect(posted[0]).toBe(`${planet === "sun" || planet === "moon" ? "The " : ""}${name} leaves the ${from} and enters the ${to}. 🔮`);
+
+      const { deps: deps2, posted: posted2 } = makeDeps();
+      await processPhenomenaCheck(deps2);
+      expect(posted2).toEqual([]);
+    });
+
+    it("posts the ingress before the decan crossing when a body does both in one tick", async () => {
+      const { positions, planet, decan } = plainBody();
+      const seeded = toPhenomenaState(positions);
+      seeded[planet] = { ...seeded[planet], sign: seeded[planet].sign === "aries" ? "taurus" : "aries", decan: (decan + 35) % 36 };
+      await storePhenomenaState(pool, seeded);
+
+      const { deps, posted } = makeDeps();
+      await processPhenomenaCheck(deps);
+      expect(posted).toHaveLength(2);
+      expect(posted[0]).toContain(" enters ");
+      expect(posted[0]).not.toContain("leaves the");
+      expect(posted[1]).toContain(" leaves the ");
+    });
   });
 });

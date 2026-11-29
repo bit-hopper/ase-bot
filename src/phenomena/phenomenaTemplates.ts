@@ -4,12 +4,22 @@
  * output/formatPhenomenon.ts, not stored here. Small hand-written library, same pattern
  * as reading/readingConnectors.ts, not the big JSON/fallback-chain system /divine uses.
  */
-export type PhenomenaTemplateKey = "stationRetrograde" | "stationDirect" | "ingress" | "lunarEclipse" | "solarEclipse" | "moonPhase";
+export type PhenomenaTemplateKey =
+  | "stationRetrograde"
+  | "stationDirect"
+  | "ingress"
+  | "decanForward"
+  | "decanBackward"
+  | "lunarEclipse"
+  | "solarEclipse"
+  | "moonPhase";
 
 const PHENOMENA_TEMPLATES: Record<PhenomenaTemplateKey, string> = {
   stationRetrograde: "{{planet}} turns retrograde in {{sign}}.",
   stationDirect: "{{planet}} turns direct in {{sign}}.",
   ingress: "{{planet}} enters {{sign}}.",
+  decanForward: "{{planet}} leaves the {{from}} and enters the {{to}}.",
+  decanBackward: "{{planet}} slips back from the {{from}} into the {{to}}.",
   lunarEclipse: "Lunar eclipse in {{sign}} on {{date}}.",
   solarEclipse: "Solar eclipse in {{sign}} on {{date}}.",
   moonPhase: "{{phase}} today.",

@@ -812,9 +812,10 @@ Phenomena posts are a third, feature-complete autonomous-posting axis (§2.2), v
 from both the oracular reading voice (§9.5) and whimsy's register (§9.7): **plain factual
 register, no synthesis, no ✨ — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
 events as they actually occur, rather than personalizing anything to a user's chart — there
-is no `AseContext`, no relationship-type mechanic, and no card.
+is no `AseContext` and no relationship-type mechanic. Only the decan crossing (below) names tarot
+cards, and only as plain facts about which decan a body is leaving and entering.
 
-**Event types (4), detected by `src/phenomena/`:**
+**Event types (5), detected by `src/phenomena/`:**
 
 | Event                 | Detection                                                                                      | Coverage                                                         |
 | ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -838,12 +839,35 @@ now, however far out, so without a lookahead-window guard the very first tick af
 would post about an eclipse months away. An eclipse is only claimed/posted once its maximum
 falls inside the current check tick's window (`PHENOMENA_CHECK_INTERVAL_HOURS`).
 
-**Templates** (`src/phenomena/phenomenaTemplates.ts`) — 6 small hand-written entries, one per
+**Decan crossings (added 2026-11-28).** A decan is 10° of a sign, 36 per zodiac, and each carries a
+Minor Arcana card (§15.4), so crossing one changes the body's card. The detector
+(`src/phenomena/decanCrossings.ts`) diffs the stored `decan` against the fresh longitude each tick.
+Details that matter:
+
+- **0.1° margin.** The stored decan only moves once the body is 0.1° past the boundary (about 11
+  minutes for the Moon, about an hour for Mercury at its fastest). A body parked on a boundary near a
+  station would otherwise cross back and forth between two 2-hour checks and post every time.
+- **No false posts on deploy.** `phenomena_state.decan` is nullable (§13.4); a null decan is a first
+  sighting and is only recorded, so the first tick after the migration posts nothing.
+- **Direction** is the shorter way round the 36-decan wheel, so Pisces' 3rd decan to Aries' 1st is
+  forward. A retrograde body crossing back gets the "slips back" wording.
+- **Sign change = two posts.** The ingress and stations post first, then the decan crossing, so the
+  Moon entering Leo reads "Moon enters Leo." then "The Moon leaves the Four of Cups and enters the Five
+  of Wands." (user decision: two posts, not one merged post.)
+- **Volume, measured** on the real ephemeris over a year from 2026-11-28 and confirmed by replaying
+  the real 2-hour tick loop: 628 crossings a year, about 12 a week or 1.7 a day (Moon 481, Mercury 45,
+  Venus 43, Sun 36, Mars 16, Jupiter 5, Saturn 2, the outer three 0; 7 of them backward). Every day
+  of the year has at least one, because of the Moon. They are not subject to the whimsy daily cap.
+- **Quote-post pairs are not built.** The plan to follow each crossing with a whimsy post quoting it
+  is parked; the event already carries what that second post would need.
+
+**Templates** (`src/phenomena/phenomenaTemplates.ts`) — 8 small hand-written entries, one per
 event/direction, in the same lightweight pattern as `/reading`'s connector library (§9.6)
 rather than `/divine`'s large JSON/fallback-chain system (§9.1-9.3):
 
 ```
 {{planet}} turns retrograde in {{sign}}.
+| Decan crossing         | State diff: stored `decan` (0-35, `floor(longitude / 10)`) differs from the current tick's, with a 0.1° margin past the boundary before it counts | All 10 tracked bodies, Sun and Moon included; also fires (as a second post, after the ingress) when the crossing is a sign change |
 {{planet}} turns direct in {{sign}}.
 {{planet}} enters {{sign}}.
 Lunar eclipse in {{sign}} on {{date}}.
@@ -870,6 +894,8 @@ concurrency 1 also guards against two overlapping ticks racing each other's stat
 ## 10. Output Format
 
 All replies must fit within **Bluesky's 300-character post limit** for the primary reply, with thread continuation for longer content.
+{{planet}} leaves the {{from}} and enters the {{to}}.
+{{planet}} slips back from the {{from}} into the {{to}}.
 
 ### 10.1 `/divine` Output
 
@@ -1319,9 +1345,9 @@ CREATE TABLE phenomena_state (
 );
 ```
 
-Last-known sign + retrograde status per tracked planet (one row per planet in the 10-planet
+Last-known sign + retrograde status + decan per tracked planet (one row per planet in the 10-planet
 `PLANETS` list; Sun/Moon rows always carry `is_retrograde = false`), diffed on every
-phenomena-check tick to detect sign ingresses and retrograde stations. Backs a standalone-post
+phenomena-check tick to detect sign ingresses, retrograde stations and decan crossings (§9.8). Backs a standalone-post
 feature (station retrograde/direct, sign ingress alerts) not otherwise described in this
 document yet — see the note in this document's own maintenance history for scoping status.
 
@@ -1339,6 +1365,7 @@ CREATE TABLE phenomena_posted_log (
 
 Records which eclipse events have already been posted, keyed by `(event_type, event_date)` at day
 granularity. Stations/ingresses don't need this table — the `phenomena_state` diff itself is
+  decan          SMALLINT,          -- migration 010; 0-35, null until first recorded
 their dedup mechanism — but eclipses are detected via a forward search that would otherwise keep
 matching the same future eclipse on every tick until its lookahead window is hit.
 

@@ -3,9 +3,10 @@ import { computeAllPlanetPositions, dateToJulianDayUT } from "../astro/ephemeris
 import { findNextLunarEclipse, findNextSolarEclipse, type EclipseEvent } from "../astro/eclipses.js";
 import { findNextExactMoonPhase, NOTABLE_MOON_PHASES, type MoonPhaseExactEvent } from "../astro/moonPhaseExact.js";
 import { claimPhenomenaPost, type EclipsePostEventType } from "../phenomena/phenomenaPostedLog.js";
+import { detectDecanCrossings } from "../phenomena/decanCrossings.js";
 import { detectStationsAndIngresses, toPhenomenaState } from "../phenomena/detectStationsAndIngresses.js";
 import { getPhenomenaState, storePhenomenaState } from "../phenomena/phenomenaState.js";
-import { formatEclipseEvent, formatIngressEvent, formatMoonPhaseEvent, formatStationEvent } from "../output/formatPhenomenon.js";
+import { formatDecanCrossingEvent, formatEclipseEvent, formatIngressEvent, formatMoonPhaseEvent, formatStationEvent } from "../output/formatPhenomenon.js";
 
 export interface ProcessPhenomenaDeps {
   pool: pg.Pool;
@@ -18,7 +19,7 @@ export interface ProcessPhenomenaDeps {
 
 /**
  * Runs one phenomena-check tick: diffs fresh ephemeris positions against last-known state to
- * detect stations/ingresses (Section 1), forward-searches for each of the 4 notable moon phases'
+ * detect stations/ingresses/decan crossings (Section 1), forward-searches for each of the 4 notable moon phases'
  * exact instant (Section 2), and forward-searches for an eclipse landing within this tick's
  * window (Section 3). These are genuinely different check types — a state diff vs. two forward
  * searches with a lookahead guard — kept as clear sections rather than unified into one
@@ -33,11 +34,18 @@ export async function processPhenomenaCheck(deps: ProcessPhenomenaDeps): Promise
   const previous = await getPhenomenaState(deps.pool);
   const positions = computeAllPlanetPositions(now, deps.calcFlags);
   const events = detectStationsAndIngresses(previous, positions);
-  await storePhenomenaState(deps.pool, toPhenomenaState(positions)); // always, even with 0 events
+  const decanCrossings = detectDecanCrossings(previous, positions);
+  await storePhenomenaState(deps.pool, toPhenomenaState(positions, previous)); // always, even with 0 events
 
   for (const event of events) {
     const reply = event.type === "station" ? formatStationEvent(event) : formatIngressEvent(event);
     await deps.postStandalone(reply[0]!);
+  }
+
+  // Decan crossings go after the ingresses and stations, so a crossing that is also a sign change reads
+  // "X enters Leo." and then "X leaves the Four of Cups and enters the Five of Wands."
+  for (const crossing of decanCrossings) {
+    await deps.postStandalone(formatDecanCrossingEvent(crossing)[0]!);
   }
 
   // Section 2 — the 4 notable moon phases (new/first quarter/full/last quarter), via forward

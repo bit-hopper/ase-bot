@@ -48,4 +48,17 @@ describe("phenomenaState", () => {
     const loaded = await getPhenomenaState(pool);
     expect(loaded).toEqual(updated);
   });
+
+  it("round-trips each planet's decan, and leaves it off for a row with none (state from before decans were tracked)", async () => {
+    const state = sampleState();
+    state.moon = { sign: "leo", isRetrograde: false, decan: 14 };
+    state.sun = { sign: "aries", isRetrograde: false, decan: 0 };
+
+    await storePhenomenaState(pool, state);
+    const loaded = await getPhenomenaState(pool);
+
+    expect(loaded!.moon.decan).toBe(14);
+    expect(loaded!.sun.decan).toBe(0); // 0 is a real decan, not "none"
+    expect("decan" in loaded!.venus).toBe(false);
+  });
 });

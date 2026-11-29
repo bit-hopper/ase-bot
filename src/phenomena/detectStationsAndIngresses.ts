@@ -1,9 +1,12 @@
 import type { PlanetPosition } from "../astro/ephemeris.js";
 import { PLANETS, RETROGRADE_CAPABLE_PLANETS, type Planet, type ZodiacSign } from "../data/types.js";
+import { registeredDecan } from "./decanCrossings.js";
 
 export interface PlanetPhenomenaState {
   sign: ZodiacSign;
   isRetrograde: boolean;
+  /** Last registered decan, 0-35 (see decanCrossings.ts). Absent on state written before decans were tracked. */
+  decan?: number;
 }
 
 export type PhenomenaState = Record<Planet, PlanetPhenomenaState>;
@@ -24,8 +27,19 @@ export interface IngressEvent {
 
 export type DetectedEvent = StationEvent | IngressEvent;
 
-export function toPhenomenaState(positions: Record<Planet, PlanetPosition>): PhenomenaState {
-  const entries = PLANETS.map((planet) => [planet, { sign: positions[planet].sign, isRetrograde: positions[planet].isRetrograde }] as const);
+/** `previous` is the state last stored, so each body's decan keeps its crossing margin (decanCrossings.ts). */
+export function toPhenomenaState(positions: Record<Planet, PlanetPosition>, previous?: PhenomenaState | null): PhenomenaState {
+  const entries = PLANETS.map(
+    (planet) =>
+      [
+        planet,
+        {
+          sign: positions[planet].sign,
+          isRetrograde: positions[planet].isRetrograde,
+          decan: registeredDecan(previous?.[planet]?.decan, positions[planet].longitude),
+        },
+      ] as const,
+  );
   return Object.fromEntries(entries) as PhenomenaState;
 }
 

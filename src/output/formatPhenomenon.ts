@@ -1,5 +1,8 @@
 import type { EclipseEvent } from "../astro/eclipses.js";
 import type { MoonPhaseExactEvent } from "../astro/moonPhaseExact.js";
+import { DECAN_MATRIX } from "../data/decans.js";
+import { PLANET_LABEL } from "../horoscope/copy/frames.js";
+import type { DecanCrossingEvent } from "../phenomena/decanCrossings.js";
 import type { IngressEvent, StationEvent } from "../phenomena/detectStationsAndIngresses.js";
 import { phenomenaTemplate } from "../phenomena/phenomenaTemplates.js";
 import { interpolateSlots } from "../templates/slots.js";
@@ -21,6 +24,18 @@ export function formatStationEvent(event: StationEvent): ReplyThread {
 
 export function formatIngressEvent(event: IngressEvent): ReplyThread {
   return withCrystalBall(interpolateSlots(phenomenaTemplate("ingress"), { planet: titleCase(event.planet), sign: titleCase(event.toSign) }));
+}
+
+/** "Venus leaves the Two of Cups and enters the Three of Cups." The Sun and Moon take their article ("The Moon"). */
+export function formatDecanCrossingEvent(event: DecanCrossingEvent): ReplyThread {
+  const key = event.direction === "forward" ? "decanForward" : "decanBackward";
+  return withCrystalBall(
+    interpolateSlots(phenomenaTemplate(key), {
+      planet: titleCase(PLANET_LABEL[event.planet]),
+      from: DECAN_MATRIX[event.fromDecan]!.cardName,
+      to: DECAN_MATRIX[event.toDecan]!.cardName,
+    }),
+  );
 }
 
 export function formatEclipseEvent(event: EclipseEvent): ReplyThread {
