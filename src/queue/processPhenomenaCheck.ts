@@ -1,4 +1,6 @@
 import type pg from "pg";
+import type { PostRef } from "../atproto/postReply.js";
+import type { Planet } from "../data/types.js";
 import { computeAllPlanetPositions, dateToJulianDayUT } from "../astro/ephemeris.js";
 import { findNextLunarEclipse, findNextSolarEclipse, type EclipseEvent } from "../astro/eclipses.js";
 import { findNextExactMoonPhase, NOTABLE_MOON_PHASES, type MoonPhaseExactEvent } from "../astro/moonPhaseExact.js";
@@ -10,7 +12,8 @@ import { formatDecanCrossingEvent, formatEclipseEvent, formatIngressEvent, forma
 
 export interface ProcessPhenomenaDeps {
   pool: pg.Pool;
-  postStandalone: (text: string) => Promise<void>;
+  /** Returns the posted ref (a sign-change decan crossing quotes its ingress post); `quote` embeds that post. */
+  postStandalone: (text: string, quote?: PostRef) => Promise<PostRef | void>;
   now?: () => Date;
   calcFlags?: number | undefined;
   /** Also sizes the eclipse and moon-phase lookahead windows — see maybePostEclipse/maybePostMoonPhase. */
@@ -37,15 +40,18 @@ export async function processPhenomenaCheck(deps: ProcessPhenomenaDeps): Promise
   const decanCrossings = detectDecanCrossings(previous, positions);
   await storePhenomenaState(deps.pool, toPhenomenaState(positions, previous)); // always, even with 0 events
 
+  const ingressPosts = new Map<Planet, PostRef>();
   for (const event of events) {
     const reply = event.type === "station" ? formatStationEvent(event) : formatIngressEvent(event);
-    await deps.postStandalone(reply[0]!);
+    const ref = await deps.postStandalone(reply[0]!);
+    if (event.type === "ingress" && ref) ingressPosts.set(event.planet, ref);
   }
 
-  // Decan crossings go after the ingresses and stations, so a crossing that is also a sign change reads
-  // "X enters Leo." and then "X leaves the Four of Cups and enters the Five of Wands."
+  // Decan crossings go after the ingresses and stations. A crossing that is also a sign change quotes that
+  // body's ingress post: "X enters Leo." and then, quoting it, "X leaves the Four of Cups and enters the Five of Wands."
   for (const crossing of decanCrossings) {
-    await deps.postStandalone(formatDecanCrossingEvent(crossing)[0]!);
+    const ingress = crossing.signChange ? ingressPosts.get(crossing.planet) : undefined;
+    await deps.postStandalone(formatDecanCrossingEvent(crossing)[0]!, ingress);
   }
 
   // Section 2 — the 4 notable moon phases (new/first quarter/full/last quarter), via forward

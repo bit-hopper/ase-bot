@@ -68,9 +68,7 @@ async function main(): Promise<void> {
   const phenomenaWorker = createPhenomenaWorker(phenomenaWorkerConnection, {
     pool,
     checkIntervalHours: env.phenomenaCheckIntervalHours,
-    postStandalone: async (text) => {
-      await postStandalonePost(agent, text);
-    },
+    postStandalone: (text, quote) => postStandalonePost(agent, text, quote),
   });
 
   // Feature-flagged off by default (WHIMSY_ENABLED) — code-complete and tested, but hasn't been

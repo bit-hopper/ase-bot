@@ -821,6 +821,7 @@ cards, and only as plain facts about which decan a body is leaving and entering.
 | ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Retrograde station     | State diff: `isRetrograde` flips between the previous tick's stored state and the current tick | The 8 retrograde-capable planets — all `PLANETS` except Sun/Moon |
 | Sign ingress           | State diff: stored `sign` differs from the current tick's sign                                 | All 10 tracked bodies, Sun and Moon included                     |
+| Decan crossing         | State diff: stored `decan` (0-35, `floor(longitude / 10)`) differs from the current tick's, with a 0.1° margin past the boundary before it counts | All 10 tracked bodies, Sun and Moon included; also fires (as a second post, after the ingress, quoting it) when the crossing is a sign change |
 | Eclipse (lunar/solar)  | Forward search (`sweph`'s `lun_eclipse_when`/`sol_eclipse_when_glob`) + lookahead-window guard  | Any lunar or solar eclipse, of any type                          |
 | Principal moon phase   | State diff on the joint Sun+Moon-derived phase, against a single persisted phase value          | New Moon, First Quarter, Full Moon, Last Quarter only            |
 
@@ -851,9 +852,12 @@ Details that matter:
   sighting and is only recorded, so the first tick after the migration posts nothing.
 - **Direction** is the shorter way round the 36-decan wheel, so Pisces' 3rd decan to Aries' 1st is
   forward. A retrograde body crossing back gets the "slips back" wording.
-- **Sign change = two posts.** The ingress and stations post first, then the decan crossing, so the
-  Moon entering Leo reads "Moon enters Leo." then "The Moon leaves the Four of Cups and enters the Five
-  of Wands." (user decision: two posts, not one merged post.)
+- **Sign change = two posts, the second a quote post.** The ingress and stations post first, then the
+  decan crossing, so the Moon entering Leo reads "Moon enters Leo." then "The Moon leaves the Four of
+  Cups and enters the Five of Wands." quoting it (`app.bsky.embed.record`, via `postStandalonePost`'s
+  optional `quote`). User decisions: two posts, not one merged post (2026-11-28), and the second quotes
+  the first (2026-12-02), because a card pair across a sign boundary changes suit and reads as a jump
+  without it. A crossing inside a sign, or one whose ingress post wasn't made this tick, quotes nothing.
 - **Volume, measured** on the real ephemeris over a year from 2026-11-28 and confirmed by replaying
   the real 2-hour tick loop: 628 crossings a year, about 12 a week or 1.7 a day (Moon 481, Mercury 45,
   Venus 43, Sun 36, Mars 16, Jupiter 5, Saturn 2, the outer three 0; 7 of them backward). Every day
@@ -867,9 +871,10 @@ rather than `/divine`'s large JSON/fallback-chain system (§9.1-9.3):
 
 ```
 {{planet}} turns retrograde in {{sign}}.
-| Decan crossing         | State diff: stored `decan` (0-35, `floor(longitude / 10)`) differs from the current tick's, with a 0.1° margin past the boundary before it counts | All 10 tracked bodies, Sun and Moon included; also fires (as a second post, after the ingress) when the crossing is a sign change |
 {{planet}} turns direct in {{sign}}.
 {{planet}} enters {{sign}}.
+{{planet}} leaves the {{from}} and enters the {{to}}.
+{{planet}} slips back from the {{from}} into the {{to}}.
 Lunar eclipse in {{sign}} on {{date}}.
 Solar eclipse in {{sign}} on {{date}}.
 {{phase}} today.
@@ -894,8 +899,6 @@ concurrency 1 also guards against two overlapping ticks racing each other's stat
 ## 10. Output Format
 
 All replies must fit within **Bluesky's 300-character post limit** for the primary reply, with thread continuation for longer content.
-{{planet}} leaves the {{from}} and enters the {{to}}.
-{{planet}} slips back from the {{from}} into the {{to}}.
 
 ### 10.1 `/divine` Output
 
@@ -1341,6 +1344,7 @@ CREATE TABLE phenomena_state (
   planet         TEXT PRIMARY KEY,
   sign           TEXT NOT NULL,
   is_retrograde  BOOLEAN NOT NULL,
+  decan          SMALLINT,          -- migration 010; 0-35, null until first recorded
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
@@ -1365,7 +1369,6 @@ CREATE TABLE phenomena_posted_log (
 
 Records which eclipse events have already been posted, keyed by `(event_type, event_date)` at day
 granularity. Stations/ingresses don't need this table — the `phenomena_state` diff itself is
-  decan          SMALLINT,          -- migration 010; 0-35, null until first recorded
 their dedup mechanism — but eclipses are detected via a forward search that would otherwise keep
 matching the same future eclipse on every tick until its lookahead window is hit.
 

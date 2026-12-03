@@ -31,6 +31,25 @@ describe("postStandalonePost", () => {
     expect(calls[0]!.record).not.toHaveProperty("reply");
   });
 
+  it("embeds the quoted post as a record embed, still with no reply field", async () => {
+    const { agent, calls } = makeFakeAgent();
+    await postStandalonePost(agent, "The Moon leaves the Seven of Wands and enters the Eight of Pentacles. 🔮", {
+      uri: "at://did:plc:asebot/app.bsky.feed.post/ingress1",
+      cid: "cid-ingress-1",
+    });
+
+    expect(calls[0]!.record).toMatchObject({
+      embed: { $type: "app.bsky.embed.record", record: { uri: "at://did:plc:asebot/app.bsky.feed.post/ingress1", cid: "cid-ingress-1" } },
+    });
+    expect(calls[0]!.record).not.toHaveProperty("reply");
+  });
+
+  it("has no embed when nothing is quoted", async () => {
+    const { agent, calls } = makeFakeAgent();
+    await postStandalonePost(agent, "hello");
+    expect(calls[0]!.record).not.toHaveProperty("embed");
+  });
+
   it("returns the posted PostRef", async () => {
     const { agent } = makeFakeAgent();
     const ref = await postStandalonePost(agent, "hello");
