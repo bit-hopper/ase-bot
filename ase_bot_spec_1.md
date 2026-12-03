@@ -857,7 +857,11 @@ Details that matter:
   Cups and enters the Five of Wands." quoting it (`app.bsky.embed.record`, via `postStandalonePost`'s
   optional `quote`). User decisions: two posts, not one merged post (2026-11-28), and the second quotes
   the first (2026-12-02), because a card pair across a sign boundary changes suit and reads as a jump
-  without it. A crossing inside a sign, or one whose ingress post wasn't made this tick, quotes nothing.
+  without it. A crossing inside a sign, or one with no remembered ingress post for the sign it entered,
+  quotes nothing. The ingress post is remembered in `phenomena_state` (§13.4) rather than held within
+  the tick: an ingress fires at the sign line but a decan registers 0.1° past it, so for every body
+  slower than the Moon (the Sun by about 2.4 hours, Neptune by about 10 days) the decan post lands in a
+  later tick. The ref is matched on the sign, quoted once, and dropped after 30 days unquoted.
 - **Volume, measured** on the real ephemeris over a year from 2026-11-28 and confirmed by replaying
   the real 2-hour tick loop: 628 crossings a year, about 12 a week or 1.7 a day (Moon 481, Mercury 45,
   Venus 43, Sun 36, Mars 16, Jupiter 5, Saturn 2, the outer three 0; 7 of them backward). Every day
@@ -1345,9 +1349,16 @@ CREATE TABLE phenomena_state (
   sign           TEXT NOT NULL,
   is_retrograde  BOOLEAN NOT NULL,
   decan          SMALLINT,          -- migration 010; 0-35, null until first recorded
+  ingress_post_uri  TEXT,           -- migration 011: the last ingress post, until a decan post quotes it
+  ingress_post_cid  TEXT,
+  ingress_post_sign TEXT,           -- the sign that ingress post announced
+  ingress_post_at   TIMESTAMPTZ,
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
+
+The `ingress_post_*` columns (migration 011) remember each body's last ingress post so a later decan post
+can quote it (§9.8); `takeIngressPost` clears them once quoted.
 
 Last-known sign + retrograde status + decan per tracked planet (one row per planet in the 10-planet
 `PLANETS` list; Sun/Moon rows always carry `is_retrograde = false`), diffed on every

@@ -1,6 +1,7 @@
 import type pg from "pg";
 import type { PostRef } from "../atproto/postReply.js";
-import type { Planet } from "../data/types.js";
+import { DECAN_MATRIX } from "../data/decans.js";
+import { recordIngressPost, takeIngressPost } from "../phenomena/ingressPosts.js";
 import { computeAllPlanetPositions, dateToJulianDayUT } from "../astro/ephemeris.js";
 import { findNextLunarEclipse, findNextSolarEclipse, type EclipseEvent } from "../astro/eclipses.js";
 import { findNextExactMoonPhase, NOTABLE_MOON_PHASES, type MoonPhaseExactEvent } from "../astro/moonPhaseExact.js";
@@ -40,17 +41,20 @@ export async function processPhenomenaCheck(deps: ProcessPhenomenaDeps): Promise
   const decanCrossings = detectDecanCrossings(previous, positions);
   await storePhenomenaState(deps.pool, toPhenomenaState(positions, previous)); // always, even with 0 events
 
-  const ingressPosts = new Map<Planet, PostRef>();
   for (const event of events) {
     const reply = event.type === "station" ? formatStationEvent(event) : formatIngressEvent(event);
     const ref = await deps.postStandalone(reply[0]!);
-    if (event.type === "ingress" && ref) ingressPosts.set(event.planet, ref);
+    // Remembered rather than held in this tick: the decan crossing registers 0.1 degrees past the sign line, so for
+    // every body but the Moon it usually lands in a later tick than the ingress.
+    if (event.type === "ingress" && ref) await recordIngressPost(deps.pool, event.planet, event.toSign, ref, now);
   }
 
   // Decan crossings go after the ingresses and stations. A crossing that is also a sign change quotes that
   // body's ingress post: "X enters Leo." and then, quoting it, "X leaves the Four of Cups and enters the Five of Wands."
   for (const crossing of decanCrossings) {
-    const ingress = crossing.signChange ? ingressPosts.get(crossing.planet) : undefined;
+    const ingress = crossing.signChange
+      ? await takeIngressPost(deps.pool, crossing.planet, DECAN_MATRIX[crossing.toDecan]!.sign, now)
+      : undefined;
     await deps.postStandalone(formatDecanCrossingEvent(crossing)[0]!, ingress);
   }
 

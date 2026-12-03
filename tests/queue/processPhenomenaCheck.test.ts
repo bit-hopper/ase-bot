@@ -182,6 +182,72 @@ describe("processPhenomenaCheck", () => {
       expect(quotes[1]).toEqual({ uri: "at://did:plc:test/app.bsky.feed.post/1", cid: "cid-1" });
     });
 
+    /** Tick 1: only the ingress fires (the decan hasn't cleared its margin yet). Returns what tick 2 needs. */
+    async function ingressThenLaterCrossing() {
+      const { positions, planet, decan } = plainBody();
+      const seeded = toPhenomenaState(positions);
+      seeded[planet] = { ...seeded[planet], sign: seeded[planet].sign === "aries" ? "taurus" : "aries" };
+      await storePhenomenaState(pool, seeded);
+
+      const first = makeDeps();
+      await processPhenomenaCheck(first.deps);
+      expect(first.posted).toHaveLength(1);
+      expect(first.posted[0]).toContain(" enters ");
+
+      // A later tick: the decan finally registers, a sign over from where it was recorded.
+      const state = (await getPhenomenaState(pool))!;
+      state[planet] = { ...state[planet], decan: (decan + 3) % 36 };
+      await storePhenomenaState(pool, state);
+      return { planet, decan };
+    }
+
+    it("quotes the ingress post from an earlier tick when the decan registers later", async () => {
+      await ingressThenLaterCrossing();
+
+      const second = makeDeps();
+      await processPhenomenaCheck(second.deps);
+      expect(second.posted).toHaveLength(1);
+      expect(second.posted[0]).toMatch(/ leaves the | slips back from /);
+      expect(second.quotes[0]).toEqual({ uri: "at://did:plc:test/app.bsky.feed.post/1", cid: "cid-1" });
+    });
+
+    it("quotes an ingress post once, not on every later crossing", async () => {
+      const { planet, decan } = await ingressThenLaterCrossing();
+      await processPhenomenaCheck(makeDeps().deps);
+
+      const state = (await getPhenomenaState(pool))!;
+      state[planet] = { ...state[planet], decan: (decan + 3) % 36 };
+      await storePhenomenaState(pool, state);
+
+      const third = makeDeps();
+      await processPhenomenaCheck(third.deps);
+      expect(third.posted).toHaveLength(1);
+      expect(third.quotes).toEqual([undefined]);
+    });
+
+    it("does not quote an ingress post for a different sign than the one the decan crossed into", async () => {
+      const { planet } = await ingressThenLaterCrossing();
+      await pool.query(
+        "UPDATE phenomena_state SET ingress_post_sign = CASE WHEN ingress_post_sign = 'pisces' THEN 'aries' ELSE 'pisces' END WHERE planet = $1",
+        [planet],
+      );
+
+      const second = makeDeps();
+      await processPhenomenaCheck(second.deps);
+      expect(second.quotes).toEqual([undefined]);
+    });
+
+    it("drops an ingress post older than the age limit", async () => {
+      const { planet } = await ingressThenLaterCrossing();
+      const fortyDaysBefore = new Date(NOW.getTime() - 40 * 24 * 60 * 60 * 1000).toISOString();
+      await pool.query("UPDATE phenomena_state SET ingress_post_at = $2 WHERE planet = $1", [planet, fortyDaysBefore]);
+
+      const second = makeDeps();
+      await processPhenomenaCheck(second.deps);
+      expect(second.posted).toHaveLength(1);
+      expect(second.quotes).toEqual([undefined]);
+    });
+
     it("a crossing inside a sign quotes nothing", async () => {
       const { positions, planet, decan } = plainBody();
       const seeded = toPhenomenaState(positions);
