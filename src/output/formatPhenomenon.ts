@@ -9,7 +9,7 @@ import { interpolateSlots } from "../templates/slots.js";
 import type { ReplyThread } from "./replyThread.js";
 import { moonPhaseLabel, titleCase } from "./textUtils.js";
 
-/** Phenomena posts are always one short factual sentence — no threading, no ✨ (that's whimsy's
+/** Phenomena posts are always one short factual sentence — no threading, no 🍧 (that's whimsy's
  *  marker) — closed with a 🔮 so they're recognizable at a glance. */
 const CRYSTAL_BALL = "🔮";
 

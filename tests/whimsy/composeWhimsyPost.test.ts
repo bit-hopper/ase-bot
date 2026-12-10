@@ -5,11 +5,11 @@ import { WHIMSY_POOL_B_PUNCHLINES } from "../../src/whimsy/whimsyFragments.js";
 import { ZODIAC_SIGNS } from "../../src/data/types.js";
 
 describe("composeWhimsyPost (spec §9.7)", () => {
-  it("always fits in one Bluesky post and ends with the whimsy ✨ marker", () => {
+  it("always fits in one Bluesky post and ends with the whimsy 🍧 marker", () => {
     for (let i = 0; i < 500; i++) {
       const post = composeWhimsyPost();
       expect(fitsInOnePost(post)).toBe(true);
-      expect(post.endsWith(" ✨")).toBe(true);
+      expect(post.endsWith(" 🍧")).toBe(true);
     }
   });
 

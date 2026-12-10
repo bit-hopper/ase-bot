@@ -9,7 +9,7 @@ describe("formatChart (§10.4)", () => {
     expect(post).toContain("♌ MOON: Leo");
     expect(post).toContain("♐ RISING: Sagittarius");
     expect(post).toContain("🔥 ██████████");
-    expect(post).toContain("💧 ░░░░░░░░░░");
+    expect(post).toContain("⛲ ░░░░░░░░░░");
     expect(post).toContain("Dominant energy: Fire");
   });
 

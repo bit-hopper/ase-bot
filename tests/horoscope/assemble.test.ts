@@ -43,7 +43,7 @@ describe("reply assembler: layout", () => {
     const post = renderSignPost(selectionOf({ headline, supporting }), "2026-12-01", "Meanwhile");
     expect(post.split("\n")).toEqual([
       "♍️ Virgo",
-      `Today and tonight, your ruling planet Mercury enters Virgo, your own sign. ${adviceLineFor(headline).headline}`,
+      `Your ruling planet Mercury enters Virgo, your own sign. ${adviceLineFor(headline).headline}`,
       `Meanwhile, Venus is moving through Leo. ${adviceLineFor(supporting).supporting}`, // short frame: no time-slot, no house tail
     ]);
   });
@@ -195,7 +195,9 @@ describe("reply assembler: real skies", () => {
 
           const lines = post1.split("\n");
           expect(lines[0], label).toBe(renderSignHeader(sel.sign));
-          expect(lines[1], label).toMatch(/^(Today and tonight|This week|This lunar cycle), /);
+          // A daily has no time-slot: it opens straight on the sky, capitalised, with no orphaned comma.
+          expect(lines[1], label).toMatch(cadence === "daily" ? /^[A-Z]/ : /^(This week|This lunar cycle), /);
+          expect(lines[1], label).not.toMatch(/^[,\s]|^(Today|Tonight)\b/);
           if (sel.supporting) {
             expect(lines, label).toHaveLength(3);
             expect(lines[2], label).toMatch(/^(Meanwhile|Alongside this), /);

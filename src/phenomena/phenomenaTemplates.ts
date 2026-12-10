@@ -1,5 +1,5 @@
 /**
- * Bare-fact templates for phenomena posts — deliberately plain/factual, no synthesis, no ✨
+ * Bare-fact templates for phenomena posts — deliberately plain/factual, no synthesis, no 🍧
  * (contrast with the whimsy feature's whimsical voice). The closing 🔮 is added by
  * output/formatPhenomenon.ts, not stored here. Small hand-written library, same pattern
  * as reading/readingConnectors.ts, not the big JSON/fallback-chain system /divine uses.

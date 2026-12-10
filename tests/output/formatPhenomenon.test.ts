@@ -11,7 +11,7 @@ import {
 } from "../../src/output/formatPhenomenon.js";
 
 describe("formatPhenomenon", () => {
-  it("closes every phenomena post with a crystal ball, never ✨ (that's whimsy's marker)", () => {
+  it("closes every phenomena post with a crystal ball, never 🍧 (that's whimsy's marker)", () => {
     const posts = [
       ...formatStationEvent({ type: "station", planet: "mars", direction: "direct", sign: "leo" }),
       ...formatIngressEvent({ type: "ingress", planet: "venus", fromSign: "leo", toSign: "virgo" }),
@@ -19,7 +19,7 @@ describe("formatPhenomenon", () => {
     ];
     for (const post of posts) {
       expect(post.endsWith(" 🔮")).toBe(true);
-      expect(post).not.toContain("✨");
+      expect(post).not.toContain("🍧");
     }
   });
 
@@ -89,7 +89,7 @@ describe("formatPhenomenon", () => {
       expect(formatDecanCrossingEvent(crossing("sun", 35, 0, "forward"))).toEqual(["The Sun leaves the Ten of Cups and enters the Two of Wands. 🔮"]);
     });
 
-    it("every body x every decan x both directions: one short line, 🔮, no ✨, no em-dash, within 300 graphemes", () => {
+    it("every body x every decan x both directions: one short line, 🔮, no 🍧, no em-dash, within 300 graphemes", () => {
       for (const planet of PLANETS) {
         for (let from = 0; from < 36; from++) {
           for (const direction of ["forward", "backward"] as const) {
@@ -98,7 +98,7 @@ describe("formatPhenomenon", () => {
             expect(post).toContain(DECAN_MATRIX[from]!.cardName);
             expect(post).toContain(DECAN_MATRIX[to]!.cardName);
             expect(post!.endsWith(" 🔮")).toBe(true);
-            expect(post).not.toContain("✨");
+            expect(post).not.toContain("🍧");
             expect(post).not.toContain("—");
             expect([...post!].length).toBeLessThanOrEqual(300);
           }

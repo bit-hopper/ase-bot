@@ -21,7 +21,7 @@ reads "reading — for a Sun sign reading" and "list all — to list all command
 weekly (each principal lunar phase) and monthly (New Moon) thread, each a root post plus a two-post reply for every
 sign (headline + supporting transit, then the tarot card layer), 25 posts per thread. They are automatic posts, not a
 command, behind the `HOROSCOPE_ENABLED` flag (default **off**; set `true` to go live). the full `help list-all` ends with a post about them (§10.6).
-Also in this release: the daily time-slot reads "Today and tonight", sign headers use the coloured emoji
+Also in this release: sign headers use the coloured emoji
 (`emojiGlyph`), and post 2 has a divider between the two cards. New migration `009_horoscope_log.sql`. The package
 version is now aligned with this document (it was an unbumped 0.1.0).
 
@@ -787,7 +787,7 @@ than reusing §9.5's:
 ```
 Tone:      whimsical, deadpan-specific, affectionate teasing — the "suspiciously specific friend"
            bit, not oracular and not mean-spirited
-Register:  casual, modern, meme-adjacent; short imperative + short punchline, ending in ✨
+Register:  casual, modern, meme-adjacent; short imperative + short punchline, ending in 🍧
 Length:    one line each for directive and punchline; whole post should clear Bluesky's 300 chars
            with room to spare — no threading for whimsy posts
 Allowed:   hyperbole, mundane-but-oddly-specific directives, non-literal "predictions," gentle
@@ -810,7 +810,7 @@ list before shipping, the same discipline §9.5 describes for reading content.
 
 Phenomena posts are a third, feature-complete autonomous-posting axis (§2.2), voice-distinct
 from both the oracular reading voice (§9.5) and whimsy's register (§9.7): **plain factual
-register, no synthesis, no ✨ — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
+register, no synthesis, no 🍧 — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
 events as they actually occur, rather than personalizing anything to a user's chart — there
 is no `AseContext` and no relationship-type mechanic. Only the decan crossing (below) names tarot
 cards, and only as plain facts about which decan a body is leaving and entering.
@@ -886,7 +886,7 @@ Solar eclipse in {{sign}} on {{date}}.
 
 The output formatter (`src/output/formatPhenomenon.ts`) appends a space and a **🔮** to the
 rendered sentence — e.g. `Mercury turns retrograde in Virgo. 🔮` — so phenomena posts are
-recognizable at a glance (and distinct from whimsy's ✨). The 🔮 lives in the formatter, not the
+recognizable at a glance (and distinct from whimsy's 🍧). The 🔮 lives in the formatter, not the
 templates above.
 
 Always a single sentence, single post, no threading — unlike `/divine`'s and `/reading`'s
@@ -981,7 +981,7 @@ referenced elsewhere in this document and in project notes outside it.
 
 ELEMENTS
 🔥 Fire     ████████░░
-💧 Water    ████░░░░░░
+⛲ Water    ████░░░░░░
 🌬️ Air      ██░░░░░░░░
 🌿 Earth    █░░░░░░░░░
 
@@ -1489,7 +1489,7 @@ silently discard.
 | ------------ | ------- | ------------------------ |
 | 🔥 Wands     | Fire    | Aries, Leo, Sagittarius  |
 | ⚔️ Swords    | Air     | Gemini, Libra, Aquarius  |
-| 💧 Cups      | Water   | Cancer, Scorpio, Pisces  |
+| ⛲ Cups      | Water   | Cancer, Scorpio, Pisces  |
 | 🪙 Pentacles | Earth   | Taurus, Virgo, Capricorn |
 
 ### 15.4 The 36 Decan Matrix (Complete)
@@ -1654,7 +1654,7 @@ start of each session and mark items done as they ship.
 | --- | --- |
 | Post shape | **One thread per cadence**: a top-level post per day / week / month with one reply per sign (12 replies each ≤ 300 chars). Not 12 standalone posts. Uses `postStandalonePost` for the root plus reply-chaining for the signs. |
 | Trigger model | **Always post, event-driven content.** Every sign gets a horoscope every cadence; the *content* comes from the strongest live transit / retrograde / ingress / aspect touching that sign (or its ruling planet). Quiet periods fall back to the Sun's current season or the Moon's current sign. |
-| Voice | **Warm oracular** (§9.5's reading voice — including the no-clinical/no-moralizing rule), closing with **🪐**. Distinct from phenomena's 🔮 and whimsy's ✨. |
+| Voice | **Warm oracular** (§9.5's reading voice — including the no-clinical/no-moralizing rule), closing with **🪐**. Distinct from phenomena's 🔮 and whimsy's 🍧. |
 | Reply layout (decided) | Per-sign reply = **sign header → headline line → one supporting line → tarot line + 🪐**, ≤ 300 graphemes. The supporting line is the next-ranked candidate (§16 ranking below), so the content library must be combinable lines, not one block per sign. Illustrative (not live) example, 236 graphemes: `♊︎ Gemini` / `Mercury, your ruling planet, turns retrograde in Sagittarius, your house of partnerships. Say it twice, slowly, and let them answer.` / `Meanwhile the Moon in Taurus keeps your mornings quiet and your lists short.` / `The Magician · 8 of Wands 🪐` |
 | Wording rule — don't over-shorten (decided) | Write **"your ruling planet"**, never the clipped "your ruler"; in general, don't trade meaning for brevity in horoscope copy — the 300-grapheme budget is already comfortable, so spell terms out. Applies to template authoring and its audit. |
 | Sign glyphs (decided) | **Monochrome** zodiac glyphs: the sign character followed by the text-presentation selector **U+FE0E** (e.g. `♊︎`). The bare glyphs in `src/data/zodiac.ts` (U+2648–2653) default to *colour emoji* on most platforms, so the selector must be added; whether Bluesky clients honour it must be **verified on a live post/screenshot** before shipping (same lesson as the proportional-font bug). Scope (decided 2026-11-27): horoscopes **and `/reading`** get monochrome glyphs. `/divine`, `/chart`, `/sign` and `/check` keep their current glyphs (user confirmed `/divine` stays as it was). |
@@ -1883,8 +1883,8 @@ Pure data + a pure renderer; nothing is wired into the placeholder composer yet 
   broadcast). Owner label = "Mars' card" / "the Moon's card" / "Virgo's card" (sign card on Moon-in-sign and
   ruler-house fallbacks), **dropped when it would repeat the card's own name** (The Sun). Card emoji are a
   deliberate, user-requested exception to §9.5's "prefer glyphs over pictographic emoji", scoped to card
-  lines only. Major emoji: 🃏 🪄 🔮 🌹 🏛️ 📜 💞 🛡️ 🦁 🏮 🎡 ⚖️ 🙃 💀 🏺 😈 🗼 ⭐ 🌙 ☀️ 📯 🌍 (Fool → World);
-  suits 🔥 Wands · 💧 Cups · ⚔️ Swords (was 🪶, changed 2026-11-27; §15.3 updated) · 🪙 Pentacles.
+  lines only. Major emoji: 🃏 🪄 🔮 🌹 🏛️ 📜 💞 🛡️ 🦁 🏮 🎡 ⚖️ 🙃 🌈 🏺 😈 🗼 ⭐ 🌙 ☀️ 📯 🌍 (Fool → World);
+  suits 🔥 Wands · ⛲ Cups · ⚔️ Swords (was 🪶, changed 2026-11-27; §15.3 updated) · Cups was 💧, Death was 💀 (both changed 2026-12-10; the `/chart` water-element glyph too, §10.4) · 🪙 Pentacles.
 - **Consequences for session 7:** the assembler posts 2 per sign, so the session-3 resumable-thread
   progress (`replies_done`, one post per sign today) and `postThread.ts` must tolerate 2 posts per sign
   (checkpoint after each post; a half-posted sign resumes at its second post). Thread volume roughly
@@ -1934,7 +1934,7 @@ helpers); `adviceLine.ts` now returns a line for every candidate kind (the "sess
 - **Thread roots: 4 variants per cadence**, slots `{date}` (day or span), `{moon}` ("a Waxing Gibbous Moon in
   Virgo") and `{sun}` ("the Sun in Sagittarius"). Every variant carries a date and the Moon, speaks to the whole
   zodiac, points down the thread ("below" / "thread" / "replies") and closes with 🪐. The daily's first opener is
-  "Hello hotties." (user). One post, longest ≈ 175 graphemes; a test prices every variant on every date of the year.
+  "Hello horoscope hotties." (was "Hello hotties.", changed 2026-12-10) (user). One post, longest ≈ 175 graphemes; a test prices every variant on every date of the year.
 - **Dates (user): three-letter abbreviations on the Pacific calendar**: "Fri, Nov 27" for a daily; "Nov 27 to
   Dec 4" for a span, with the month said once when both ends share it ("Dec 8 to 16").
 - **Variant choice is a pure function of the window, never random** (a resumed thread rebuilds the same root).
@@ -2033,11 +2033,11 @@ from `placeholderCopy.ts`, plus the real `horoscopeComposer`), `postThread.ts` (
   thread sees the same two cards repeat. The ×0.5 repeat penalty only works across threads. Options if this reads
   as too repetitive live: (a) leave as is, (b) key post 2 on the *supporting* candidate when two signs share a
   headline planet, (c) vary the minor card by the sign's own decan placement. Not changed; user's call.
-- **"Today and tonight" (user decision 2026-11-27).** A daily covers 7:00am to 7:00am Pacific, so a plain "Today" was
-  wrong for events after midnight (the Moon entering Leo at 3:20am Nov 28). The daily time-slot is now **"Today and
-  tonight"** (`TIME_SLOT.daily` in `frames.ts`); the full headline frame only, since the short supporting frame has no
-  time-slot. It is 12 graphemes longer; the every-combination budget test still passes at ≤ 300. Weekly ("This week")
-  and monthly ("This lunar cycle") are unchanged.
+- **Daily time-slot dropped (user decision 2026-12-10; was "Today and tonight", 2026-11-27).** A daily headline now opens straight on the sky: "Mars in Libra, your house of partnerships, opposes your sign." / "Mercury enters Gemini, your own sign." `TIME_SLOT.daily` in `frames.ts` is the empty string, and `renderEventFrame` drops the orphaned comma and capitalises what now opens the sentence ("The Moon is in Gemini", "Your ruling planet Mars enters ..."). The full headline frame only, since the short supporting frame has no
+  time-slot. (History: "Today and tonight" had replaced a plain "Today", which was wrong for events after midnight; a daily covers
+  7:00am to 7:00am Pacific.)
+  Weekly ("This week") and monthly ("This lunar cycle") keep their time-slot; the every-combination budget test still passes at ≤ 300.
+  The Mercury harmonious-aspect supporting line "Send the message you drafted." is now "Share the words you've been saving."
 - **`.env` handle.** `ASE_HANDLE` is now `hottie.tinylil.world` locally. §11.1 recommends setting it to the DID
   (`ASE_DID`) so a future rename can't break login again.
 - **Still open for go-live:** (1) the repeated-cards finding above; (2) the user's decision to switch
@@ -2099,7 +2099,7 @@ kind) rather than the generic `PLANET_MEANING` tail. The extra authoring is acce
 | 5 ✅ | Content batch B — **DONE 2026-11-27, signed off** (see "Session 5 implementation notes") | `src/horoscope/copy/`: occupancy (9), aspect (harmonious / challenging × 9), phases (4) + eclipses (2), Moon-in-sign (12) = 45 headline + supporting pairs; `adviceLineFor(candidate)` dispatcher; two-connector rotation; `tests/horoscope/adviceLines.test.ts` (168 horoscope tests, 746 overall, incl. cross-batch phrase guards + exact post-1 budget over every kind) | Tone review (done) |
 | 6 ✅ | Content batch C — **DONE 2026-11-27, signed off** (see "Session 6 implementation notes") | `src/horoscope/copy/`: ruler-house fallback lines (10, planet-keyed) in `houseFallbacks.ts`; thread-root openers (4 × 3 cadences) + sky/date helpers in `threadRoot.ts`; connector openers were already done in session 5; `tests/horoscope/threadRoot.test.ts` (764 tests overall) | Tone review (done) |
 | 7 ✅ | Assembler + tarot — **DONE 2026-11-27, signed off, committed `8662961`** (see "Session 7 implementation notes") | `copy/assemble.ts` (post 1 + post 2), real `horoscopeComposer` (`composer.ts`), 2-posts-per-sign resumable thread (`replies_done` counts posts 0-24, headline logged with a sign's last post), every-combination budget through the real assembler, voice lint on assembled output; 782/782 tests | Sign-off on real sample threads |
-| 8 ✅ | Live verification — **DONE 2026-11-27, go-live decision pending** (see "Session 8 notes") | Real dry-run on the production ephemeris (75 posts); live check on Bluesky: U+FE0E monochrome glyph and card emoji confirmed on bsky.app web, threading confirmed, test posts deleted; "Today and tonight" daily wording | User's call on the repeated-cards finding and on switching `HOROSCOPE_ENABLED` on |
+| 8 ✅ | Live verification — **DONE 2026-11-27, go-live decision pending** (see "Session 8 notes") | Real dry-run on the production ephemeris (75 posts); live check on Bluesky: U+FE0E monochrome glyph and card emoji confirmed on bsky.app web, threading confirmed, test posts deleted; daily wording | User's call on the repeated-cards finding and on switching `HOROSCOPE_ENABLED` on |
 
 Sessions 1-3 need no authored content; 4-6 are pure authoring and can be done in any order or
 interleaved with 2-3. Each session should end by ticking its row here and updating the memory

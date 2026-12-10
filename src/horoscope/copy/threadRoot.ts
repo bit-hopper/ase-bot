@@ -24,7 +24,7 @@ const DATE_ZONE = "America/Los_Angeles";
 
 export const ROOT_VARIANTS: Record<Cadence, readonly string[]> = {
   daily: [
-    "Hello hotties. Your horoscopes for {date} are here, under {moon}, with {sun}. Find your sign below 🪐",
+    "Hello horoscope hotties. Your horoscopes for {date} are here, under {moon}, with {sun}. Find your sign below 🪐",
     "A new day, a fresh sky. {date} brings {moon} and {sun}. Your sign's horoscope is waiting in the thread 🪐",
     "{date}: look up and take a breath. The sky holds {moon}, with {sun}. Read your sign below 🪐",
     "Here's the sky for {date}: {moon}, and {sun}. Take what resonates and leave the rest. Your sign is in the replies 🪐",

@@ -46,7 +46,7 @@ export function pickWhimsyFragments(): WhimsyFragments {
 
 /**
  * Renders fragments into post text, in one of two sentence shapes seen in the source material —
- * sign-first or directive-first, both comma-led — always closing with the ✨ marker that
+ * sign-first or directive-first, both comma-led — always closing with the 🍧 marker that
  * distinguishes whimsy from both the oracular reading voice and the plain phenomena-post register.
  */
 export function formatWhimsyPost(fragments: WhimsyFragments): string {
@@ -57,7 +57,7 @@ export function formatWhimsyPost(fragments: WhimsyFragments): string {
 
   const withPunchline = punchline ? `${body} ${ensureSentence(titleCase(punchline))}` : body;
 
-  return `${withPunchline} ✨`;
+  return `${withPunchline} 🍧`;
 }
 
 /** Convenience wrapper for callers that don't need repeat-avoidance (e.g. quick sampling/tests). */

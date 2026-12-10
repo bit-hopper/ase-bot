@@ -17,7 +17,7 @@ export type AspectTone = "harmonious" | "challenging";
 export const ASPECT_LINES: Record<AspectTone, Record<AspectPlanet, AdviceLine>> = {
   harmonious: {
     sun: { headline: "Confidence comes easily; let it carry you somewhere good.", supporting: "Allow yourself to shine." },
-    mercury: { headline: "Words come easily; voice what's been on your mind.", supporting: "Send the message you drafted." },
+    mercury: { headline: "Words come easily; voice what's been on your mind.", supporting: "Share the words you've been saving." },
     venus: { headline: "Affection and ease are close; accept them gladly.", supporting: "Be generous with your appreciation." },
     mars: { headline: "Your drive has a clear path; put it to good use.", supporting: "Act on the good idea." },
     jupiter: { headline: "Doors open more easily; step through the one that fits.", supporting: "Say yes with confidence." },

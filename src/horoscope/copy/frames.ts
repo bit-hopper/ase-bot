@@ -30,9 +30,13 @@ export type FrameKey =
 
 export type FrameForm = "full" | "short";
 
-/** One frame serves all 3 cadences by swapping this time-slot (a monthly thread runs New Moon → New Moon). */
+/**
+ * One frame serves all 3 cadences by swapping this time-slot (a monthly thread runs New Moon → New Moon).
+ * A daily has no time-slot (user, 2026-12-10): it opens straight on the sky ("Mars in Leo, your house of ..."),
+ * so `renderEventFrame` drops the slot and its comma when the slot is empty.
+ */
 export const TIME_SLOT: Record<Cadence, string> = {
-  daily: "Today and tonight",
+  daily: "",
   weekly: "This week",
   monthly: "This lunar cycle",
 };
@@ -211,7 +215,7 @@ export function renderEventFrame(candidate: Candidate, cadence: Cadence, form: F
   // The ruler-house fallback is *about* the ruling planet, so it always says so.
   const isRuler = candidate.isRulerEvent || candidate.kind === "house_fallback";
 
-  return fillFrame(template, {
+  const sentence = fillFrame(template, {
     When: TIME_SLOT[cadence],
     Connector: connector,
     subject: subjectPhrase(candidate.planet, isRuler),
@@ -221,4 +225,11 @@ export function renderEventFrame(candidate: Candidate, cadence: Cadence, form: F
     phase: candidate.kind === "phase" ? PHASE_LABEL[candidate.phase] : "",
     eclipse: candidate.kind === "eclipse" ? ECLIPSE_LABEL[candidate.eclipse] : "",
   });
+
+  // No time-slot: drop the orphaned ", " and capitalise what now opens the sentence ("the Moon" → "The Moon").
+  if (form === "full" && TIME_SLOT[cadence] === "") {
+    const trimmed = sentence.replace(/^,\s*/, "");
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  }
+  return sentence;
 }

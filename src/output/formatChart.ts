@@ -4,7 +4,7 @@ import type { NatalPlacements } from "../tarot/natal.js";
 import type { ReplyThread } from "./replyThread.js";
 import { titleCase } from "./textUtils.js";
 
-const ELEMENT_GLYPH: Record<Element, string> = { fire: "🔥", water: "💧", air: "🌬️", earth: "🌿" };
+const ELEMENT_GLYPH: Record<Element, string> = { fire: "🔥", water: "⛲", air: "🌬️", earth: "🌿" };
 /** §10.4 example order (also the tie-break order for "Dominant energy" when counts are equal). */
 const ELEMENT_DISPLAY_ORDER: Element[] = ["fire", "water", "air", "earth"];
 

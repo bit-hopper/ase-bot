@@ -40,7 +40,7 @@ export const MAJOR_CARD_EMOJI: Record<number, string> = {
   10: "🎡", // Wheel of Fortune
   11: "⚖️", // Justice
   12: "🙃", // The Hanged Man
-  13: "💀", // Death
+  13: "🌈", // Death
   14: "🏺", // Temperance
   15: "😈", // The Devil
   16: "🗼", // The Tower
@@ -54,7 +54,7 @@ export const MAJOR_CARD_EMOJI: Record<number, string> = {
 /** Spec §15.3's suit emoji (Swords is ⚔️, changed from 🪶 on 2026-11-27 at the user's request). */
 export const SUIT_EMOJI: Record<TarotSuit, string> = {
   wands: "🔥",
-  cups: "💧",
+  cups: "⛲",
   swords: "⚔️",
   pentacles: "🪙",
 };

@@ -44,7 +44,7 @@ describe("processWhimsyPost", () => {
       await processWhimsyPost(deps);
 
       expect(posted).toHaveLength(1);
-      expect(posted[0]).toContain("✨");
+      expect(posted[0]).toContain("🍧");
 
       const logRows = await pool.query("SELECT COUNT(*) FROM whimsy_post_log");
       expect(Number(logRows.rows[0]!.count)).toBe(1);
