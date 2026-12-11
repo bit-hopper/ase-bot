@@ -7,7 +7,7 @@ export interface WhimsyPostLogRow extends WhimsyFragments {
 }
 
 /** Most recent whimsy posts, newest first. `limit` should cover the larger of the two
- *  repeat-avoidance windows in selectUniqueWhimsyFragments.ts (currently 50). */
+ *  repeat-avoidance windows in selectUniqueWhimsyFragments.ts (currently 72). */
 export async function getRecentWhimsyPosts(pool: pg.Pool, limit: number): Promise<WhimsyPostLogRow[]> {
   const result = await pool.query<{ sign: ZodiacSign; directive: string; punchline: string | null; posted_at: Date }>(
     `SELECT sign, directive, punchline, posted_at FROM whimsy_post_log ORDER BY posted_at DESC LIMIT $1`,

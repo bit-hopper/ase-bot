@@ -8,7 +8,7 @@ import { scheduleNextWhimsyPost } from "./whimsyQueue.js";
 import type { WhimsyPostJob } from "./whimsyTypes.js";
 
 /** Matches selectUniqueWhimsyFragments's EXACT_COMBO_LOOKBACK — the larger of its two windows. */
-const HISTORY_LOOKBACK = 50;
+const HISTORY_LOOKBACK = 72;
 
 export interface ProcessWhimsyPostDeps {
   pool: pg.Pool;

@@ -2,8 +2,8 @@ import { ZODIAC_SIGNS } from "../data/types.js";
 import { pickWhimsyFragments, type WhimsyFragments } from "./composeWhimsyPost.js";
 import type { WhimsyPostLogRow } from "./whimsyPostLog.js";
 
-/** §2 round 2: reject an exact (sign, directive, punchline) match seen in the last ~50 posts. */
-const EXACT_COMBO_LOOKBACK = 50;
+/** Reject an exact (sign, directive, punchline) match seen in the last ~72 posts (12 days at 6/day, ~6 appearances per sign — under the 12-line per-sign bank, so a fresh line always exists). */
+const EXACT_COMBO_LOOKBACK = 72;
 /** §2 round 2: reject reusing the same directive or punchline (any sign) within the last ~10 posts. */
 const FRAGMENT_LOOKBACK = 10;
 /** Reject a sign seen anywhere in the last (12 - 1) posts, so every other sign has to come up

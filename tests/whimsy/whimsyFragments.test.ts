@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { WHIMSY_HOT_SAUCE_POOL } from "../../src/whimsy/hotSauceDirectives.js";
 import { WHIMSY_DIRECTIVE_POOL, WHIMSY_POOL_A, WHIMSY_POOL_B_DIRECTIVES, WHIMSY_POOL_B_PUNCHLINES } from "../../src/whimsy/whimsyFragments.js";
 
 /** Spec §9.7's whimsy content-boundary list, checked as a lightweight regression guard — not
@@ -66,6 +67,38 @@ describe("whimsy fragment pools (spec §9.7)", () => {
   it("no entry is empty or whitespace-only", () => {
     for (const entry of allEntries()) {
       expect(entry.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("hot-sauce directive pool (spec §9.7 hot-sauce register)", () => {
+  const otherEntries = () => new Set([...WHIMSY_POOL_A, ...WHIMSY_POOL_B_DIRECTIVES, ...WHIMSY_POOL_B_PUNCHLINES].map((s) => s.toLowerCase()));
+
+  it("has no case-insensitive duplicates and doesn't repeat any entry from the regular pools", () => {
+    const normalized = WHIMSY_HOT_SAUCE_POOL.map((s) => s.toLowerCase());
+    expect(new Set(normalized).size).toBe(WHIMSY_HOT_SAUCE_POOL.length);
+    const others = otherEntries();
+    for (const entry of normalized) expect(others.has(entry), `"${entry}" duplicates a regular-pool entry`).toBe(false);
+  });
+
+  it("is big enough that it doesn't cycle visibly (30% of ~6 posts/day)", () => {
+    expect(WHIMSY_HOT_SAUCE_POOL.length).toBeGreaterThanOrEqual(40);
+  });
+
+  it("every entry is a short fragment with no trailing terminal punctuation (compose appends it)", () => {
+    for (const entry of WHIMSY_HOT_SAUCE_POOL) {
+      expect(entry.trim().length).toBeGreaterThan(0);
+      expect(entry.length, `"${entry}" is too long`).toBeLessThan(120);
+      expect(entry, `"${entry}" ends in terminal punctuation`).not.toMatch(/[.!?]$/);
+    }
+  });
+
+  it("trips none of the §9.7 content-boundary guards, nor edgy/violent/drink-prescribing wording", () => {
+    const extra: RegExp[] = [/\bkill\b/i, /\bdie\b/i, /\bhurt\b/i, /\bpunch\b/i, /\bdrink\b/i, /\bshots?\b/i, /\bfuck|\bshit\b|\bbitch\b/i];
+    for (const entry of WHIMSY_HOT_SAUCE_POOL) {
+      for (const pattern of [...FORBIDDEN_PATTERNS, ...extra]) {
+        expect(entry, `"${entry}" matched ${pattern}`).not.toMatch(pattern);
+      }
     }
   });
 });

@@ -802,9 +802,64 @@ Forbidden: anything readable as real medical, financial, or legal advice, even i
 Framing:   the joke is on the specificity/coincidence, never on the reader
 ```
 
-All whimsy content (`src/whimsy/whimsyFragments.ts`'s Pool A and Pool B — directive-only and
-cross-compatible directive/punchline pairs respectively) is authored and audited against this
-list before shipping, the same discipline §9.5 describes for reading content.
+All whimsy content is authored and audited against this list before shipping, the same
+discipline §9.5 describes for reading content. **As of 2026-12-10 the live content is the
+sign-tarot bank below**; Pools A/B (`src/whimsy/whimsyFragments.ts`) and the hot-sauce pool were
+the earlier sources and are now unwired (files and their tests kept, not deleted — restoring one is
+a one-import change in `composeWhimsyPost.ts`).
+
+#### Sign-tarot register (live since 2026-12-10)
+
+Replaces the directive/punchline pools. Each sign speaks in the voice of its Golden Dawn /
+Rider-Waite-Smith Major Arcana card (the same 12 pairings as §15.1), in two registers, mixed
+50/50 (`WHIMSY_SPICY_RATE`). Source: `whimsy2.md`, edited for this spec's voice rules.
+
+```
+Bank:      src/whimsy/signTarotBank.ts — SIGN_TAROT_BANK[sign] = { card, sweet[], spicy[] },
+           12-13 lines per sign (6+ sweet, 6+ spicy), ~145 total
+Sweet:     the card's light side — affirming, validating, nurturing, a little mystical
+Spicy:     the card's shadow side — teasing, blunt, cheeky; "brutally honest best friend", on the
+           reader's side (ambition -> obsession, fairness -> indecision, intuition -> projection,
+           confidence -> ego). Spicy, not cruel
+Shape:     one complete line that already opens with its sign ("Aries, take up space. It's yours."),
+           closed with 🍧. No punchline, no directive-first shape — the line is posted verbatim
+Spelling:  American (the source draft's "apologise"/"analysing"/... were normalised)
+Forbidden: everything in the list above, plus clinical or diagnostic wording (anxiety, trauma,
+           narcissist, "emotional avoidance"...) and literal self-harm wording; death-card idioms
+           used as metaphor for endings ("let it die", "change won't kill you") are fine
+Dedup:     unchanged mechanics, reused as-is: the full line is stored in whimsy_post_log.directive
+           (punchline NULL); a sign can't repeat until the other 11 have posted; the same line
+           can't repeat within 10 posts; an exact (sign, line) repeat is blocked for 72 posts
+           (12 days at 6/day, ~6 appearances of that sign — fewer than its 12+ lines)
+```
+
+`tests/whimsy/signTarotBank.test.ts` guards the structure (every sign present, card matches
+`majorArcana.ts`, each line opens with its own sign and names no other, no duplicates, length) and
+the boundary/clinical/spelling rules above.
+
+#### Retired: hot-sauce register (never shipped; unwired 2026-12-10)
+
+A second directive voice mixed into the same whimsy posts (`src/whimsy/hotSauceDirectives.ts`,
+`WHIMSY_HOT_SAUCE_POOL`, ~30% of posts): a **guardian goddess who just had two margaritas and has
+absolutely no patience left** — protective, impatient, a little cosmic menace. Example: *"Libra,
+protect your peace like it's the last chicken wing 🍧"*.
+
+```
+Tone:      spicier, not edgier — bossy-protective and deadpan, on the reader's side; the
+           "menace" is aimed at nuisances in general (drama, red flags, bad meetings), never at
+           the reader and never at an identifiable person
+Register:  same shape as any whimsy directive — one short imperative, lowercase-first, no
+           terminal punctuation in the source (compose appends it), sign chosen independently,
+           🍧 close; an internal ". " second beat ("leave the group chat. I'll hold the door") is fine
+Punchline: never — each is already a complete bit, so it skips Pool B punchlines
+Forbidden: everything in the list above, plus profanity, anything sexual, wishing real harm on
+           anyone, and instructions to drink or do anything physically risky — the margaritas
+           are implied by the voice, never prescribed
+```
+
+The pool is authored and audited against §9.7 the same way Pools A and B are, and
+`tests/whimsy/whimsyFragments.test.ts` guards against duplicates, trailing punctuation, and
+profanity/violence/drinking wording.
 
 ### 9.8 Phenomena Post Content
 
@@ -1634,6 +1689,8 @@ start of each session and mark items done as they ship.
 3. ✅ **DONE — Whimsy 6 → 3 posts/day (later 2)** — `POSTS_PER_DAY` was 3 in `src/whimsy/whimsyCadence.ts`,
    with its tests updated. The 6am–6pm PST window is unchanged. **Cut again to 2/day on 2026-11-27**
    (`POSTS_PER_DAY` = 2), and **no whimsy at all on a New Moon day** — see "Post volume" below.
+   **Restored to 6/day on 2026-12-10** (`POSTS_PER_DAY` = 6) with the sign-tarot content; the
+   6am–6pm window, the New Moon rule and the horoscope-clearance rule are unchanged.
 3b. ✅ **DONE — Monochrome sign glyphs in readings** — new `monochromeGlyph(sign)` /
    `TEXT_PRESENTATION_SELECTOR` (U+FE0E) in `src/data/zodiac.ts`, used by the natal line of
    `/reading` only (`formatBigThreeReading.ts`). **`/divine` was deliberately kept as it was**
@@ -1827,6 +1884,9 @@ placeholder).
   posts (monthly + weekly + daily all start that day: 3 × 25) and zero whimsy; a thread is ~every 7.4 days
   for the weekly. Averaged: ~31 posts/day (daily 25 + weekly ~3.4 + monthly ~0.85 + whimsy 2) plus
   phenomena events.
+  **Superseded 2026-12-10: whimsy is back to 6 posts/day** (`POSTS_PER_DAY` = 6, same window, same
+  New Moon rule) — ~35 posts/day averaged (daily 25 + weekly ~3.4 + monthly ~0.85 + whimsy 6). The
+  New Moon day is unchanged: 75 horoscope posts, zero whimsy.
 - **Whimsy never posts beside a horoscope thread (hard guarantee, 2026-11-27).** While
   `HOROSCOPE_ENABLED` is on, `processWhimsyPost` asks `isClearOfHoroscope` (`whimsy/horoscopeClearance.ts`)
   before posting; whimsy yields, the horoscope scheduler is untouched. It is clear only if (a) no thread
