@@ -21,7 +21,7 @@ function pstDay(date: Date): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", day: "2-digit" }).format(date);
 }
 
-describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
+describe("nextWhimsyDelayMs (hard cap: exactly 3/day, 6am-6pm PST)", () => {
   it("before the window: schedules for today's 6am PST, not a spacing offset from now", () => {
     // 2026-02-10 is PST (standard time, UTC-8): 2am PST = 10:00 UTC.
     const now = new Date("2026-02-10T10:00:00Z");
@@ -31,21 +31,21 @@ describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
     expect(pstHour(fireTime)).toBeCloseTo(6, 1);
   });
 
-  it("mid-window, on schedule: lands ~1.3h later (within jitter), same PST calendar day", () => {
-    // 10am PST on a standard-time date = 18:00 UTC. 0 of 6 posts done -> 6 remain over the 8h left.
+  it("mid-window, on schedule: lands ~2.7h later (within jitter), same PST calendar day", () => {
+    // 10am PST on a standard-time date = 18:00 UTC. 0 of 3 posts done -> 3 remain over the 8h left.
     const now = new Date("2026-02-10T18:00:00Z");
     const delay = nextWhimsyDelayMs(now, 0, NO_NEW_MOON);
     const fireTime = new Date(now.getTime() + delay);
     const fireHour = pstHour(fireTime);
 
-    // ideal spacing = (18 - 10) / 6 = 1.33h, +/- 0.5h jitter
-    expect(fireHour).toBeGreaterThanOrEqual(10.8);
-    expect(fireHour).toBeLessThanOrEqual(11.9);
+    // ideal spacing = (18 - 10) / 3 = 2.67h, +/- 0.5h jitter
+    expect(fireHour).toBeGreaterThanOrEqual(12.1);
+    expect(fireHour).toBeLessThanOrEqual(13.2);
   });
 
   it("cap already met: rolls forward to tomorrow's 6am PST even though still mid-window", () => {
     const now = new Date("2026-02-10T18:00:00Z"); // 10am PST
-    const delay = nextWhimsyDelayMs(now, 6, NO_NEW_MOON);
+    const delay = nextWhimsyDelayMs(now, 3, NO_NEW_MOON);
     const fireTime = new Date(now.getTime() + delay);
 
     expect(pstHour(fireTime)).toBeCloseTo(6, 1);
@@ -63,9 +63,9 @@ describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
   });
 
   it("a delayed tick compresses spacing to still fit the remaining quota before 6pm", () => {
-    // 5:30pm PST, only 5 of 6 posted -> 1 remains over the last 0.5h.
+    // 5:30pm PST, only 2 of 3 posted -> 1 remains over the last 0.5h.
     const now = new Date("2026-02-11T01:30:00Z"); // 5:30pm PST on 2026-02-10
-    const delay = nextWhimsyDelayMs(now, 5, NO_NEW_MOON);
+    const delay = nextWhimsyDelayMs(now, 2, NO_NEW_MOON);
     const fireTime = new Date(now.getTime() + delay);
     const fireHour = pstHour(fireTime);
 
@@ -77,7 +77,7 @@ describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
     const samples: Array<[Date, number]> = [
       [new Date("2026-02-10T00:00:00Z"), 0],
       [new Date("2026-02-10T14:00:00Z"), 1],
-      [new Date("2026-02-10T14:00:00Z"), 6],
+      [new Date("2026-02-10T14:00:00Z"), 3],
       [new Date("2026-02-10T23:59:00Z"), 1],
       [new Date("2026-07-10T14:00:00Z"), 0], // PDT (daylight time)
     ];
@@ -93,8 +93,8 @@ describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
     const fireTime = new Date(now.getTime() + delay);
     const fireHour = pstHour(fireTime);
 
-    expect(fireHour).toBeGreaterThanOrEqual(10.8);
-    expect(fireHour).toBeLessThanOrEqual(11.9);
+    expect(fireHour).toBeGreaterThanOrEqual(12.1);
+    expect(fireHour).toBeLessThanOrEqual(13.2);
   });
 
   it("windowStartUtc: resolves to 6am PST/PDT on the given date's PST calendar day", () => {
@@ -108,20 +108,20 @@ describe("nextWhimsyDelayMs (hard cap: exactly 6/day, 6am-6pm PST)", () => {
   });
 });
 
-describe("nextWhimsyDelayMs simulation: exactly 6 posts land per day, none after 6pm PST", () => {
-  it("running the chain start-to-finish for one PST day produces exactly 6 posts, all within the window", () => {
+describe("nextWhimsyDelayMs simulation: exactly 3 posts land per day, none after 6pm PST", () => {
+  it("running the chain start-to-finish for one PST day produces exactly 3 posts, all within the window", () => {
     let now = new Date("2026-02-10T13:00:00Z"); // midnight PST, well before window open
     let postsToday = 0;
     const fireHours: number[] = [];
 
-    for (let tick = 0; tick < 6; tick++) {
+    for (let tick = 0; tick < 3; tick++) {
       const delay = nextWhimsyDelayMs(now, postsToday, NO_NEW_MOON);
       now = new Date(now.getTime() + delay);
       fireHours.push(pstHour(now));
       postsToday += 1;
     }
 
-    expect(fireHours).toHaveLength(6);
+    expect(fireHours).toHaveLength(3);
     for (const hour of fireHours) {
       expect(hour).toBeGreaterThanOrEqual(6);
       expect(hour).toBeLessThanOrEqual(18);
@@ -131,11 +131,11 @@ describe("nextWhimsyDelayMs simulation: exactly 6 posts land per day, none after
       expect(fireHours[i]!).toBeGreaterThan(fireHours[i - 1]!);
     }
 
-    // the 7th delay (cap now met) rolls to the next PST calendar day
-    const seventhDelay = nextWhimsyDelayMs(now, postsToday, NO_NEW_MOON);
-    const seventhFire = new Date(now.getTime() + seventhDelay);
-    expect(pstDay(seventhFire)).not.toBe(pstDay(now));
-    expect(pstHour(seventhFire)).toBeCloseTo(6, 1);
+    // the 4th delay (cap now met) rolls to the next PST calendar day
+    const fourthDelay = nextWhimsyDelayMs(now, postsToday, NO_NEW_MOON);
+    const fourthFire = new Date(now.getTime() + fourthDelay);
+    expect(pstDay(fourthFire)).not.toBe(pstDay(now));
+    expect(pstHour(fourthFire)).toBeCloseTo(6, 1);
   });
 });
 
@@ -184,7 +184,7 @@ describe("nextWhimsyDelayMs on New Moon days", () => {
 
   it("the evening before: rolls past the New Moon day to the day after it", () => {
     const now = new Date("2026-02-12T02:00:00Z"); // 6pm PST on Feb 11
-    const fire = new Date(now.getTime() + nextWhimsyDelayMs(now, 6, opts));
+    const fire = new Date(now.getTime() + nextWhimsyDelayMs(now, 3, opts));
     expect(pstDay(fire)).toBe("13");
     expect(pstHour(fire)).toBeCloseTo(6, 1);
   });
@@ -213,7 +213,7 @@ describe("nextWhimsyDelayMs when a tick was held back (retryAfterMs)", () => {
 
   it("does not retry when the daily cap is already met", () => {
     const now = new Date("2026-02-10T18:00:00Z");
-    const fire = new Date(now.getTime() + nextWhimsyDelayMs(now, 6, { ...NO_NEW_MOON, retryAfterMs: retry }));
+    const fire = new Date(now.getTime() + nextWhimsyDelayMs(now, 3, { ...NO_NEW_MOON, retryAfterMs: retry }));
     expect(pstDay(fire)).not.toBe(pstDay(now));
   });
 });

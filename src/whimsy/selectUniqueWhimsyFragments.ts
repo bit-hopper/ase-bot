@@ -2,7 +2,7 @@ import { ZODIAC_SIGNS } from "../data/types.js";
 import { pickWhimsyFragments, type WhimsyFragments } from "./composeWhimsyPost.js";
 import type { WhimsyPostLogRow } from "./whimsyPostLog.js";
 
-/** Reject an exact (sign, directive, punchline) match seen in the last ~72 posts (12 days at 6/day, ~6 appearances per sign — under the 12-line per-sign bank, so a fresh line always exists). */
+/** Reject an exact (sign, directive, punchline) match seen in the last ~72 posts (24 days at 3/day, ~6 appearances per sign — under the 12-line per-sign bank, so a fresh line always exists). */
 const EXACT_COMBO_LOOKBACK = 72;
 /** §2 round 2: reject reusing the same directive or punchline (any sign) within the last ~10 posts. */
 const FRAGMENT_LOOKBACK = 10;

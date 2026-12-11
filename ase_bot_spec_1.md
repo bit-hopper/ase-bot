@@ -10,6 +10,9 @@ moved from `@ase.tinylil.world` to `@hottie.tinylil.world` — the DID is unchan
 `app.ase.profile` lexicon id, the `ASE_*` environment variables, and the repo/directory names
 keep "ase".
 
+**Whimsy cadence update (2026-12-11):** whimsy is now **3 posts a day** (`POSTS_PER_DAY` = 3), down from 6 in
+v1.6.0; window, New Moon rule and horoscope clearance are unchanged. Where the text below says 6/day, 3/day now applies.
+
 **v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
 now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
 *spicy* one (its shadow side), mixed 50/50 and closed with 🍧 (`src/whimsy/signTarotBank.ts`, 145 lines). The old
@@ -1699,6 +1702,7 @@ start of each session and mark items done as they ship.
    (`POSTS_PER_DAY` = 2), and **no whimsy at all on a New Moon day** — see "Post volume" below.
    **Restored to 6/day on 2026-12-10** (`POSTS_PER_DAY` = 6) with the sign-tarot content; the
    6am–6pm window, the New Moon rule and the horoscope-clearance rule are unchanged.
+   **Set to 3/day on 2026-12-11** (`POSTS_PER_DAY` = 3).
 3b. ✅ **DONE — Monochrome sign glyphs in readings** — new `monochromeGlyph(sign)` /
    `TEXT_PRESENTATION_SELECTOR` (U+FE0E) in `src/data/zodiac.ts`, used by the natal line of
    `/reading` only (`formatBigThreeReading.ts`). **`/divine` was deliberately kept as it was**
@@ -1895,6 +1899,7 @@ placeholder).
   **Superseded 2026-12-10: whimsy is back to 6 posts/day** (`POSTS_PER_DAY` = 6, same window, same
   New Moon rule) — ~35 posts/day averaged (daily 25 + weekly ~3.4 + monthly ~0.85 + whimsy 6). The
   New Moon day is unchanged: 75 horoscope posts, zero whimsy.
+  **Superseded 2026-12-11: whimsy is 3 posts/day** (`POSTS_PER_DAY` = 3) — ~32 posts/day averaged.
 - **Whimsy never posts beside a horoscope thread (hard guarantee, 2026-11-27).** While
   `HOROSCOPE_ENABLED` is on, `processWhimsyPost` asks `isClearOfHoroscope` (`whimsy/horoscopeClearance.ts`)
   before posting; whimsy yields, the horoscope scheduler is untouched. It is clear only if (a) no thread
