@@ -1,6 +1,6 @@
 # Hottie — 🧚🏾‍♀️ Whimsical Astrology Bot: Implementation Specification
 
-**Version:** 1.5.1  
+**Version:** 1.6.0  
 **Protocol:** AT Protocol (Bluesky / ATProto ecosystem)  
 **Bot Handle:** `@hottie.tinylil.world` (live — formerly `@ase.tinylil.world`; login uses `ASE_HANDLE`, preferably set to the DID)  
 **Engine Name:** 🧚🏾‍♀️ Whimsical Astrology Engine
@@ -9,6 +9,14 @@
 moved from `@ase.tinylil.world` to `@hottie.tinylil.world` — the DID is unchanged. The
 `app.ase.profile` lexicon id, the `ASE_*` environment variables, and the repo/directory names
 keep "ase".
+
+**v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
+now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
+*spicy* one (its shadow side), mixed 50/50 and closed with 🍧 (`src/whimsy/signTarotBank.ts`, 145 lines). The old
+directive/punchline pools and the hot-sauce pool are no longer used (files kept, unwired). (2) Whimsy is back to **6 posts
+a day** in its 6am–6pm Pacific window (it was 2); the New Moon quiet day and the horoscope-clearance rule are unchanged,
+and the exact-repeat window grew from 50 to 72 posts to suit the higher volume. Also rolled up since 1.5.1: decan-crossing
+posts that quote the body's ingress post, and a refresh of emoji and wording across horoscope, chart and whimsy posts.
 
 **v1.5.1 change note:** a bug-fix release. (1) **Replies that never rendered are fixed (§11.3):** when someone mentioned
 the bot in a *reply* (a second command in the same conversation), the bot declared the mention as the reply's root
