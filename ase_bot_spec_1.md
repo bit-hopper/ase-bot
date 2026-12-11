@@ -1119,7 +1119,7 @@ All clear — nothing's retrograde right now.
 Two-post thread (9 commands no longer fit the single-post form the original mockup assumed):
 
 ```
-🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
+🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
 
 Try '@hottie.tinylil.world draw' to draw a random card
 
@@ -1150,7 +1150,7 @@ The bare `/help` (no `list-all`) reply is a shorter single-post getting-started 
 full reference above:
 
 ```
-🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
+🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
 
 Try '@hottie.tinylil.world draw' to draw a random card
 

@@ -3,7 +3,7 @@ import type { ReplyThread } from "./replyThread.js";
 /** Default help — a quick getting-started summary that fits in a single post. Wording is the user's (2026-11-27). */
 export function formatHelpQuick(): ReplyThread {
   return [
-    `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
+    `🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
 
 Try '@hottie.tinylil.world draw' to draw a random card
 
@@ -23,7 +23,7 @@ export const HOROSCOPE_HELP_NOTE = `🪐 Horoscopes: I post a thread daily, week
  *  so it's split into a 2-post thread, plus a short closing post about the horoscope threads. */
 export function formatHelpFull(): ReplyThread {
   return [
-    `🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?
+    `🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
 
 Try '@hottie.tinylil.world draw' to draw a random card
 

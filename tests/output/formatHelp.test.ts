@@ -12,7 +12,7 @@ describe("formatHelpQuick (default /help)", () => {
   it("is exactly the wording the user chose (2026-11-27)", () => {
     expect(formatHelpQuick()).toEqual([
       [
-        "🧚🏾‍♀️ Hi, I'm Hottie — what's your star sign?",
+        "🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐",
         "",
         "Try '@hottie.tinylil.world draw' to draw a random card",
         "",
@@ -27,7 +27,7 @@ describe("formatHelpQuick (default /help)", () => {
 
   it("introduces the bot as Hottie and leads with a copy-pasteable draw example", () => {
     const post = formatHelpQuick()[0]!;
-    expect(post).toContain("Hi, I'm Hottie — what's your star sign?");
+    expect(post).toContain("Hi, I'm Hottie — an astrology bot 🪐");
     expect(post).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
   });
 
@@ -54,7 +54,7 @@ describe("formatHelpFull (help list-all)", () => {
 
   it("opens with the same Hottie greeting and draw example as the quick help", () => {
     const first = formatHelpFull()[0]!;
-    expect(first).toContain("Hi, I'm Hottie — what's your star sign?");
+    expect(first).toContain("Hi, I'm Hottie — an astrology bot 🪐");
     expect(first).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
   });
 
