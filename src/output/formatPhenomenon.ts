@@ -9,12 +9,13 @@ import { interpolateSlots } from "../templates/slots.js";
 import type { ReplyThread } from "./replyThread.js";
 import { moonPhaseLabel, titleCase } from "./textUtils.js";
 
-/** Phenomena posts are always one short factual sentence — no threading, no 🍧 (that's whimsy's
- *  marker) — closed with a 🔮 so they're recognizable at a glance. */
+/** Phenomena posts are always one short factual sentence — no threading, no ✨ (that's whimsy's
+ *  marker) — closed with a 🔮 so they're recognizable at a glance. The template's trailing full
+ *  stop is dropped (the 🔮 takes its place), matching whimsy posts. */
 const CRYSTAL_BALL = "🔮";
 
 function withCrystalBall(sentence: string): ReplyThread {
-  return [`${sentence} ${CRYSTAL_BALL}`];
+  return [`${sentence.replace(/(?<!\.)\.$/, "")} ${CRYSTAL_BALL}`];
 }
 
 export function formatStationEvent(event: StationEvent): ReplyThread {

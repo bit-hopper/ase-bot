@@ -15,7 +15,7 @@ v1.6.0; window, New Moon rule and horoscope clearance are unchanged. Where the t
 
 **v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
 now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
-*spicy* one (its shadow side), mixed 50/50 and closed with 🍧 (`src/whimsy/signTarotBank.ts`, 145 lines). The old
+*spicy* one (its shadow side), mixed 50/50 and closed with ✨ (`src/whimsy/signTarotBank.ts`, 145 lines). The old
 directive/punchline pools and the hot-sauce pool are no longer used (files kept, unwired). (2) Whimsy is back to **6 posts
 a day** in its 6am–6pm Pacific window (it was 2); the New Moon quiet day and the horoscope-clearance rule are unchanged,
 and the exact-repeat window grew from 50 to 72 posts to suit the higher volume. Also rolled up since 1.5.1: decan-crossing
@@ -798,7 +798,7 @@ than reusing §9.5's:
 ```
 Tone:      whimsical, deadpan-specific, affectionate teasing — the "suspiciously specific friend"
            bit, not oracular and not mean-spirited
-Register:  casual, modern, meme-adjacent; short imperative + short punchline, ending in 🍧
+Register:  casual, modern, meme-adjacent; short imperative + short punchline, ending in ✨
 Length:    one line each for directive and punchline; whole post should clear Bluesky's 300 chars
            with room to spare — no threading for whimsy posts
 Allowed:   hyperbole, mundane-but-oddly-specific directives, non-literal "predictions," gentle
@@ -833,7 +833,7 @@ Spicy:     the card's shadow side — teasing, blunt, cheeky; "brutally honest b
            reader's side (ambition -> obsession, fairness -> indecision, intuition -> projection,
            confidence -> ego). Spicy, not cruel
 Shape:     one complete line that already opens with its sign ("Aries, take up space. It's yours."),
-           closed with 🍧. No punchline, no directive-first shape — the line is posted verbatim
+           closed with ✨. No punchline, no directive-first shape — the line is posted verbatim
 Spelling:  American (the source draft's "apologise"/"analysing"/... were normalised)
 Forbidden: everything in the list above, plus clinical or diagnostic wording (anxiety, trauma,
            narcissist, "emotional avoidance"...) and literal self-harm wording; death-card idioms
@@ -853,7 +853,7 @@ the boundary/clinical/spelling rules above.
 A second directive voice mixed into the same whimsy posts (`src/whimsy/hotSauceDirectives.ts`,
 `WHIMSY_HOT_SAUCE_POOL`, ~30% of posts): a **guardian goddess who just had two margaritas and has
 absolutely no patience left** — protective, impatient, a little cosmic menace. Example: *"Libra,
-protect your peace like it's the last chicken wing 🍧"*.
+protect your peace like it's the last chicken wing ✨"*.
 
 ```
 Tone:      spicier, not edgier — bossy-protective and deadpan, on the reader's side; the
@@ -861,7 +861,7 @@ Tone:      spicier, not edgier — bossy-protective and deadpan, on the reader's
            the reader and never at an identifiable person
 Register:  same shape as any whimsy directive — one short imperative, lowercase-first, no
            terminal punctuation in the source (compose appends it), sign chosen independently,
-           🍧 close; an internal ". " second beat ("leave the group chat. I'll hold the door") is fine
+           ✨ close; an internal ". " second beat ("leave the group chat. I'll hold the door") is fine
 Punchline: never — each is already a complete bit, so it skips Pool B punchlines
 Forbidden: everything in the list above, plus profanity, anything sexual, wishing real harm on
            anyone, and instructions to drink or do anything physically risky — the margaritas
@@ -876,7 +876,7 @@ profanity/violence/drinking wording.
 
 Phenomena posts are a third, feature-complete autonomous-posting axis (§2.2), voice-distinct
 from both the oracular reading voice (§9.5) and whimsy's register (§9.7): **plain factual
-register, no synthesis, no 🍧 — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
+register, no synthesis, no ✨ — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
 events as they actually occur, rather than personalizing anything to a user's chart — there
 is no `AseContext` and no relationship-type mechanic. Only the decan crossing (below) names tarot
 cards, and only as plain facts about which decan a body is leaving and entering.
@@ -950,9 +950,9 @@ Solar eclipse in {{sign}} on {{date}}.
 {{phase}} today.
 ```
 
-The output formatter (`src/output/formatPhenomenon.ts`) appends a space and a **🔮** to the
-rendered sentence — e.g. `Mercury turns retrograde in Virgo. 🔮` — so phenomena posts are
-recognizable at a glance (and distinct from whimsy's 🍧). The 🔮 lives in the formatter, not the
+The output formatter (`src/output/formatPhenomenon.ts`) drops the template's trailing full stop and appends a space and a **🔮** to the
+rendered sentence — e.g. `Mercury turns retrograde in Virgo 🔮` — so phenomena posts are
+recognizable at a glance (and distinct from whimsy's ✨). The 🔮 lives in the formatter, not the
 templates above.
 
 Always a single sentence, single post, no threading — unlike `/divine`'s and `/reading`'s
@@ -1723,7 +1723,7 @@ start of each session and mark items done as they ship.
 | --- | --- |
 | Post shape | **One thread per cadence**: a top-level post per day / week / month with one reply per sign (12 replies each ≤ 300 chars). Not 12 standalone posts. Uses `postStandalonePost` for the root plus reply-chaining for the signs. |
 | Trigger model | **Always post, event-driven content.** Every sign gets a horoscope every cadence; the *content* comes from the strongest live transit / retrograde / ingress / aspect touching that sign (or its ruling planet). Quiet periods fall back to the Sun's current season or the Moon's current sign. |
-| Voice | **Warm oracular** (§9.5's reading voice — including the no-clinical/no-moralizing rule), closing with **🪐**. Distinct from phenomena's 🔮 and whimsy's 🍧. |
+| Voice | **Warm oracular** (§9.5's reading voice — including the no-clinical/no-moralizing rule), closing with **🪐**. Distinct from phenomena's 🔮 and whimsy's ✨. |
 | Reply layout (decided) | Per-sign reply = **sign header → headline line → one supporting line → tarot line + 🪐**, ≤ 300 graphemes. The supporting line is the next-ranked candidate (§16 ranking below), so the content library must be combinable lines, not one block per sign. Illustrative (not live) example, 236 graphemes: `♊︎ Gemini` / `Mercury, your ruling planet, turns retrograde in Sagittarius, your house of partnerships. Say it twice, slowly, and let them answer.` / `Meanwhile the Moon in Taurus keeps your mornings quiet and your lists short.` / `The Magician · 8 of Wands 🪐` |
 | Wording rule — don't over-shorten (decided) | Write **"your ruling planet"**, never the clipped "your ruler"; in general, don't trade meaning for brevity in horoscope copy — the 300-grapheme budget is already comfortable, so spell terms out. Applies to template authoring and its audit. |
 | Sign glyphs (decided) | **Monochrome** zodiac glyphs: the sign character followed by the text-presentation selector **U+FE0E** (e.g. `♊︎`). The bare glyphs in `src/data/zodiac.ts` (U+2648–2653) default to *colour emoji* on most platforms, so the selector must be added; whether Bluesky clients honour it must be **verified on a live post/screenshot** before shipping (same lesson as the proportional-font bug). Scope (decided 2026-11-27): horoscopes **and `/reading`** get monochrome glyphs. `/divine`, `/chart`, `/sign` and `/check` keep their current glyphs (user confirmed `/divine` stays as it was). |

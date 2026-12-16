@@ -10,7 +10,7 @@ import type { ZodiacSign } from "../data/types.js";
  *   honest best friend, on the reader's side.
  *
  * Every line is a complete, self-contained post body that already names its sign ("Aries, ..."), so
- * composeWhimsyPost appends only the 🍧 marker. Lines are stored verbatim in whimsy_post_log's
+ * composeWhimsyPost appends only the ✨ marker. Lines are stored verbatim in whimsy_post_log's
  * `directive` column for repeat-avoidance.
  *
  * Authoring rules: American spelling (the account's audience is US/Pacific); no clinical or

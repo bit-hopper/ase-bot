@@ -26,10 +26,12 @@ export function pickWhimsyFragments(): WhimsyFragments {
   return { sign, directive, punchline: null };
 }
 
-/** Renders fragments into post text: the bank line, closed with the 🍧 marker that distinguishes
- *  whimsy from both the oracular reading voice and the plain phenomena-post register. */
+/** Renders fragments into post text: the bank line, closed with the ✨ marker that distinguishes
+ *  whimsy from both the oracular reading voice and the plain phenomena-post register. A single
+ *  trailing full stop is dropped (the ✨ takes its place); "?" and "!" stay. The bank itself keeps
+ *  its periods, since the dedup log stores lines verbatim. */
 export function formatWhimsyPost(fragments: WhimsyFragments): string {
-  return `${fragments.directive} 🍧`;
+  return `${fragments.directive.replace(/(?<!\.)\.$/, "")} ✨`;
 }
 
 /** Convenience wrapper for callers that don't need repeat-avoidance (e.g. quick sampling/tests). */

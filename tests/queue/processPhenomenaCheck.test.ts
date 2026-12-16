@@ -94,7 +94,7 @@ describe("processPhenomenaCheck", () => {
 
     const { deps, posted } = makeDeps({ now: () => closeNow, checkIntervalHours: 2 });
     await processPhenomenaCheck(deps);
-    expect(posted.filter((t) => t.includes("Full Moon"))).toEqual(["Full Moon today. 🔮"]);
+    expect(posted.filter((t) => t.includes("Full Moon"))).toEqual(["Full Moon today 🔮"]);
 
     const { deps: deps2, posted: posted2 } = makeDeps({ now: () => closeNow, checkIntervalHours: 2 });
     await processPhenomenaCheck(deps2);
@@ -157,7 +157,7 @@ describe("processPhenomenaCheck", () => {
       const to = DECAN_MATRIX[decan]!.cardName;
       expect(posted).toHaveLength(1);
       const name = planet[0]!.toUpperCase() + planet.slice(1);
-      expect(posted[0]).toBe(`${planet === "sun" || planet === "moon" ? "The " : ""}${name} leaves the ${from} and enters the ${to}. 🔮`);
+      expect(posted[0]).toBe(`${planet === "sun" || planet === "moon" ? "The " : ""}${name} leaves the ${from} and enters the ${to} 🔮`);
 
       const { deps: deps2, posted: posted2 } = makeDeps();
       await processPhenomenaCheck(deps2);

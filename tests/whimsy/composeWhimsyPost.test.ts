@@ -7,11 +7,11 @@ import { ZODIAC_SIGNS } from "../../src/data/types.js";
 const titleSign = (sign: string): string => `${sign.charAt(0).toUpperCase()}${sign.slice(1)}`;
 
 describe("composeWhimsyPost (spec §9.7, sign-tarot register)", () => {
-  it("always fits in one Bluesky post and ends with the whimsy 🍧 marker", () => {
+  it("always fits in one Bluesky post and ends with the whimsy ✨ marker", () => {
     for (let i = 0; i < 500; i++) {
       const post = composeWhimsyPost();
       expect(fitsInOnePost(post)).toBe(true);
-      expect(post.endsWith(" 🍧")).toBe(true);
+      expect(post.endsWith(" ✨")).toBe(true);
     }
   });
 
@@ -21,8 +21,19 @@ describe("composeWhimsyPost (spec §9.7, sign-tarot register)", () => {
       const { sweet, spicy } = SIGN_TAROT_BANK[fragments.sign];
       expect([...sweet, ...spicy]).toContain(fragments.directive);
       expect(fragments.punchline).toBeNull();
-      expect(formatWhimsyPost(fragments)).toBe(`${fragments.directive} 🍧`);
+      expect(formatWhimsyPost(fragments)).toBe(`${fragments.directive.replace(/\.$/, "")} ✨`);
     }
+  });
+
+  it("drops the trailing full stop before the ✨, but keeps ? and !", () => {
+    const mk = (directive: string) => ({ sign: "libra" as const, directive, punchline: null });
+    expect(formatWhimsyPost(mk("Libra, you deserve the same love you give."))).toBe("Libra, you deserve the same love you give ✨");
+    expect(formatWhimsyPost(mk("Capricorn, who's really in control here?"))).toBe("Capricorn, who's really in control here? ✨");
+    expect(formatWhimsyPost(mk("Wait for it..."))).toBe("Wait for it... ✨");
+  });
+
+  it("never leaves a full stop right before the ✨", () => {
+    for (let i = 0; i < 500; i++) expect(composeWhimsyPost()).not.toMatch(/\. ✨$/);
   });
 
   it("always names exactly one zodiac sign, the picked one, and opens with it", () => {

@@ -33,7 +33,7 @@ describe("postStandalonePost", () => {
 
   it("embeds the quoted post as a record embed, still with no reply field", async () => {
     const { agent, calls } = makeFakeAgent();
-    await postStandalonePost(agent, "The Moon leaves the Seven of Wands and enters the Eight of Pentacles. 🔮", {
+    await postStandalonePost(agent, "The Moon leaves the Seven of Wands and enters the Eight of Pentacles 🔮", {
       uri: "at://did:plc:asebot/app.bsky.feed.post/ingress1",
       cid: "cid-ingress-1",
     });
