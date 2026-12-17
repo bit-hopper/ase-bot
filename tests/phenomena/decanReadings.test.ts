@@ -3,6 +3,7 @@ import { DECAN_MATRIX } from "../../src/data/decans.js";
 import { MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
 import { DECAN_TRANSIT_READINGS, decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
 import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
+import { SUN_DECAN_READINGS } from "../../src/phenomena/decanReadings/sun.js";
 import { FORBIDDEN_PATTERNS, graphemes } from "../horoscope/copyLint.js";
 
 const CARD_KEYS = DECAN_MATRIX.map((d) => d.cardKey);
@@ -43,8 +44,23 @@ describe("decan transit readings", () => {
     });
   }
 
-  it("the Moon is authored", () => {
+  it("the Moon and the Sun are authored", () => {
     expect(DECAN_TRANSIT_READINGS.moon).toBe(MOON_DECAN_READINGS);
+    expect(DECAN_TRANSIT_READINGS.sun).toBe(SUN_DECAN_READINGS);
+  });
+
+  it("no two bodies share a reading for the same card", () => {
+    for (const key of CARD_KEYS) {
+      const texts = Object.values(DECAN_TRANSIT_READINGS).map((readings) => readings![key]);
+      expect(new Set(texts).size, key).toBe(texts.length);
+    }
+  });
+
+  it("only the Moon, which stays about 18 hours, may speak of today or tonight", () => {
+    for (const [planet, readings] of Object.entries(DECAN_TRANSIT_READINGS)) {
+      if (planet === "moon") continue;
+      for (const key of CARD_KEYS) expect(readings[key], `${planet}/${key}`).not.toMatch(/\b(today|tonight|tomorrow|this week)\b/i);
+    }
   });
 
   it("falls back to the card gloss for a body that is not authored yet", () => {

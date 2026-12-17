@@ -1,6 +1,7 @@
 import { MINOR_CARD_GLOSS } from "../../horoscope/copy/cards.js";
 import type { Planet } from "../../data/types.js";
 import { MOON_DECAN_READINGS } from "./moon.js";
+import { SUN_DECAN_READINGS } from "./sun.js";
 
 /**
  * Per-body readings for a decan crossing: what it means for that body to move into that card, keyed by
@@ -9,6 +10,7 @@ import { MOON_DECAN_READINGS } from "./moon.js";
  */
 export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, string>>> = {
   moon: MOON_DECAN_READINGS,
+  sun: SUN_DECAN_READINGS,
 };
 
 export function decanTransitReading(planet: Planet, cardKey: string): string {
