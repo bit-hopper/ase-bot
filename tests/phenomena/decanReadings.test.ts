@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DECAN_MATRIX } from "../../src/data/decans.js";
 import { MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
 import { DECAN_TRANSIT_READINGS, decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
+import { MERCURY_DECAN_READINGS } from "../../src/phenomena/decanReadings/mercury.js";
 import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
 import { SUN_DECAN_READINGS } from "../../src/phenomena/decanReadings/sun.js";
 import { FORBIDDEN_PATTERNS, graphemes } from "../horoscope/copyLint.js";
@@ -44,9 +45,10 @@ describe("decan transit readings", () => {
     });
   }
 
-  it("the Moon and the Sun are authored", () => {
+  it("the Moon, the Sun and Mercury are authored", () => {
     expect(DECAN_TRANSIT_READINGS.moon).toBe(MOON_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.sun).toBe(SUN_DECAN_READINGS);
+    expect(DECAN_TRANSIT_READINGS.mercury).toBe(MERCURY_DECAN_READINGS);
   });
 
   it("no two bodies share a reading for the same card", () => {

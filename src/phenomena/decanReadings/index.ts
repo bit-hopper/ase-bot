@@ -1,5 +1,6 @@
 import { MINOR_CARD_GLOSS } from "../../horoscope/copy/cards.js";
 import type { Planet } from "../../data/types.js";
+import { MERCURY_DECAN_READINGS } from "./mercury.js";
 import { MOON_DECAN_READINGS } from "./moon.js";
 import { SUN_DECAN_READINGS } from "./sun.js";
 
@@ -11,6 +12,7 @@ import { SUN_DECAN_READINGS } from "./sun.js";
 export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, string>>> = {
   moon: MOON_DECAN_READINGS,
   sun: SUN_DECAN_READINGS,
+  mercury: MERCURY_DECAN_READINGS,
 };
 
 export function decanTransitReading(planet: Planet, cardKey: string): string {
