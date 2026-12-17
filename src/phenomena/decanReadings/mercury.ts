@@ -18,7 +18,7 @@ export const MERCURY_DECAN_READINGS: Record<string, string> = {
 
   // Gemini: Swords
   eight_of_swords: "Your thoughts circle the same few walls. Write them down, say them to someone, and watch a door appear.",
-  nine_of_swords: "The mind runs its late-night laps. Name the worry plainly, put it on paper, and let the page hold it for a while.",
+  nine_of_swords: "The mind runs its late-night laps, rehearsing every way things could go wrong. Most of it is weather, and weather passes.",
   ten_of_swords: "An old story reaches its last line. Close the book on it, and let the next sentence be a new one.",
 
   // Cancer: Cups

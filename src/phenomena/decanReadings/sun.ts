@@ -17,7 +17,7 @@ export const SUN_DECAN_READINGS: Record<string, string> = {
 
   // Gemini: Swords
   eight_of_swords: "Your options look narrower than they are. Turn your head, take one small step, and notice the room that's actually there.",
-  nine_of_swords: "Your thoughts run loud and late. Make room for rest, be kind to yourself, and say the worry out loud to someone.",
+  nine_of_swords: "Your thoughts run loud and late. Night makes every shadow long, and the morning light brings each one back to its true size.",
   ten_of_swords: "A hard chapter reaches its end, and you're still standing. Let it finish, then turn toward the new light.",
 
   // Cancer: Cups

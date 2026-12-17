@@ -3,6 +3,7 @@ import type { Planet } from "../../data/types.js";
 import { MERCURY_DECAN_READINGS } from "./mercury.js";
 import { MOON_DECAN_READINGS } from "./moon.js";
 import { SUN_DECAN_READINGS } from "./sun.js";
+import { VENUS_DECAN_READINGS } from "./venus.js";
 
 /**
  * Per-body readings for a decan crossing: what it means for that body to move into that card, keyed by
@@ -13,6 +14,7 @@ export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, strin
   moon: MOON_DECAN_READINGS,
   sun: SUN_DECAN_READINGS,
   mercury: MERCURY_DECAN_READINGS,
+  venus: VENUS_DECAN_READINGS,
 };
 
 export function decanTransitReading(planet: Planet, cardKey: string): string {
