@@ -15,6 +15,8 @@ export interface ProcessPhenomenaDeps {
   pool: pg.Pool;
   /** Returns the posted ref (a sign-change decan crossing quotes its ingress post); `quote` embeds that post. */
   postStandalone: (text: string, quote?: PostRef) => Promise<PostRef | void>;
+  /** Posts one reply into a thread (`root` is the thread's first post, `parent` the post being answered). */
+  postReply: (root: PostRef, parent: PostRef, text: string) => Promise<PostRef | void>;
   now?: () => Date;
   calcFlags?: number | undefined;
   /** Also sizes the eclipse and moon-phase lookahead windows — see maybePostEclipse/maybePostMoonPhase. */
@@ -50,12 +52,22 @@ export async function processPhenomenaCheck(deps: ProcessPhenomenaDeps): Promise
   }
 
   // Decan crossings go after the ingresses and stations. A crossing that is also a sign change quotes that
-  // body's ingress post: "X enters Leo." and then, quoting it, "X leaves the Four of Cups and enters the Five of Wands."
+  // body's ingress post: "X enters Leo." and then, quoting it, "X enters the Five of Wands." The card post
+  // opens a thread whose reply is that body's reading for the card.
   for (const crossing of decanCrossings) {
     const ingress = crossing.signChange
       ? await takeIngressPost(deps.pool, crossing.planet, DECAN_MATRIX[crossing.toDecan]!.sign, now)
       : undefined;
-    await deps.postStandalone(formatDecanCrossingEvent(crossing)[0]!, ingress);
+    const [headline, reading] = formatDecanCrossingEvent(crossing);
+    const root = await deps.postStandalone(headline!, ingress);
+    if (!root || !reading) continue;
+    // State is already stored, so a failed reply is not retried; it must not take the rest of the tick down with it
+    // (the moon phases and eclipses below). The headline stands on its own.
+    try {
+      await deps.postReply(root, root, reading);
+    } catch (err) {
+      console.error(`Decan crossing reading reply failed (${crossing.planet} into decan ${crossing.toDecan}):`, err);
+    }
   }
 
   // Section 2 — the 4 notable moon phases (new/first quarter/full/last quarter), via forward

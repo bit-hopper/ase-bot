@@ -7,6 +7,7 @@ import { computeAllPlanetPositions, dateToJulianDayUT } from "../../src/astro/ep
 import { findNextSolarEclipse } from "../../src/astro/eclipses.js";
 import { findNextExactMoonPhase } from "../../src/astro/moonPhaseExact.js";
 import { DECAN_MATRIX } from "../../src/data/decans.js";
+import { decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
 import { PLANETS } from "../../src/data/types.js";
 import { decanIndexOf } from "../../src/phenomena/decanCrossings.js";
 import { toPhenomenaState } from "../../src/phenomena/detectStationsAndIngresses.js";
@@ -33,9 +34,15 @@ afterAll(async () => {
 
 function makeDeps(
   overrides: Partial<ProcessPhenomenaDeps> = {},
-): { deps: ProcessPhenomenaDeps; posted: string[]; quotes: Array<PostRef | undefined> } {
+): {
+  deps: ProcessPhenomenaDeps;
+  posted: string[];
+  quotes: Array<PostRef | undefined>;
+  replies: Array<{ root: PostRef; parent: PostRef; text: string }>;
+} {
   const posted: string[] = [];
   const quotes: Array<PostRef | undefined> = [];
+  const replies: Array<{ root: PostRef; parent: PostRef; text: string }> = [];
   const deps: ProcessPhenomenaDeps = {
     pool,
     postStandalone: async (text, quote) => {
@@ -43,12 +50,16 @@ function makeDeps(
       quotes.push(quote);
       return { uri: `at://did:plc:test/app.bsky.feed.post/${posted.length}`, cid: `cid-${posted.length}` };
     },
+    postReply: async (root, parent, text) => {
+      replies.push({ root, parent, text });
+      return { uri: `at://did:plc:test/app.bsky.feed.post/reply-${replies.length}`, cid: `reply-cid-${replies.length}` };
+    },
     now: () => NOW,
     calcFlags: TEST_FLAGS,
     checkIntervalHours: 2,
     ...overrides,
   };
-  return { deps, posted, quotes };
+  return { deps, posted, quotes, replies };
 }
 
 describe("processPhenomenaCheck", () => {
@@ -166,17 +177,66 @@ describe("processPhenomenaCheck", () => {
       seeded[planet] = { ...seeded[planet], decan: (decan + 35) % 36 };
       await storePhenomenaState(pool, seeded);
 
-      const { deps, posted } = makeDeps();
+      const { deps, posted, replies } = makeDeps();
       await processPhenomenaCheck(deps);
-      const from = DECAN_MATRIX[(decan + 35) % 36]!.cardName;
-      const to = DECAN_MATRIX[decan]!.cardName;
+      const to = DECAN_MATRIX[decan]!;
       expect(posted).toHaveLength(1);
       const name = planet[0]!.toUpperCase() + planet.slice(1);
-      expect(posted[0]).toBe(`${planet === "sun" || planet === "moon" ? "The " : ""}${name} leaves the ${from} and enters the ${to} 🔮`);
+      expect(posted[0]).toBe(`${planet === "sun" || planet === "moon" ? "The " : ""}${name} enters the ${to.cardName} 🔮`);
+      expect(replies.map((r) => r.text)).toEqual([decanTransitReading(planet, to.cardKey)]);
 
-      const { deps: deps2, posted: posted2 } = makeDeps();
+      const { deps: deps2, posted: posted2, replies: replies2 } = makeDeps();
       await processPhenomenaCheck(deps2);
       expect(posted2).toEqual([]);
+      expect(replies2).toEqual([]);
+    });
+
+    it("answers the crossing post with its reading, as a reply in that post's thread", async () => {
+      const { positions, planet, decan } = plainBody();
+      const seeded = toPhenomenaState(positions);
+      seeded[planet] = { ...seeded[planet], decan: (decan + 35) % 36 };
+      await storePhenomenaState(pool, seeded);
+
+      const { deps, replies } = makeDeps();
+      await processPhenomenaCheck(deps);
+      const root = { uri: "at://did:plc:test/app.bsky.feed.post/1", cid: "cid-1" };
+      expect(replies).toHaveLength(1);
+      expect(replies[0]!.root).toEqual(root);
+      expect(replies[0]!.parent).toEqual(root);
+    });
+
+    it("a failed reading reply does not stop the rest of the tick, and is not retried", async () => {
+      // A tick an hour before an exact Full Moon, so there is something after the crossing for the tick to carry on to.
+      const fullMoon = findNextExactMoonPhase(dateToJulianDayUT(NOW), "full_moon", TEST_FLAGS);
+      const closeNow = new Date(fullMoon.date.getTime() - 60 * 60 * 1000);
+      const closePositions = computeAllPlanetPositions(closeNow, TEST_FLAGS);
+      const closeSeeded = toPhenomenaState(closePositions);
+      const closePlanet = PLANETS.find((p) => closePositions[p].longitude % 10 > 0.5 && closePositions[p].longitude % 10 < 9.5)!;
+      closeSeeded[closePlanet] = { ...closeSeeded[closePlanet], decan: (decanIndexOf(closePositions[closePlanet].longitude) + 35) % 36 };
+      await storePhenomenaState(pool, closeSeeded);
+
+      const errors: unknown[][] = [];
+      const consoleError = console.error;
+      console.error = (...args: unknown[]) => void errors.push(args);
+      try {
+        const { deps, posted } = makeDeps({
+          now: () => closeNow,
+          postReply: async () => {
+            throw new Error("reply refused");
+          },
+        });
+        await expect(processPhenomenaCheck(deps)).resolves.toBeUndefined();
+        expect(posted.some((t) => t.includes(" enters the "))).toBe(true);
+        expect(posted).toContain("Full Moon today 🔮"); // the tick carried on past the failed reply
+        expect(errors).toHaveLength(1);
+      } finally {
+        console.error = consoleError;
+      }
+
+      const { deps: again, posted: postedAgain, replies } = makeDeps({ now: () => closeNow });
+      await processPhenomenaCheck(again);
+      expect(postedAgain.filter((t) => t.includes(" enters the "))).toEqual([]);
+      expect(replies).toEqual([]);
     });
 
     it("posts the ingress before the decan crossing when a body does both in one tick", async () => {
@@ -190,8 +250,8 @@ describe("processPhenomenaCheck", () => {
       await processPhenomenaCheck(deps);
       expect(posted).toHaveLength(2);
       expect(posted[0]).toContain(" enters ");
-      expect(posted[0]).not.toContain("leaves the");
-      expect(posted[1]).toMatch(/ leaves the | slips back from /); // backward here, since the seed sits a sign ahead
+      expect(posted[0]).not.toContain(" the ");
+      expect(posted[1]).toMatch(/ slips back into the /); // backward here, since the seed sits a sign ahead
       // The decan post quotes the ingress post (the first post's ref); the ingress post quotes nothing.
       expect(quotes[0]).toBeUndefined();
       expect(quotes[1]).toEqual({ uri: "at://did:plc:test/app.bsky.feed.post/1", cid: "cid-1" });
@@ -222,7 +282,7 @@ describe("processPhenomenaCheck", () => {
       const second = makeDeps();
       await processPhenomenaCheck(second.deps);
       expect(second.posted).toHaveLength(1);
-      expect(second.posted[0]).toMatch(/ leaves the | slips back from /);
+      expect(second.posted[0]).toMatch(/ slips back into the /); // backward, since the recorded decan sits a sign ahead
       expect(second.quotes[0]).toEqual({ uri: "at://did:plc:test/app.bsky.feed.post/1", cid: "cid-1" });
     });
 

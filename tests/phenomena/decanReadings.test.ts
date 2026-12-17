@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { DECAN_MATRIX } from "../../src/data/decans.js";
+import { MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
+import { DECAN_TRANSIT_READINGS, decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
+import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
+import { FORBIDDEN_PATTERNS, graphemes } from "../horoscope/copyLint.js";
+
+const CARD_KEYS = DECAN_MATRIX.map((d) => d.cardKey);
+
+describe("decan transit readings", () => {
+  for (const [planet, readings] of Object.entries(DECAN_TRANSIT_READINGS)) {
+    describe(planet, () => {
+      it("has exactly one reading for each of the 36 decan cards", () => {
+        expect(Object.keys(readings).sort()).toEqual([...CARD_KEYS].sort());
+      });
+
+      it("is its own text: no two cards share a reading, none repeats the horoscope gloss", () => {
+        const texts = Object.values(readings);
+        expect(new Set(texts).size).toBe(texts.length);
+        for (const key of CARD_KEYS) expect(readings[key]).not.toBe(MINOR_CARD_GLOSS[key]);
+      });
+
+      it("is a short plain reply: under 200 graphemes, no em-dash, no emoji, ends in a full stop", () => {
+        for (const key of CARD_KEYS) {
+          const text = readings[key]!;
+          expect(graphemes(text), key).toBeLessThanOrEqual(200);
+          expect(text, key).not.toContain("—");
+          expect(text, key).not.toMatch(/\p{Extended_Pictographic}/u);
+          expect(text, key).toMatch(/[.!?]$/);
+        }
+      });
+
+      it("keeps to the voice: no clinical, Victorian-moralizing, fatalistic or advice-giving wording", () => {
+        const hits: string[] = [];
+        for (const key of CARD_KEYS) {
+          for (const pattern of FORBIDDEN_PATTERNS) {
+            const match = readings[key]!.match(pattern);
+            if (match) hits.push(`${key}: "${match[0]}"`);
+          }
+        }
+        expect(hits).toEqual([]);
+      });
+    });
+  }
+
+  it("the Moon is authored", () => {
+    expect(DECAN_TRANSIT_READINGS.moon).toBe(MOON_DECAN_READINGS);
+  });
+
+  it("falls back to the card gloss for a body that is not authored yet", () => {
+    expect(decanTransitReading("pluto", "five_of_swords")).toBe(MINOR_CARD_GLOSS.five_of_swords);
+  });
+
+  it("throws on a card key that exists nowhere, rather than posting an empty reply", () => {
+    expect(() => decanTransitReading("moon", "eleven_of_cups")).toThrow(/No decan reading/);
+  });
+});

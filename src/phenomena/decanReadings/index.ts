@@ -1,0 +1,18 @@
+import { MINOR_CARD_GLOSS } from "../../horoscope/copy/cards.js";
+import type { Planet } from "../../data/types.js";
+import { MOON_DECAN_READINGS } from "./moon.js";
+
+/**
+ * Per-body readings for a decan crossing: what it means for that body to move into that card, keyed by
+ * `DecanEntry.cardKey`. Authored one body at a time, so a body missing here (or a card missing for it) falls back to
+ * the card's horoscope gloss rather than posting no reading.
+ */
+export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, string>>> = {
+  moon: MOON_DECAN_READINGS,
+};
+
+export function decanTransitReading(planet: Planet, cardKey: string): string {
+  const reading = DECAN_TRANSIT_READINGS[planet]?.[cardKey] ?? MINOR_CARD_GLOSS[cardKey];
+  if (!reading) throw new Error(`No decan reading for ${planet} in ${cardKey}`);
+  return reading;
+}

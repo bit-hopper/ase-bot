@@ -8,6 +8,7 @@ import { MOON_PHASE_INTERPRETATION } from "../../src/data/moonPhaseInterpretatio
 import { PLANET_MEANING, PLANET_RETROGRADE_NOTE } from "../../src/data/planetInterpretations.js";
 import { SIGN_KEYWORDS } from "../../src/data/signKeywords.js";
 import { MAJOR_CARD_GLOSS, MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
+import { DECAN_TRANSIT_READINGS } from "../../src/phenomena/decanReadings/index.js";
 
 /**
  * The bot's voice is warm and oracular, not religious or dogmatic (spec §9.5). A flagged live example: the Hanged Man
@@ -61,6 +62,9 @@ function authoredText(): { id: string; text: string }[] {
   }
   for (const [n, text] of Object.entries(MAJOR_CARD_GLOSS)) add(`horoscopeGloss/major/${n}`, text);
   for (const [key, text] of Object.entries(MINOR_CARD_GLOSS)) add(`horoscopeGloss/minor/${key}`, text);
+  for (const [planet, readings] of Object.entries(DECAN_TRANSIT_READINGS)) {
+    for (const [key, text] of Object.entries(readings)) add(`decanTransit/${planet}/${key}`, text);
+  }
 
   // the 432 /divine blocks: every string field (synthesis, closing question, ...), not the card or relationship keys
   const templates = JSON.parse(readFileSync(new URL("../../templates/readings.json", import.meta.url), "utf8")) as Array<Record<string, unknown>>;

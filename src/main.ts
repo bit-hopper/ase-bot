@@ -69,6 +69,7 @@ async function main(): Promise<void> {
     pool,
     checkIntervalHours: env.phenomenaCheckIntervalHours,
     postStandalone: (text, quote) => postStandalonePost(agent, text, quote),
+    postReply: (root, parent, text) => postThreadReply(agent, root, parent, text),
   });
 
   // Feature-flagged off by default (WHIMSY_ENABLED) — code-complete and tested, but hasn't been

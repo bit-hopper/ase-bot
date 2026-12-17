@@ -881,7 +881,7 @@ from both the oracular reading voice (§9.5) and whimsy's register (§9.7): **pl
 register, no synthesis, no ✨ — each post closes with a 🔮 instead.** They report real, mathematically-verifiable astrological
 events as they actually occur, rather than personalizing anything to a user's chart — there
 is no `AseContext` and no relationship-type mechanic. Only the decan crossing (below) names tarot
-cards, and only as plain facts about which decan a body is leaving and entering.
+cards: a plain headline naming the card a body enters, then a short reading for that body in that card.
 
 **Event types (5), detected by `src/phenomena/`:**
 
@@ -889,7 +889,7 @@ cards, and only as plain facts about which decan a body is leaving and entering.
 | ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Retrograde station     | State diff: `isRetrograde` flips between the previous tick's stored state and the current tick | The 8 retrograde-capable planets — all `PLANETS` except Sun/Moon |
 | Sign ingress           | State diff: stored `sign` differs from the current tick's sign                                 | All 10 tracked bodies, Sun and Moon included                     |
-| Decan crossing         | State diff: stored `decan` (0-35, `floor(longitude / 10)`) differs from the current tick's, with a 0.1° margin past the boundary before it counts | All 10 tracked bodies, Sun and Moon included; also fires (as a second post, after the ingress, quoting it) when the crossing is a sign change |
+| Decan crossing         | State diff: stored `decan` (0-35, `floor(longitude / 10)`) differs from the current tick's, with a 0.1° margin past the boundary before it counts | All 10 tracked bodies, Sun and Moon included; also fires (after the ingress, quoting it) when the crossing is a sign change. Always a two-post thread: headline, then a reading reply |
 | Eclipse (lunar/solar)  | Forward search (`sweph`'s `lun_eclipse_when`/`sol_eclipse_when_glob`) + lookahead-window guard  | Any lunar or solar eclipse, of any type                          |
 | Principal moon phase   | State diff on the joint Sun+Moon-derived phase, against a single persisted phase value          | New Moon, First Quarter, Full Moon, Last Quarter only            |
 
@@ -920,9 +920,9 @@ Details that matter:
   sighting and is only recorded, so the first tick after the migration posts nothing.
 - **Direction** is the shorter way round the 36-decan wheel, so Pisces' 3rd decan to Aries' 1st is
   forward. A retrograde body crossing back gets the "slips back" wording.
-- **Sign change = two posts, the second a quote post.** The ingress and stations post first, then the
-  decan crossing, so the Moon entering Leo reads "Moon enters Leo." then "The Moon leaves the Four of
-  Cups and enters the Five of Wands." quoting it (`app.bsky.embed.record`, via `postStandalonePost`'s
+- **Sign change = two threads, the second's root a quote post.** The ingress and stations post first, then the
+  decan crossing, so the Moon entering Leo reads "Moon enters Leo." then "The Moon enters the Five of
+  Wands." quoting it (`app.bsky.embed.record`, via `postStandalonePost`'s
   optional `quote`). User decisions: two posts, not one merged post (2026-11-28), and the second quotes
   the first (2026-12-02), because a card pair across a sign boundary changes suit and reads as a jump
   without it. A crossing inside a sign, or one with no remembered ingress post for the sign it entered,
@@ -934,6 +934,19 @@ Details that matter:
   the real 2-hour tick loop: 628 crossings a year, about 12 a week or 1.7 a day (Moon 481, Mercury 45,
   Venus 43, Sun 36, Mars 16, Jupiter 5, Saturn 2, the outer three 0; 7 of them backward). Every day
   of the year has at least one, because of the Moon. They are not subject to the whimsy daily cap.
+- **A reading thread (2026-12-17).** The crossing post is only the headline ("The Moon enters the Five of
+  Swords 🔮"; "slips back into" for a body moving backward; the card left is no longer named, since the
+  previous post already said it). Its one reply is that body's reading for the card, a
+  `Record<cardKey, string>` per body in `src/phenomena/decanReadings/` (the Moon's 36 are authored). A body
+  with no readings yet, or a card missing for it, falls back to the card's horoscope gloss
+  (`MINOR_CARD_GLOSS`). The target is 360, one per body and card, written one body at a time, Moon first
+  because it is most of the volume. Readings are about the body in the card (the Moon is mood and feeling),
+  warm, present tense, no 🔮 (the headline carries it), at most 200 graphemes, under the same voice rules as
+  every card meaning (§9.5: no clinical, Victorian-moralizing or religious wording, enforced by
+  `tests/phenomena/decanReadings.test.ts` and `tests/data/religiousTone.test.ts`). A transit has no
+  orientation, so only the upright side of a card applies. The reply is posted with `postThreadReply`
+  (`reply.root` and `reply.parent` both the headline). State is stored before posting, so a reply that
+  fails is logged and not retried; it never stops the rest of the tick, and the headline stands alone.
 - **Quote-post pairs are not built.** The plan to follow each crossing with a whimsy post quoting it
   is parked; the event already carries what that second post would need.
 
@@ -945,8 +958,8 @@ rather than `/divine`'s large JSON/fallback-chain system (§9.1-9.3):
 {{planet}} turns retrograde in {{sign}}.
 {{planet}} turns direct in {{sign}}.
 {{planet}} enters {{sign}}.
-{{planet}} leaves the {{from}} and enters the {{to}}.
-{{planet}} slips back from the {{from}} into the {{to}}.
+{{planet}} enters the {{to}}.
+{{planet}} slips back into the {{to}}.
 Lunar eclipse in {{sign}} on {{date}}.
 Solar eclipse in {{sign}} on {{date}}.
 {{phase}} today.
@@ -957,8 +970,9 @@ rendered sentence — e.g. `Mercury turns retrograde in Virgo 🔮` — so pheno
 recognizable at a glance (and distinct from whimsy's ✨). The 🔮 lives in the formatter, not the
 templates above.
 
-Always a single sentence, single post, no threading — unlike `/divine`'s and `/reading`'s
-multi-post output (§10.1, §10.1b).
+Always a single sentence, single post, no threading, with one exception: a decan crossing adds one
+reading reply (above). Unlike `/divine`'s and `/reading`'s multi-post output (§10.1, §10.1b), that thread
+is always exactly two posts.
 
 **Scheduling:** a single BullMQ repeatable job (`upsertJobScheduler`, idempotent across
 restarts) ticks every `PHENOMENA_CHECK_INTERVAL_HOURS` (default 2 — a separate env var from

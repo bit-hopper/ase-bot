@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { DECAN_MATRIX } from "../../src/data/decans.js";
 import { PLANETS } from "../../src/data/types.js";
+import { MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
 import type { DecanCrossingEvent } from "../../src/phenomena/decanCrossings.js";
+import { decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
+import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
 import {
   formatDecanCrossingEvent,
   formatEclipseEvent,
@@ -69,38 +72,55 @@ describe("formatPhenomenon", () => {
       signChange: Math.floor(fromDecan / 3) !== Math.floor(toDecan / 3),
     });
 
-    it("formats a forward crossing as leaves / enters", () => {
+    it("formats a forward crossing as a headline naming the card entered, then a reading", () => {
       // Cancer 1st decan (Two of Cups) to Cancer 2nd decan (Three of Cups)
-      expect(formatDecanCrossingEvent(crossing("venus", 9, 10, "forward"))).toEqual(["Venus leaves the Two of Cups and enters the Three of Cups 🔮"]);
+      const [headline, reading] = formatDecanCrossingEvent(crossing("venus", 9, 10, "forward"));
+      expect(headline).toBe("Venus enters the Three of Cups 🔮");
+      expect(reading).toBe(decanTransitReading("venus", "three_of_cups"));
     });
 
     it("formats a backward crossing as slipping back", () => {
-      expect(formatDecanCrossingEvent(crossing("mercury", 10, 9, "backward"))).toEqual([
-        "Mercury slips back from the Three of Cups into the Two of Cups 🔮",
-      ]);
+      expect(formatDecanCrossingEvent(crossing("mercury", 10, 9, "backward"))[0]).toBe("Mercury slips back into the Two of Cups 🔮");
     });
 
     it("gives the Sun and Moon their article, capitalised at the start of the sentence", () => {
-      expect(formatDecanCrossingEvent(crossing("moon", 9, 10, "forward"))[0]).toMatch(/^The Moon leaves the /);
-      expect(formatDecanCrossingEvent(crossing("sun", 0, 1, "forward"))[0]).toMatch(/^The Sun leaves the /);
+      expect(formatDecanCrossingEvent(crossing("moon", 9, 10, "forward"))[0]).toBe("The Moon enters the Three of Cups 🔮");
+      expect(formatDecanCrossingEvent(crossing("sun", 0, 1, "forward"))[0]).toBe("The Sun enters the Three of Wands 🔮");
     });
 
     it("reads Pisces' last decan into Aries' first as an ordinary forward crossing", () => {
-      expect(formatDecanCrossingEvent(crossing("sun", 35, 0, "forward"))).toEqual(["The Sun leaves the Ten of Cups and enters the Two of Wands 🔮"]);
+      expect(formatDecanCrossingEvent(crossing("sun", 35, 0, "forward"))[0]).toBe("The Sun enters the Two of Wands 🔮");
     });
 
-    it("every body x every decan x both directions: one short line, 🔮, no ✨, no em-dash, within 300 graphemes", () => {
+    it("the Moon's reading is its own, not the card gloss the horoscope threads use", () => {
+      // Aquarius 1st decan: Five of Swords
+      const [, reading] = formatDecanCrossingEvent(crossing("moon", 29, 30, "forward"));
+      expect(reading).toBe(MOON_DECAN_READINGS.five_of_swords);
+      expect(reading).not.toBe(MINOR_CARD_GLOSS.five_of_swords);
+    });
+
+    it("a body with no authored readings yet falls back to the card gloss", () => {
+      const [, reading] = formatDecanCrossingEvent(crossing("pluto", 29, 30, "forward"));
+      expect(reading).toBe(MINOR_CARD_GLOSS.five_of_swords);
+    });
+
+    it("every body x every decan x both directions: a 🔮 headline and a plain reading, no ✨, no em-dash, within 300 graphemes", () => {
       for (const planet of PLANETS) {
         for (let from = 0; from < 36; from++) {
           for (const direction of ["forward", "backward"] as const) {
             const to = direction === "forward" ? (from + 1) % 36 : (from + 35) % 36;
-            const [post] = formatDecanCrossingEvent(crossing(planet, from, to, direction));
-            expect(post).toContain(DECAN_MATRIX[from]!.cardName);
-            expect(post).toContain(DECAN_MATRIX[to]!.cardName);
-            expect(post!.endsWith(" 🔮")).toBe(true);
-            expect(post).not.toContain("✨");
-            expect(post).not.toContain("—");
-            expect([...post!].length).toBeLessThanOrEqual(300);
+            const thread = formatDecanCrossingEvent(crossing(planet, from, to, direction));
+            expect(thread).toHaveLength(2);
+            const [headline, reading] = thread as [string, string];
+            expect(headline).toContain(DECAN_MATRIX[to]!.cardName);
+            expect(headline.endsWith(" 🔮")).toBe(true);
+            expect(reading.length).toBeGreaterThan(0);
+            expect(reading).not.toContain("🔮");
+            for (const post of thread) {
+              expect(post).not.toContain("✨");
+              expect(post).not.toContain("—");
+              expect([...post].length).toBeLessThanOrEqual(300);
+            }
           }
         }
       }
