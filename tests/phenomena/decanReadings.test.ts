@@ -8,6 +8,7 @@ import { MERCURY_DECAN_READINGS } from "../../src/phenomena/decanReadings/mercur
 import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
 import { SATURN_DECAN_READINGS } from "../../src/phenomena/decanReadings/saturn.js";
 import { SUN_DECAN_READINGS } from "../../src/phenomena/decanReadings/sun.js";
+import { URANUS_DECAN_READINGS } from "../../src/phenomena/decanReadings/uranus.js";
 import { VENUS_DECAN_READINGS } from "../../src/phenomena/decanReadings/venus.js";
 import { FORBIDDEN_PATTERNS, graphemes } from "../horoscope/copyLint.js";
 
@@ -49,7 +50,7 @@ describe("decan transit readings", () => {
     });
   }
 
-  it("the Moon, the Sun, Mercury, Venus, Mars, Jupiter and Saturn are authored", () => {
+  it("the Moon, the Sun, Mercury, Venus, Mars, Jupiter, Saturn and Uranus are authored", () => {
     expect(DECAN_TRANSIT_READINGS.moon).toBe(MOON_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.sun).toBe(SUN_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.mercury).toBe(MERCURY_DECAN_READINGS);
@@ -57,6 +58,7 @@ describe("decan transit readings", () => {
     expect(DECAN_TRANSIT_READINGS.mars).toBe(MARS_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.jupiter).toBe(JUPITER_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.saturn).toBe(SATURN_DECAN_READINGS);
+    expect(DECAN_TRANSIT_READINGS.uranus).toBe(URANUS_DECAN_READINGS);
   });
 
   it("no two bodies share a reading for the same card", () => {
