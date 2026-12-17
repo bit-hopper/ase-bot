@@ -4,6 +4,7 @@ import { JUPITER_DECAN_READINGS } from "./jupiter.js";
 import { MARS_DECAN_READINGS } from "./mars.js";
 import { MERCURY_DECAN_READINGS } from "./mercury.js";
 import { MOON_DECAN_READINGS } from "./moon.js";
+import { SATURN_DECAN_READINGS } from "./saturn.js";
 import { SUN_DECAN_READINGS } from "./sun.js";
 import { VENUS_DECAN_READINGS } from "./venus.js";
 
@@ -19,6 +20,7 @@ export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, strin
   venus: VENUS_DECAN_READINGS,
   mars: MARS_DECAN_READINGS,
   jupiter: JUPITER_DECAN_READINGS,
+  saturn: SATURN_DECAN_READINGS,
 };
 
 export function decanTransitReading(planet: Planet, cardKey: string): string {
