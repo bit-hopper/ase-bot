@@ -4,13 +4,16 @@ import { ZODIAC_SIGNS } from "../data/types.js";
 import type { HoroscopeComposer } from "./composer.js";
 import { POSTS_PER_SIGN } from "./copy/assemble.js";
 import { completeThread, recordReply, saveRoot, type ThreadRow } from "./horoscopePostedLog.js";
+import { findMoonPhasePost } from "../phenomena/phenomenaPostedLog.js";
 import { loadRecentHeadlines } from "./headlineLog.js";
+import { lunarPhaseOfPeriodKey } from "./periods.js";
 import { selectHoroscope } from "./selectHoroscopes.js";
 import { scanWindow } from "./windowScanner.js";
 
 /** The two Bluesky calls a thread needs. Injected so the posting logic is testable without a network. */
 export interface ThreadPoster {
-  postRoot(text: string): Promise<PostRef>;
+  /** With `quote`, the root embeds that post as a quote post. */
+  postRoot(text: string, quote?: PostRef): Promise<PostRef>;
   postReply(root: PostRef, parent: PostRef, text: string): Promise<PostRef>;
 }
 
@@ -53,7 +56,11 @@ export async function postHoroscopeThread(deps: PostThreadDeps, row: ThreadRow):
   let root = row.root;
   let parent = row.last;
   if (!root || !parent) {
-    root = await poster.postRoot(composer.composeRoot(row.cadence, window, scan.startPositions));
+    // A weekly or monthly opens on a principal phase, and the phenomena job posts that phase: quote it. With no such
+    // post (the job was down, or the ref wasn't kept) the root simply goes out plain. A daily has no phase to quote.
+    const phase = row.cadence === "daily" ? undefined : lunarPhaseOfPeriodKey(row.periodKey);
+    const phasePost = phase ? await findMoonPhasePost(pool, phase, row.periodStart) : undefined;
+    root = await poster.postRoot(composer.composeRoot(row.cadence, window, scan.startPositions), phasePost);
     await saveRoot(pool, row.id, root, deps.now());
     parent = root;
   }

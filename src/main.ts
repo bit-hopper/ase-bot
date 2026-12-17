@@ -112,7 +112,7 @@ async function main(): Promise<void> {
     pool,
     composer: horoscopeComposer,
     poster: {
-      postRoot: (text) => postStandalonePost(agent, text),
+      postRoot: (text, quote) => postStandalonePost(agent, text, quote),
       postReply: (root, parent, text) => postThreadReply(agent, root, parent, text),
     },
   });

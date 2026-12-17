@@ -13,6 +13,8 @@ keep "ase".
 **Whimsy cadence update (2026-12-11):** whimsy is now **3 posts a day** (`POSTS_PER_DAY` = 3), down from 6 in
 v1.6.0; window, New Moon rule and horoscope clearance are unchanged. Where the text below says 6/day, 3/day now applies.
 
+**Unreleased (2026-12-16):** weekly and monthly horoscope roots now quote the moon-phase post they open on (§16, §13.5).
+
 **v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
 now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
 *spicy* one (its shadow side), mixed 50/50 and closed with ✨ (`src/whimsy/signTarotBank.ts`, 145 lines). The old
@@ -1440,9 +1442,14 @@ CREATE TABLE phenomena_posted_log (
   event_type  TEXT NOT NULL,
   event_date  DATE NOT NULL,
   posted_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  post_uri    TEXT,
+  post_cid    TEXT,
   UNIQUE (event_type, event_date)
 );
 ```
+
+`post_uri` / `post_cid` (migration 012) hold the ref of the post made for a moon-phase event, so the weekly or
+monthly horoscope thread that opens on that phase can quote it (§16). Nullable: older rows and eclipse rows have none.
 
 Records which eclipse events have already been posted, keyed by `(event_type, event_date)` at day
 granularity. Stations/ingresses don't need this table — the `phenomena_state` diff itself is
@@ -2008,6 +2015,14 @@ helpers); `adviceLine.ts` now returns a line for every candidate kind (the "sess
   Virgo") and `{sun}` ("the Sun in Sagittarius"). Every variant carries a date and the Moon, speaks to the whole
   zodiac, points down the thread ("below" / "thread" / "replies") and closes with 🪐. The daily's first opener is
   "Hello horoscope hotties." (was "Hello hotties.", changed 2026-12-10) (user). One post, longest ≈ 175 graphemes; a test prices every variant on every date of the year.
+- **Weekly and monthly roots quote the moon-phase post (user, 2026-12-16).** A weekly opens on a principal phase and a
+  monthly on a New Moon, and the phenomena job already posts that phase (§9.8) up to one check interval (2h) before the
+  instant, so the root embeds that post as a quote post (`app.bsky.embed.record`, same mechanism as a decan crossing quoting
+  its ingress). The ref comes from `phenomena_posted_log.post_uri/post_cid` (§13.5), matched on phase and UTC date ±1 day
+  (the two jobs root-find the instant separately). On a New Moon morning the monthly and the weekly both quote the same
+  post. **A daily never quotes.** No kept ref (the job was down, an older row) means a plain root, never a blocked thread.
+  The root's text is unchanged, so it still names the phase the quote card announces; whether to trim it is a copy call to
+  make after seeing a real thread. The quote is only looked up when the root is first posted, so a resumed thread keeps its root.
 - **Dates (user): three-letter abbreviations on the Pacific calendar**: "Fri, Nov 27" for a daily; "Nov 27 to
   Dec 4" for a span, with the month said once when both ends share it ("Dec 8 to 16").
 - **Variant choice is a pure function of the window, never random** (a resumed thread rebuilds the same root).

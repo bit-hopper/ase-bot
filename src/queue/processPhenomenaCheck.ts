@@ -5,7 +5,7 @@ import { recordIngressPost, takeIngressPost } from "../phenomena/ingressPosts.js
 import { computeAllPlanetPositions, dateToJulianDayUT } from "../astro/ephemeris.js";
 import { findNextLunarEclipse, findNextSolarEclipse, type EclipseEvent } from "../astro/eclipses.js";
 import { findNextExactMoonPhase, NOTABLE_MOON_PHASES, type MoonPhaseExactEvent } from "../astro/moonPhaseExact.js";
-import { claimPhenomenaPost, type EclipsePostEventType } from "../phenomena/phenomenaPostedLog.js";
+import { claimPhenomenaPost, recordPhenomenaPostRef, type EclipsePostEventType } from "../phenomena/phenomenaPostedLog.js";
 import { detectDecanCrossings } from "../phenomena/decanCrossings.js";
 import { detectStationsAndIngresses, toPhenomenaState } from "../phenomena/detectStationsAndIngresses.js";
 import { getPhenomenaState, storePhenomenaState } from "../phenomena/phenomenaState.js";
@@ -87,7 +87,9 @@ async function maybePostMoonPhase(
   if (!(await claimPhenomenaPost(deps.pool, event.phase, event.date))) return; // already posted
 
   const reply = formatMoonPhaseEvent(event);
-  await deps.postStandalone(reply[0]!);
+  const ref = await deps.postStandalone(reply[0]!);
+  // Kept so the weekly / monthly horoscope thread that opens on this phase can quote it.
+  if (ref) await recordPhenomenaPostRef(deps.pool, event.phase, event.date, ref);
 }
 
 async function maybePostEclipse(

@@ -8,17 +8,18 @@ import { horoscopeComposer } from "../../src/horoscope/composer.js";
 import { REPLY_POSTS, type ThreadPoster } from "../../src/horoscope/postThread.js";
 import { MIN_THREAD_GAP_MS } from "../../src/horoscope/schedule.js";
 import { processHoroscopeTick } from "../../src/queue/processHoroscopeTick.js";
+import { claimPhenomenaPost, recordPhenomenaPostRef } from "../../src/phenomena/phenomenaPostedLog.js";
 import { pstDateParts, zonedWallTimeToUtc } from "../../src/whimsy/whimsyCadence.js";
 import { hours, minutes, morningNewMoon, TEST_FLAGS } from "../horoscope/testMoons.js";
 
 const pool = getPool();
 
 beforeEach(async () => {
-  await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log");
+  await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log, phenomena_posted_log");
 });
 
 afterAll(async () => {
-  await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log");
+  await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log, phenomena_posted_log");
   await pool.end();
 });
 
@@ -28,6 +29,7 @@ interface Posted {
   ref: PostRef;
   root?: PostRef;
   parent?: PostRef;
+  quote?: PostRef | undefined;
 }
 
 /** A fake Bluesky: records every post, hands out sequential refs, and can be told to fail a given post. */
@@ -40,9 +42,9 @@ function fakePoster(failOnPostNumber?: number): { poster: ThreadPoster; posts: P
     return { uri: `at://post/${n}`, cid: `cid${n}` };
   };
   const poster: ThreadPoster = {
-    async postRoot(text) {
+    async postRoot(text, quote) {
       const ref = next();
-      posts.push({ kind: "root", text, ref });
+      posts.push({ kind: "root", text, ref, quote });
       return ref;
     },
     async postReply(root, parent, text) {
@@ -216,6 +218,63 @@ describe("a New Moon morning: three separate threads, monthly → weekly → dai
   });
 });
 
+describe("quoting the moon-phase post", () => {
+  const moon = morningNewMoon();
+  const phasePost: PostRef = { uri: "at://did:plc:test/app.bsky.feed.post/newmoon", cid: "cid-newmoon" };
+  const rootsOf = (posts: Posted[]): Posted[] => threadsOf(posts);
+  /** Runs the New Moon morning's three threads, a tick per thread, spaced past the minimum gap. */
+  async function runNewMoonMorning(poster: ThreadPoster): Promise<void> {
+    for (const offset of [minutes(1), minutes(1) + MIN_THREAD_GAP_MS + minutes(1), minutes(2) + 2 * MIN_THREAD_GAP_MS + minutes(2)]) {
+      await processHoroscopeTick(tickDeps(poster, new Date(moon.getTime() + offset)));
+    }
+  }
+
+  it("the monthly and the weekly quote the New Moon post that opens them; the daily quotes nothing", async () => {
+    await claimPhenomenaPost(pool, "new_moon", moon);
+    await recordPhenomenaPostRef(pool, "new_moon", moon, phasePost);
+
+    const { poster, posts } = fakePoster();
+    await runNewMoonMorning(poster);
+
+    const roots = rootsOf(posts);
+    expect(roots.map((r) => r.text.match(/Monthly|Weekly|Daily/)![0])).toEqual(["Monthly", "Weekly", "Daily"]);
+    expect(roots.map((r) => r.quote)).toEqual([phasePost, phasePost, undefined]);
+  });
+
+  it("goes out as a plain root when no moon-phase post was kept", async () => {
+    await claimPhenomenaPost(pool, "new_moon", moon); // claimed, but no ref recorded (job down, or an older row)
+
+    const { poster, posts } = fakePoster();
+    await runNewMoonMorning(poster);
+
+    expect(rootsOf(posts)).toHaveLength(3);
+    expect(rootsOf(posts).map((r) => r.quote)).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("does not quote another phase's post", async () => {
+    await claimPhenomenaPost(pool, "full_moon", moon);
+    await recordPhenomenaPostRef(pool, "full_moon", moon, phasePost);
+
+    const { poster, posts } = fakePoster();
+    await runNewMoonMorning(poster);
+
+    expect(rootsOf(posts).map((r) => r.quote)).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("does not re-quote, or lose the quote, when a thread resumes after the root is up", async () => {
+    await claimPhenomenaPost(pool, "new_moon", moon);
+    await recordPhenomenaPostRef(pool, "new_moon", moon, phasePost);
+
+    const { poster, posts, failAt } = fakePoster(3); // root (post 1) and one reply go up, then post 3 fails
+    await expect(processHoroscopeTick(tickDeps(poster, new Date(moon.getTime() + minutes(1))))).rejects.toThrow();
+    failAt.n = undefined;
+    await processHoroscopeTick(tickDeps(poster, new Date(moon.getTime() + minutes(3))));
+
+    expect(rootsOf(posts)).toHaveLength(1);
+    expect(rootsOf(posts)[0]!.quote).toEqual(phasePost);
+  });
+});
+
 describe("a mid-thread failure", () => {
   it("never reposts the whole thread: a failure at a sign boundary resumes at that sign's first post", async () => {
     const sevenAm = quietMorning();
@@ -280,7 +339,7 @@ describe("a mid-thread failure", () => {
 
     // #9 is Cancer's second post (interrupted between its two posts); #12 is Virgo's first post (interrupted at a sign boundary)
     for (const failOn of [9, 12]) {
-      await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log");
+      await pool.query("TRUNCATE horoscope_posted_log, horoscope_headline_log, phenomena_posted_log");
       const flaky = fakePoster(failOn);
       await expect(tick(flaky.poster, 5)).rejects.toThrow("simulated Bluesky failure");
       flaky.failAt.n = undefined;

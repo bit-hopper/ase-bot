@@ -45,6 +45,12 @@ export interface HoroscopePeriod {
   deadline: Date;
 }
 
+/** The principal phase a weekly or monthly period opens on, read from its key ('full_moon@2026-12-24'); undefined for a daily. */
+export function lunarPhaseOfPeriodKey(periodKey: string): NotableMoonPhase | undefined {
+  const phase = periodKey.split("@")[0];
+  return NOTABLE_MOON_PHASES.find((p) => p === phase);
+}
+
 /** Collision order (§16): the big picture first. */
 export const CADENCE_ORDER: readonly Cadence[] = ["monthly", "weekly", "daily"];
 

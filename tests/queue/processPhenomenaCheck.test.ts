@@ -10,6 +10,7 @@ import { DECAN_MATRIX } from "../../src/data/decans.js";
 import { PLANETS } from "../../src/data/types.js";
 import { decanIndexOf } from "../../src/phenomena/decanCrossings.js";
 import { toPhenomenaState } from "../../src/phenomena/detectStationsAndIngresses.js";
+import { findMoonPhasePost } from "../../src/phenomena/phenomenaPostedLog.js";
 import { getPhenomenaState, storePhenomenaState } from "../../src/phenomena/phenomenaState.js";
 
 const pool = getPool();
@@ -99,6 +100,20 @@ describe("processPhenomenaCheck", () => {
     const { deps: deps2, posted: posted2 } = makeDeps({ now: () => closeNow, checkIntervalHours: 2 });
     await processPhenomenaCheck(deps2);
     expect(posted2.filter((t) => t.includes("Full Moon"))).toEqual([]);
+  });
+
+  it("keeps the ref of a moon-phase post so a horoscope thread can quote it", async () => {
+    const fullMoon = findNextExactMoonPhase(dateToJulianDayUT(NOW), "full_moon", TEST_FLAGS);
+    const closeNow = new Date(fullMoon.date.getTime() - 60 * 60 * 1000);
+
+    const { deps, posted } = makeDeps({ now: () => closeNow });
+    await processPhenomenaCheck(deps);
+
+    const index = posted.findIndex((t) => t.includes("Full Moon"));
+    expect(await findMoonPhasePost(pool, "full_moon", fullMoon.date)).toEqual({
+      uri: `at://did:plc:test/app.bsky.feed.post/${index + 1}`,
+      cid: `cid-${index + 1}`,
+    });
   });
 
   it("does not post or log an eclipse whose maximum falls outside the check-interval window", async () => {
