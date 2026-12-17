@@ -937,10 +937,10 @@ Details that matter:
 - **A reading thread (2026-12-17).** The crossing post is only the headline ("The Moon enters the Five of
   Swords 🔮"; "slips back into" for a body moving backward; the card left is no longer named, since the
   previous post already said it). Its one reply is that body's reading for the card, a
-  `Record<cardKey, string>` per body in `src/phenomena/decanReadings/` (the Moon's, the Sun's, Mercury's, Venus's, Mars's, Jupiter's, Saturn's, Uranus's and Neptune's 36 are authored). A body
-  with no readings yet, or a card missing for it, falls back to the card's horoscope gloss
-  (`MINOR_CARD_GLOSS`). The target is 360, one per body and card, written one body at a time, Moon first
-  because it is most of the volume. Readings are about the body in the card (the Moon is mood and feeling, the
+  `Record<cardKey, string>` per body in `src/phenomena/decanReadings/` (the Moon's, the Sun's, Mercury's, Venus's, Mars's, Jupiter's, Saturn's, Uranus's, Neptune's and Pluto's 36 are authored, all 360). A body
+  with no readings, or a card missing for it, would still fall back to the card's horoscope gloss
+  (`MINOR_CARD_GLOSS`) as a safety net. There is one reading per body and card (10 x 36 = 360), written one
+  body at a time, Moon first because it is most of the volume. Readings are about the body in the card (the Moon is mood and feeling, the
   Sun identity and vitality; only the Moon, which stays about 18 hours, may say "today"),
   warm, present tense, no 🔮 (the headline carries it), at most 200 graphemes, under the same voice rules as
   every card meaning (§9.5: no clinical, Victorian-moralizing or religious wording, enforced by

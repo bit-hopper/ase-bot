@@ -7,6 +7,7 @@ import { MARS_DECAN_READINGS } from "../../src/phenomena/decanReadings/mars.js";
 import { MERCURY_DECAN_READINGS } from "../../src/phenomena/decanReadings/mercury.js";
 import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
 import { NEPTUNE_DECAN_READINGS } from "../../src/phenomena/decanReadings/neptune.js";
+import { PLUTO_DECAN_READINGS } from "../../src/phenomena/decanReadings/pluto.js";
 import { SATURN_DECAN_READINGS } from "../../src/phenomena/decanReadings/saturn.js";
 import { SUN_DECAN_READINGS } from "../../src/phenomena/decanReadings/sun.js";
 import { URANUS_DECAN_READINGS } from "../../src/phenomena/decanReadings/uranus.js";
@@ -51,7 +52,7 @@ describe("decan transit readings", () => {
     });
   }
 
-  it("the Moon, the Sun, Mercury, Venus, Mars, Jupiter, Saturn, Uranus and Neptune are authored", () => {
+  it("all ten bodies are authored: 360 readings, one per body and card", () => {
     expect(DECAN_TRANSIT_READINGS.moon).toBe(MOON_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.sun).toBe(SUN_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.mercury).toBe(MERCURY_DECAN_READINGS);
@@ -61,6 +62,9 @@ describe("decan transit readings", () => {
     expect(DECAN_TRANSIT_READINGS.saturn).toBe(SATURN_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.uranus).toBe(URANUS_DECAN_READINGS);
     expect(DECAN_TRANSIT_READINGS.neptune).toBe(NEPTUNE_DECAN_READINGS);
+    expect(DECAN_TRANSIT_READINGS.pluto).toBe(PLUTO_DECAN_READINGS);
+    expect(Object.keys(DECAN_TRANSIT_READINGS)).toHaveLength(10);
+    expect(Object.values(DECAN_TRANSIT_READINGS).reduce((n, readings) => n + Object.keys(readings!).length, 0)).toBe(360);
   });
 
   it("no two bodies share a reading for the same card", () => {
@@ -77,8 +81,14 @@ describe("decan transit readings", () => {
     }
   });
 
-  it("falls back to the card gloss for a body that is not authored yet", () => {
-    expect(decanTransitReading("pluto", "five_of_swords")).toBe(MINOR_CARD_GLOSS.five_of_swords);
+  it("still falls back to the card gloss if a body's readings are ever missing", () => {
+    const authored = DECAN_TRANSIT_READINGS.pluto;
+    try {
+      delete DECAN_TRANSIT_READINGS.pluto;
+      expect(decanTransitReading("pluto", "five_of_swords")).toBe(MINOR_CARD_GLOSS.five_of_swords);
+    } finally {
+      DECAN_TRANSIT_READINGS.pluto = authored;
+    }
   });
 
   it("throws on a card key that exists nowhere, rather than posting an empty reply", () => {

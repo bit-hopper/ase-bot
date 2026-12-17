@@ -3,7 +3,7 @@ import { DECAN_MATRIX } from "../../src/data/decans.js";
 import { PLANETS } from "../../src/data/types.js";
 import { MINOR_CARD_GLOSS } from "../../src/horoscope/copy/cards.js";
 import type { DecanCrossingEvent } from "../../src/phenomena/decanCrossings.js";
-import { decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
+import { DECAN_TRANSIT_READINGS, decanTransitReading } from "../../src/phenomena/decanReadings/index.js";
 import { MOON_DECAN_READINGS } from "../../src/phenomena/decanReadings/moon.js";
 import {
   formatDecanCrossingEvent,
@@ -99,9 +99,15 @@ describe("formatPhenomenon", () => {
       expect(reading).not.toBe(MINOR_CARD_GLOSS.five_of_swords);
     });
 
-    it("a body with no authored readings yet falls back to the card gloss", () => {
-      const [, reading] = formatDecanCrossingEvent(crossing("pluto", 29, 30, "forward"));
-      expect(reading).toBe(MINOR_CARD_GLOSS.five_of_swords);
+    it("a body whose readings are missing still falls back to the card gloss", () => {
+      const authored = DECAN_TRANSIT_READINGS.pluto;
+      try {
+        delete DECAN_TRANSIT_READINGS.pluto;
+        const [, reading] = formatDecanCrossingEvent(crossing("pluto", 29, 30, "forward"));
+        expect(reading).toBe(MINOR_CARD_GLOSS.five_of_swords);
+      } finally {
+        DECAN_TRANSIT_READINGS.pluto = authored;
+      }
     });
 
     it("every body x every decan x both directions: a 🔮 headline and a plain reading, no ✨, no em-dash, within 300 graphemes", () => {
