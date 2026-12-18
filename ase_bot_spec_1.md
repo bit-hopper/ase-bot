@@ -1,6 +1,6 @@
 # Hottie — 🧚🏾‍♀️ Whimsical Astrology Bot: Implementation Specification
 
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Protocol:** AT Protocol (Bluesky / ATProto ecosystem)  
 **Bot Handle:** `@hottie.tinylil.world` (live — formerly `@ase.tinylil.world`; login uses `ASE_HANDLE`, preferably set to the DID)  
 **Engine Name:** 🧚🏾‍♀️ Whimsical Astrology Engine
@@ -13,7 +13,11 @@ keep "ase".
 **Whimsy cadence update (2026-12-11):** whimsy is now **3 posts a day** (`POSTS_PER_DAY` = 3), down from 6 in
 v1.6.0; window, New Moon rule and horoscope clearance are unchanged. Where the text below says 6/day, 3/day now applies.
 
-**Unreleased (2026-12-16):** weekly and monthly horoscope roots now quote the moon-phase post they open on (§16, §13.5).
+**v1.7.0 change note:** **decan crossings are now a two-post thread (§9.8).** The headline reads "Venus enters the
+Six of Cups 🔮" ("slips back into" for a body moving backward; the card left is no longer named) and one reply carries
+that body's reading for the card. All 360 readings are authored (10 bodies x 36 decan cards, in
+`src/phenomena/decanReadings/`), checked against the Rider-Waite-Smith images and Waite's *Pictorial Key*. Also: weekly
+and monthly horoscope roots now quote the moon-phase post they open on (§16, §13.5; needs migration 012).
 
 **v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
 now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
