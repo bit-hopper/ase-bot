@@ -6,62 +6,62 @@
  */
 export const SUN_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "Your sense of self looks past the familiar toward what's next. These days favor choosing a direction and saying it out loud.",
-  three_of_wands: "What you set in motion is traveling, and you get to watch it go. Keep a long view and a patient eye.",
-  four_of_wands: "Your energy settles into something warm and shared. Home, community and a good celebration are all well placed now.",
+  two_of_wands: "Your sense of self looks past the familiar toward what's next. A figure on the parapet, the world in one hand.",
+  three_of_wands: "What you set in motion is traveling, and you watch from the cliff. Ships on the water, and a long view ahead.",
+  four_of_wands: "Your energy settles into something warm and shared. Flowers strung between four staves, and a bridge to a house that feels like home.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Your confidence may feel out in the cold for a while. Accept the help that's offered; your worth isn't measured by what's in your hands right now.",
-  six_of_pentacles: "You come alive through fair exchange. Give freely, receive gladly, and keep it even.",
-  seven_of_pentacles: "You pause to see what your effort has grown. Patience and steady tending are the work now.",
+  five_of_pentacles: "Your confidence may feel out in the cold for a while, like two figures in the snow passing a lit window. Your worth isn't measured by what's in your hands right now.",
+  six_of_pentacles: "You come alive through fair exchange. The scales are steady, one hand gives, one receives, and everything stays even.",
+  seven_of_pentacles: "You pause to see what your effort has grown. Leaning on the hoe, looking at what ripens on the bush.",
 
   // Gemini: Swords
-  eight_of_swords: "Your options look narrower than they are. Turn your head, take one small step, and notice the room that's actually there.",
+  eight_of_swords: "Your options look narrower than they are. A figure blindfolded among the swords, with open ground beyond.",
   nine_of_swords: "Your thoughts run loud and late. Night makes every shadow long, and the morning light brings each one back to its true size.",
-  ten_of_swords: "A hard chapter reaches its end, and you're still standing. Let it finish, then turn toward the new light.",
+  ten_of_swords: "A hard chapter reaches its end, and you are still standing. A thin line of dawn waits on the horizon.",
 
   // Cancer: Cups
-  two_of_cups: "Your heart finds its match. Honest, two-way connection is favored, with each of you seen as you are.",
-  three_of_cups: "Your joy wants company. Friends, celebrations and long evenings at a shared table are favored.",
-  four_of_cups: "You turn inward and the usual offers feel flat. Look up; something is quietly being held out to you.",
+  two_of_cups: "Your heart finds its match. Two cups raised, and each of you seen as you are.",
+  three_of_cups: "Your joy wants company. Cups raised in a garden, friends close, and a celebration that runs late.",
+  four_of_cups: "You turn inward, and the usual offers feel flat. A hand from the clouds quietly holds out a cup.",
 
   // Leo: Wands
   five_of_wands: "Your drive meets other people's drive, and things get lively. Friendly competition sharpens everyone here.",
-  six_of_wands: "You're seen, and you've earned it. Step into the recognition and share the credit generously.",
-  seven_of_wands: "You hold your position with quiet confidence. Stand firm on what matters and let the rest go.",
+  six_of_wands: "You're seen, and you've earned it. A laurelled rider leads, and a crowd lines the way.",
+  seven_of_wands: "You hold your position with quiet confidence. High ground, a clear view, and the vantage in your favor.",
 
   // Virgo: Pentacles
   eight_of_pentacles: "Your energy goes into the craft. Steady practice and small improvements pay off, and careful work earns its pride.",
-  nine_of_pentacles: "You feel at ease in your own company and your own making. Enjoy your independence and everything it has built.",
+  nine_of_pentacles: "You feel at ease in your own company and your own making. A garden in full vine, and a bird resting on your wrist.",
   ten_of_pentacles: "Your sense of self puts down roots. Family, long-term plans and building something meant to last are all favored.",
 
   // Libra: Swords
-  two_of_swords: "You stand at a fork and weigh it calmly. Take your time, gather what you need to know, then choose.",
-  three_of_swords: "A tender spot is in the light. Feel what's there instead of hurrying past it; it eases once it's been seen.",
-  four_of_swords: "Your energy asks for a pause. Quiet and recovery come first; resting is how you refill.",
+  two_of_swords: "You weigh it calmly, blindfolded and balanced. Swords cross over the heart, and the sea is quiet behind.",
+  three_of_swords: "A tender spot is in the light. A heart beneath the rain, and it eases once it has been seen.",
+  four_of_swords: "Your energy asks for a pause. Quiet as a carved knight at rest, refilling slowly.",
 
   // Scorpio: Cups
-  five_of_cups: "You're looking hard at what's been lost. Grieve it fully, and then turn to what's still yours.",
+  five_of_cups: "You're looking hard at what's been lost. Three cups spilled, and two still standing behind you.",
   six_of_cups: "The past comes back warm and familiar. Old friends, childhood memories and gifts that carry forward are near.",
-  seven_of_cups: "Possibilities glitter in every direction. Daydream widely, then choose the one you'd really build.",
+  seven_of_cups: "Possibilities glitter in every direction. A sky of cups, each one holding its own vision.",
 
   // Sagittarius: Wands
   eight_of_wands: "Things pick up speed and your plans line up. Quick moves and clear messages carry you along.",
-  nine_of_wands: "You're weary but not done. One more push is in you, so keep your boundaries firm and your rest in sight.",
-  ten_of_wands: "You're carrying a lot. Sort out what's truly yours to hold, and hand off the rest.",
+  nine_of_wands: "You're weary but not done. Bandaged and upright behind a wall of staves, with one more push in you.",
+  ten_of_wands: "You're carrying a lot. Ten staves in your arms, and the village within sight.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "You keep several things in the air with a steady rhythm. Stay flexible, adjust as you go, and don't promise more than you can juggle.",
-  three_of_pentacles: "Your skill meets other people's, and something solid gets made. Teamwork, good plans and open ears for feedback all help.",
-  four_of_pentacles: "You protect what you've built. Sensible saving and steady boundaries are wise, as long as you keep one hand open.",
+  two_of_pentacles: "You keep several things in the air with a steady rhythm. Coins loop, and a swell rolls gently underneath.",
+  three_of_pentacles: "Your skill meets other people's, and something solid gets made. A mason at the bench, and plans passed between hands.",
+  four_of_pentacles: "You protect what you've built. A coin held to the chest, two beneath your feet, and the town at your back.",
 
   // Aquarius: Swords
-  five_of_swords: "Winning the argument may mean losing something else. Choose your battles, and check who's still beside you at the end.",
-  six_of_swords: "You're leaving rough water behind. Travel light, keep a steady course, and trust where you're heading.",
-  seven_of_swords: "You find a clever way around the obstacle. Quiet strategy works here, as long as it's a route you can stand behind.",
+  five_of_swords: "Winning the argument may mean losing something else. The field is held, and two figures walk away.",
+  six_of_swords: "You're leaving rough water behind. The ferry glides toward calmer water, swords standing upright in the bow.",
+  seven_of_swords: "You find a clever way around the obstacle. Five swords carried softly away from the camp.",
 
   // Pisces: Cups
-  eight_of_cups: "You walk away from what no longer fits, on purpose. Leave gently and head toward something truer.",
-  nine_of_cups: "Your wish comes within reach, and you can feel it. Gratitude and enjoyment fit; savor what's already good.",
+  eight_of_cups: "You walk away from what no longer fits, on purpose. Past the stacked cups, and toward the hills.",
+  nine_of_cups: "Your wish comes within reach, and you can feel it. Arms folded, with a full shelf of cups behind you.",
   ten_of_cups: "Your heart finds its home. Family, belonging and the quiet joy of everyone together take center stage.",
 };

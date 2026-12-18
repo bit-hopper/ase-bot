@@ -10,7 +10,7 @@ export const SATURN_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
   two_of_wands: "The plan gets its blueprint. You stand on the parapet with the world in your hand, and the year ahead is measured out in stone.",
   three_of_wands: "A long venture rides on a deep keel. The ship moves slowly over the water, and the one on the cliff has learned how to watch the horizon.",
-  four_of_wands: "A foundation laid long ago holds the whole celebration up. The garlands hang from something built to last.",
+  four_of_wands: "A foundation laid long ago holds the whole celebration up. The flowers and leaves overhead rest on something built to last.",
 
   // Taurus: Pentacles
   five_of_pentacles: "A lean stretch that lasts through the seasons. The window glows across the snow, and the cold teaches what shelter is worth.",
@@ -24,7 +24,7 @@ export const SATURN_DECAN_READINGS: Record<string, string> = {
 
   // Cancer: Cups
   two_of_cups: "A bond tested by time and still standing. Two cups set side by side, and the promise between them is counted in years.",
-  three_of_cups: "A circle of friends that has weathered years. The toast is quiet and steady, and the table is old and well worn.",
+  three_of_cups: "A circle of friends that has weathered years. The toast is quiet and steady, and the garden has been tended long enough to show it.",
   four_of_cups: "A long season of folded arms. Three cups stand ready, a fourth is offered, and the tree at your back is in no hurry.",
 
   // Leo: Wands
@@ -44,7 +44,7 @@ export const SATURN_DECAN_READINGS: Record<string, string> = {
 
   // Scorpio: Cups
   five_of_cups: "Spilled cups and a long look at them. Grief keeps its own pace, and the bridge across the river waits through the season.",
-  six_of_cups: "An old courtyard, an old gift, an old friend. Memory is a house with deep foundations, and a year passes walking through its rooms.",
+  six_of_cups: "An old garden, an old gift, an old friend. Memory is a house with deep foundations, and a year passes walking through its rooms.",
   seven_of_cups: "Cups glitter in the clouds while the ground beneath them holds still. A year of dreams waiting to be tested against what can bear weight.",
 
   // Sagittarius: Wands
@@ -55,7 +55,7 @@ export const SATURN_DECAN_READINGS: Record<string, string> = {
   // Capricorn: Pentacles
   two_of_pentacles: "A year of keeping two things afloat. The ledger shifts and the waves roll on, and steadiness is built from constant small corrections.",
   three_of_pentacles: "The arch rises stone by stone. Mason, planner and patron stand together, and the work is larger than the season it began in.",
-  four_of_pentacles: "The coins are counted and the gate is shut. A long season of keeping what's yours, with the walls built high and thick.",
+  four_of_pentacles: "A coin on the crown, one held to the chest, two beneath the feet. A long season of holding fast to what's yours, steady as a figure carved in stone.",
 
   // Aquarius: Swords
   five_of_swords: "The argument is won, the field is quiet, and a season of consequences settles in with the cold wind.",

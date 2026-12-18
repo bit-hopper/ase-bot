@@ -8,7 +8,7 @@
  */
 export const URANUS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "The map in your hand starts to redraw itself. The horizon keeps moving, and the plan you began with is only the first draft.",
+  two_of_wands: "The globe in your hand redraws its own map. The horizon keeps moving, and the plan you began with is only the first draft.",
   three_of_wands: "The ships return by routes no chart showed. The coastline is not the one anyone drew, and the watcher on the cliff keeps learning it.",
   four_of_wands: "The gate swings open onto a celebration nobody planned. Home and belonging are redesigned from the ground up, over a long chapter.",
 
@@ -24,7 +24,7 @@ export const URANUS_DECAN_READINGS: Record<string, string> = {
 
   // Cancer: Cups
   two_of_cups: "Two people meet in a way neither expected, and the bond keeps surprising them. It refuses to follow a template, however many years it runs.",
-  three_of_cups: "The circle widens to include faces that wouldn't have fit the old guest list. Friendship is reinvented, with new songs at the table.",
+  three_of_cups: "The circle widens to include faces that wouldn't have fit the old guest list. Friendship is reinvented, with new songs in the garden.",
   four_of_cups: "A hand from the clouds offers a cup nobody ordered. The old comforts feel pale beside the strange one waiting.",
 
   // Leo: Wands
@@ -53,12 +53,12 @@ export const URANUS_DECAN_READINGS: Record<string, string> = {
   ten_of_wands: "A great load carried toward a village that is redrawing itself. The destination changes as you walk.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "The juggling gets stranger, with new forms of earning mixed among the old ones. The waves come from a new direction, and the balance adjusts.",
+  two_of_pentacles: "The juggling gets stranger, with new things mixed among the old. The waves come from a new direction, and the balance adjusts.",
   three_of_pentacles: "A blueprint drawn in a new language. The builders learn to read it together, and the arch rises into a shape none of them had seen.",
-  four_of_pentacles: "The vault door hums and the locks loosen on their own. Holding on and letting go trade places more than once.",
+  four_of_pentacles: "A coin on the crown, a coin clasped to the chest, and the grip loosens on its own. Holding on and letting go trade places more than once.",
 
   // Aquarius: Swords
-  five_of_swords: "The field of the quarrel keeps shifting underfoot. The argument is over lines redrawn while everyone looked at the swords.",
+  five_of_swords: "The field of the quarrel keeps shifting underfoot. The argument is over lines that were redrawn while everyone watched the swords.",
   six_of_swords: "A crossing toward a shore that wasn't on the map when the boat left. The far bank changes as you approach.",
   seven_of_swords: "A clever escape that rewrites the rules of the camp. The routes are unconventional, and the plan is improvised at each turn.",
 

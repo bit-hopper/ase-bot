@@ -11,7 +11,7 @@ export const NEPTUNE_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
   two_of_wands: "The globe in your hand glows like a lantern in mist. The horizon is more dream than coastline, and the plan is still half imagined.",
   three_of_wands: "Ships are out in the haze, and the shore is hard to tell from the sky. The watchers see what their longing paints on the water.",
-  four_of_wands: "The garlands blur into a shimmer, and the celebration feels half dream. Belonging here is more feeling than address, a home built of shared longing.",
+  four_of_wands: "The strung leaves blur into a shimmer, and the celebration feels half dream. Belonging here is more feeling than address, a home built of shared longing.",
 
   // Taurus: Pentacles
   five_of_pentacles: "Snow, and a lit window that seems to float. Need and hope blur together, and what counts as shelter shifts like breath on a pane.",
@@ -56,7 +56,7 @@ export const NEPTUNE_DECAN_READINGS: Record<string, string> = {
   // Capricorn: Pentacles
   two_of_pentacles: "The coins rock like boats on a swell. The balance is sea-rhythm more than arithmetic, and the waves behind the juggler are huge and calm.",
   three_of_pentacles: "A hall rises from a shared vision. The builders hold a picture in common that none could draw alone, and the arch follows that dream.",
-  four_of_pentacles: "The coins sit close, and the sea goes on beyond the wall. The vault is a small lit room in a very large night.",
+  four_of_pentacles: "A coin held close against the chest, with the town glowing faint behind. The figure is a small lit circle of certainty in a very large dusk.",
 
   // Aquarius: Swords
   five_of_swords: "The quarrel is half imagined, and so is the victory. Swords gleam in the mist, and who won and who lost is hard to recall.",
@@ -64,7 +64,7 @@ export const NEPTUNE_DECAN_READINGS: Record<string, string> = {
   seven_of_swords: "A plan made of smoke and shadow. The swords go under the arm, and the camp looks like a painting in the dusk.",
 
   // Pisces: Cups
-  eight_of_cups: "The walk away from the cups is a walk toward the sea. The moon hangs above the hills like a lantern, and the call is soft, certain and wordless.",
+  eight_of_cups: "The walk away from the cups follows the water toward the hills. The moon hangs above them like a lantern, and the call is soft, certain and wordless.",
   nine_of_cups: "A wish granted in a dream-soft light. Contentment arrives like warm water, slow and total.",
   ten_of_cups: "A rainbow over a home in soft light. The love at the door reaches past the family, toward everyone the long road has touched.",
 };

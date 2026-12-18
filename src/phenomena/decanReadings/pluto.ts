@@ -11,10 +11,10 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
   two_of_wands: "The globe in your hand is heavy as a stone from deep underground. The plan reaches for something with real power in it, and the view from the wall is of bedrock.",
   three_of_wands: "The ships carry cargo from far below the waterline. What returns from the horizon has been changed in the crossing, and so is the watcher who receives it.",
-  four_of_wands: "The celebration stands on foundations dug deep. Belonging is rebuilt from the roots up, and the garlands hang over a very old, very strong floor.",
+  four_of_wands: "The celebration stands on foundations dug deep. Belonging is rebuilt from the roots up, and the leaves strung overhead are only the top of something very old and very strong.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Snow over frozen ground, and everything unnecessary falls away. What remains in the cold is the essential, and it's surprisingly durable.",
+  five_of_pentacles: "Snow over frozen ground, and everything unnecessary falls away. What remains in the cold is the essential, and it holds.",
   six_of_pentacles: "Power moves from hand to hand, and the scales show who holds what. Giving and receiving are laid bare, down to their roots.",
   seven_of_pentacles: "Deep in the soil, roots are doing their slow work. The harvest is rooted deeper than any one planting, and what grows in this field outlasts the one who tends it.",
 
@@ -45,7 +45,7 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
 
   // Scorpio: Cups
   five_of_cups: "Spilled cups, and a long look at what was lost. The grief goes to the bottom of the river, and it carries the whole weight of the thing.",
-  six_of_cups: "The old courtyard sits on layers of older memory. Childhood goes deep, and what was given there still shapes the ground.",
+  six_of_cups: "The old garden sits on layers of older memory. Childhood goes deep, and what was given there still shapes the ground.",
   seven_of_cups: "Seven cups in the clouds, and some of them reach down to the roots of a life. The pull of these dreams has depth to it.",
 
   // Sagittarius: Wands
@@ -54,9 +54,9 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
   ten_of_wands: "A great load, carried a very long way. The weight is the weight of a whole undertaking, and the one carrying it is being forged by it.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "Two coins swing on a loop, and beneath them runs a deep current of resources. Each small adjustment moves something larger than it seems.",
+  two_of_pentacles: "Two coins swing on a loop, and beneath them runs a deep current. Each small adjustment moves something larger than it seems.",
   three_of_pentacles: "Something monumental is built by many hands. The arch carries authority, and the work is the sort that outlives its builders.",
-  four_of_pentacles: "The vault is sealed around what is most guarded. Control, security and the grip itself become the subject, and the walls are very thick.",
+  four_of_pentacles: "A coin on the crown, one clasped to the chest, two beneath the feet. Holding on is the whole subject here, and the grip goes down to the root.",
 
   // Aquarius: Swords
   five_of_swords: "The quarrel is really about who holds the field. Swords gathered, backs turned, and the ground remade by the way it ended.",
@@ -64,7 +64,7 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
   seven_of_swords: "A hidden move, made with quiet force. The swords go under the arm, and the camp sleeps unaware of how much is changing under its feet.",
 
   // Pisces: Cups
-  eight_of_cups: "The path leads past the last cup into deeper country. The leaving is a descent as much as a climb, toward a truer shape of the self.",
+  eight_of_cups: "The path leads past the last cup into deeper country. The leaving costs something, and it heads toward a truer shape of the self.",
   nine_of_cups: "A satisfaction with roots. The cups gleam on a shelf, and the abundance sits on something earned and deeply held.",
   ten_of_cups: "A rainbow over a home rebuilt from the foundation. The family at the door has been through a great deal, and the joy has weight to it.",
 };
