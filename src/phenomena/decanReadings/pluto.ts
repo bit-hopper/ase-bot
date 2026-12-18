@@ -3,8 +3,9 @@
  * "slips back into", when Pluto is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Pluto is depth, power, roots, what lies underneath and the slow remaking of it, so each line is
  * about what a very long, deep change looks like inside that card. Same voice as the others (spec §9.5): evocative, and
- * it describes rather than instructs or predicts. Pluto stays in a decan twenty years or more, so these speak of
- * bedrock, roots and generations, never "today", a season, or a count of years.
+ * it describes rather than instructs or predicts. Pluto stays in a decan about four to ten years (its orbit
+ * is uneven), long enough to feel like an era, so these speak of bedrock and roots, never "today", a season, or a count
+ * of years.
  */
 export const PLUTO_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
@@ -15,7 +16,7 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
   // Taurus: Pentacles
   five_of_pentacles: "Snow over frozen ground, and everything unnecessary falls away. What remains in the cold is the essential, and it's surprisingly durable.",
   six_of_pentacles: "Power moves from hand to hand, and the scales show who holds what. Giving and receiving are laid bare, down to their roots.",
-  seven_of_pentacles: "Deep in the soil, roots are doing their slow work. The harvest is generational, and what grows in this field outlasts the one who tends it.",
+  seven_of_pentacles: "Deep in the soil, roots are doing their slow work. The harvest is rooted deeper than any one planting, and what grows in this field outlasts the one who tends it.",
 
   // Gemini: Swords
   eight_of_swords: "The bindings come undone from inside. Whatever held you in place is traced to its roots and thoroughly loosened.",
@@ -35,7 +36,7 @@ export const PLUTO_DECAN_READINGS: Record<string, string> = {
   // Virgo: Pentacles
   eight_of_pentacles: "The craft goes down to the root. Work becomes a deep, quiet commitment, and each coin carved is a piece of an identity being made.",
   nine_of_pentacles: "A garden whose roots go far below the wall. The solitude is sovereign, and the abundance rests on something deeper than ease.",
-  ten_of_pentacles: "A dynasty's foundations, generations deep. What stands here was built with power, and it carries the weight of everyone who laid a stone.",
+  ten_of_pentacles: "A dynasty's foundations, dug deep and set in stone. What stands here was built with power, and it carries the weight of everyone who laid a stone.",
 
   // Libra: Swords
   two_of_swords: "Blades crossed over the heart, and a question too deep to answer lightly. The stillness holds something enormous, waiting underneath.",

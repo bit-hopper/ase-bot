@@ -3,14 +3,14 @@
  * "slips back into", when Neptune is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Neptune is dreams, imagination, compassion, mist and the dissolving of edges, so each line is
  * about what a long tide of vision and blur looks like inside that card. Same voice as the others (spec §9.5):
- * evocative, and it describes rather than instructs or predicts. Neptune stays in a decan about fourteen years, longer
- * than most people stay in one job or one town, so these speak of a long tide or a generation and carry no sense of
+ * evocative, and it describes rather than instructs or predicts. Neptune stays in a decan about four and a half years,
+ * long enough to feel like a tide rather than an event, so these speak of a long tide or a drift and carry no sense of
  * "today", a season, or a count of years.
  */
 export const NEPTUNE_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
   two_of_wands: "The globe in your hand glows like a lantern in mist. The horizon is more dream than coastline, and the plan is still half imagined.",
-  three_of_wands: "Ships are out in the haze, and the shore is hard to tell from the sky. A whole generation watches the water and sees what its longing paints there.",
+  three_of_wands: "Ships are out in the haze, and the shore is hard to tell from the sky. The watchers see what their longing paints on the water.",
   four_of_wands: "The garlands blur into a shimmer, and the celebration feels half dream. Belonging here is more feeling than address, a home built of shared longing.",
 
   // Taurus: Pentacles

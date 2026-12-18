@@ -3,8 +3,8 @@
  * "slips back into", when Uranus is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Uranus is the unexpected, awakening, reinvention and the break from the pattern, so each line is
  * about what a long stretch of change and surprise looks like inside that card. Same voice as the others (spec §9.5):
- * evocative, and it describes rather than instructs or predicts. Uranus stays in a decan about seven years, so these
- * speak of "these years" or a chapter, never of "today" or a season.
+ * evocative, and it describes rather than instructs or predicts. Uranus stays in a decan about two and a third years,
+ * so these speak of "these years" or a chapter, never of "today" or a season.
  */
 export const URANUS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
