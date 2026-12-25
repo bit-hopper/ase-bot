@@ -9,16 +9,18 @@ describe("formatHelpQuick (default /help)", () => {
     expect(fitsInOnePost(thread[0]!)).toBe(true);
   });
 
-  it("is exactly the wording the user chose (2026-11-27)", () => {
+  it("is exactly the wording the user chose (2026-11-27, greeting updated and proofread 2026-12-25)", () => {
     expect(formatHelpQuick()).toEqual([
       [
-        "🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐",
+        "🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐",
         "",
-        "Try '@hottie.tinylil.world draw' to draw a random card",
+        "What's your star sign?",
+        "",
+        "Try '@hottie.tinylil.world draw' to draw a random card.",
         "",
         "For more:",
         "",
-        "set sun [sign] e.g set sun libra",
+        "set sun [sign] e.g., set sun libra",
         "reading — for a Sun sign reading",
         "list all — to list all commands",
       ].join("\n"),
@@ -27,13 +29,13 @@ describe("formatHelpQuick (default /help)", () => {
 
   it("introduces the bot as Hottie and leads with a copy-pasteable draw example", () => {
     const post = formatHelpQuick()[0]!;
-    expect(post).toContain("Hi, I'm Hottie — an astrology bot 🪐");
-    expect(post).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
+    expect(post).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nWhat's your star sign?");
+    expect(post).toContain("Try '@hottie.tinylil.world draw' to draw a random card.");
   });
 
   it("includes the two most important commands, with a copy-pasteable set example", () => {
     const post = formatHelpQuick()[0]!;
-    expect(post).toContain("set sun [sign] e.g set sun libra");
+    expect(post).toContain("set sun [sign] e.g., set sun libra");
     expect(post).toContain("reading");
   });
 
@@ -54,8 +56,19 @@ describe("formatHelpFull (help list-all)", () => {
 
   it("opens with the same Hottie greeting and draw example as the quick help", () => {
     const first = formatHelpFull()[0]!;
-    expect(first).toContain("Hi, I'm Hottie — an astrology bot 🪐");
-    expect(first).toContain("Try '@hottie.tinylil.world draw' to draw a random card");
+    expect(first).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nWhat's your star sign?");
+    expect(first).toContain("Try '@hottie.tinylil.world draw' to draw a random card.");
+  });
+
+  it("writes Sun and Moon capitalized, like the rest of the bot's replies", () => {
+    const full = formatHelpFull().join("\n");
+    expect(full).toContain("sign — your Sun sign");
+    expect(full).toContain("moon — current Moon sign & phase");
+    expect(full).not.toMatch(/\b(sun|moon) sign\b/);
+  });
+
+  it("does not pad commands into columns: Bluesky's font is proportional, so spaces never line up", () => {
+    for (const post of [...formatHelpQuick(), ...formatHelpFull()]) expect(post).not.toMatch(/\S {2,}\S/);
   });
 
   it("does not advertise the silent pull alias", () => {

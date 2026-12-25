@@ -1143,25 +1143,27 @@ All clear — nothing's retrograde right now.
 Two-post thread (9 commands no longer fit the single-post form the original mockup assumed):
 
 ```
-🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
+🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
 
-Try '@hottie.tinylil.world draw' to draw a random card
+What's your star sign?
+
+Try '@hottie.tinylil.world draw' to draw a random card.
 
 All commands:
 
 set sun [sign] moon [sign] rising [sign]
-reading  — for a Sun, Moon & Rising reading
-chart    — your element balance
-draw     — one card from the full deck
+reading — for a Sun, Moon & Rising reading
+chart — your element balance
+draw — one card from the full deck
 ```
 ```
-moon     — current moon sign & phase
+moon — current Moon sign & phase
 check [planet] — sky position & retrograde
 check all — every planet at once
 check retrograde — which planets are retrograde right now
-sign     — your sun sign
-divine   — a card drawn from today's sky
-help     — this message
+sign — your Sun sign
+divine — a card drawn from today's sky
+help — this message
 ```
 ```
 🪐 Horoscopes: I post a thread daily, weekly & monthly, with a reply for every sign. Find yours in the replies.
@@ -1174,13 +1176,15 @@ The bare `/help` (no `list-all`) reply is a shorter single-post getting-started 
 full reference above:
 
 ```
-🧚🏾‍♀️ Hi, I'm Hottie — an astrology bot 🪐
+🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
 
-Try '@hottie.tinylil.world draw' to draw a random card
+What's your star sign?
+
+Try '@hottie.tinylil.world draw' to draw a random card.
 
 For more:
 
-set sun [sign] e.g set sun libra
+set sun [sign] e.g., set sun libra
 reading — for a Sun sign reading
 list all — to list all commands
 ```
@@ -1189,6 +1193,12 @@ The wording above is the user's (2026-11-27). Because it tells people to send `l
 treats a post that is just "list all" (or "list-all", any case, optional @mention and trailing punctuation) as
 `help list-all` (§4.3), so the hint works exactly as written. It must be the whole post: "list all my signs" is
 ordinary chat and is ignored. `help list all` and `help list-all` both open the full help too.
+
+The greeting at the top of both helps (identical in each) was changed by the user on 2026-12-25: the first line is
+"Hi, I'm Hottie, an astrology bot 🪐", then a blank line, then "What's your star sign?". The same day the whole text got
+a spelling, grammar and format pass: sentences capitalized, "e.g.," with its periods and comma, a closing period on the
+draw example, "Sun" and "Moon" capitalized, and no extra spaces padding the command names into columns (Bluesky's
+font is proportional, so padded columns never line up).
 
 ---
 
