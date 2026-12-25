@@ -2,68 +2,76 @@
  * Uranus's reading for each of the 36 decan cards: the reply under a "Uranus enters the Five of Swords." post (or
  * "slips back into", when Uranus is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Uranus is the unexpected, awakening, reinvention and the break from the pattern, so each line is
- * about what a long stretch of change and surprise looks like inside that card. Same voice as the others (spec §9.5):
- * evocative, and it describes rather than instructs or predicts. Uranus stays in a decan about two and a third years,
- * so these speak of "these years" or a chapter, never of "today" or a season.
+ * about what a long stretch of change and surprise looks like inside that card. Each line is the card's upright
+ * divinatory meaning in Waite's *Pictorial Key* (not a description of the picture: no figures, objects or scenery), put
+ * in simple, plain, gently poetic words: say the feeling outright, never a vague figure of speech.
+ *
+ * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
+ * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
+ * the same as the Moon's, the Sun's, Mercury's, Venus's, Mars's, Jupiter's and Saturn's (spec §9.5): warm, describes
+ * rather than instructs, no clinical, Victorian-moralizing or religious wording. Uranus takes about 2.3 years on average
+ * to get through a decan, but retrograde loops split that up: a typical stay between posts is about 196 days (about six
+ * and a half months), and up to about 2.1 years at the 90th percentile. Every Uranus visit includes a retrograde, so
+ * there is no separate retrograde figure. So these speak of "these years", never of "today".
  */
 export const URANUS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "The globe in your hand redraws its own map. The horizon keeps moving, and the plan you began with is only the first draft.",
-  three_of_wands: "The ships return by routes no chart showed. The coastline is not the one anyone drew, and the watcher on the cliff keeps learning it.",
-  four_of_wands: "The gate swings open onto a celebration nobody planned. Home and belonging are redesigned from the ground up, over a long chapter.",
+  two_of_wands: "Plans that keep changing as new possibilities appear, and the courage to step beyond what is comfortable and familiar.",
+  three_of_wands: "Established strength, an enterprise growing in unexpected ways, and a capable ally whose help comes from an unusual direction.",
+  four_of_wands: "Harmony, a safe place to rest, and finished work enjoyed in unplanned ways, with a sense of belonging that is reinvented over these years.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "A lean time with odd doors in it. Help comes from places no old map of shelter shows.",
-  six_of_pentacles: "The old ways of giving and receiving get rewired. The scales are rebuilt, and what counts as fair is being rewritten.",
-  seven_of_pentacles: "The field is replanted in patterns no one has used before. Strange shoots come up, and the harvest looks nothing like the seed packet.",
+  five_of_pentacles: "Want and money trouble, with the hurt of feeling left out, and help turning up from places nobody expected.",
+  six_of_pentacles: "Generosity and gifts, giving and receiving in unconventional ways, and a present prosperity that comes from a surprising source.",
+  seven_of_pentacles: "Weighing what effort has earned, with business and barter taking unusual turns and results looking different from what was hoped.",
 
   // Gemini: Swords
-  eight_of_swords: "The blindfold loosens, and walls you took for stone turn out to be stage sets.",
-  nine_of_swords: "Night thoughts crackle like a radio between stations. These years carry odd signals, and the mind keeps retuning itself.",
-  ten_of_swords: "The old structure lies flat, and the open ground is wide and unclaimed. Nothing about it has a name yet.",
+  eight_of_swords: "Restriction, harsh criticism, and conflict, with a restless urge to break free and a sudden sense that the limits are not as fixed as they seem.",
+  nine_of_swords: "Worry and disappointment, a low stretch of racing thoughts, with troubles that appear suddenly and feel hard to explain.",
+  ten_of_swords: "Pain, tears, and deep sadness at a sudden ending, with the shock of the loss felt through these years.",
 
   // Cancer: Cups
-  two_of_cups: "Two people meet in a way neither expected, and the bond keeps surprising them. It refuses to follow a template, however many years it runs.",
-  three_of_cups: "The circle widens to include faces that wouldn't have fit the old guest list. Friendship is reinvented, with new songs in the garden.",
-  four_of_cups: "A hand from the clouds offers a cup nobody ordered. The old comforts feel pale beside the strange one waiting.",
+  two_of_cups: "Love, friendship, and a strong affinity, a union that is unexpected and does not follow the usual pattern.",
+  three_of_cups: "Merriment, a matter concluded in plenty, and a healing joy found in unexpected company.",
+  four_of_cups: "Weariness and boredom with all that is familiar, while a surprising offer goes unnoticed.",
 
   // Leo: Wands
-  five_of_wands: "A crowd of staves with no captain, and the rules rewritten mid-game. The contest is also an argument about what the game is.",
-  six_of_wands: "A victory that arrives down an unexpected side road. The wreath is odd, the parade is unplanned, and the crowd is a new one.",
-  seven_of_wands: "A lone stand on a hill that nobody else sees the use of. An idea ahead of its time is defended, and the view is all your own.",
+  five_of_wands: "Competition and striving on all sides, with sudden clashes and friction that becomes a source of fresh, original energy.",
+  six_of_wands: "Triumph and good news, a hope fulfilled in an unexpected way, and success that comes from doing things differently.",
+  seven_of_wands: "Courage and a stronger position, held in debate and competition with an original view that few others share.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "The craft is being reinvented while you practice it. The tools keep changing at the bench, and the work keeps finding new shapes.",
-  nine_of_pentacles: "A garden growing species no catalogue lists. Freedom is the crop, and independence blooms in odd, bright colors.",
-  ten_of_pentacles: "The family estate gains a new wing, built from ideas the old generations never had. Over these years, inheritance is remade into something unfamiliar.",
+  eight_of_pentacles: "Skilled work and craftsmanship in a preparing stage, with old methods giving way to new, inventive ones.",
+  nine_of_pentacles: "Prudence, discernment, and a sense of safety and accomplishment, with freedom and independence valued above convention.",
+  ten_of_pentacles: "Family, home, and lasting gain, with inheritance and old family patterns reshaped into something new over these years.",
 
   // Libra: Swords
-  two_of_swords: "The balance tips without a sound, and the scales turn out to be a different instrument. The surface stays still while the question reframes itself underneath.",
-  three_of_swords: "A heartbreak with a jolt in it. These years carry a sharp rearrangement, and the rain falls on ground that is being cleared.",
-  four_of_swords: "A long stillness in which the mind quietly rebuilds itself. The stone knight sleeps while the world outside his window changes its design.",
+  two_of_swords: "A truce in careful balance, tender feelings handled with care, and nothing decided, as sudden shifts keep the situation unsettled.",
+  three_of_swords: "Separation and absence, sorrow at a sudden rupture, and delay in coming to terms with the shock.",
+  four_of_swords: "Retreat, solitude, and watchful rest, a quiet time apart when old ways of thinking slowly change.",
 
   // Scorpio: Cups
-  five_of_cups: "Spilled cups, and a world changing its shape beyond the bridge. Loss comes with odd new roads starting to show past the grief.",
-  six_of_cups: "The old garden is remembered in a new light. The past keeps being re-read, and old gifts mean something no one saw at the time.",
-  seven_of_cups: "A sky full of cups, and every one unlike the last. Strange invitations arrive, with the imagination running a few steps ahead of the map.",
+  five_of_cups: "Loss and regret over hopes that fell short, with something still left and unexpected possibilities appearing.",
+  six_of_cups: "Memories, childhood, and nostalgia for the past, with old moments seen in a new light and an unexpected new acquaintance.",
+  seven_of_cups: "Imagination, daydreams, and many unusual wishes, with nothing solid yet and a restless pull toward what is new.",
 
   // Sagittarius: Wands
-  eight_of_wands: "The wands arc across the sky in patterns no one has flown before. The motion is rapid and strange, and the landing field is still being cleared.",
-  nine_of_wands: "Bandaged and braced among staves that have each changed shape. The post is held while the whole terrain reorganizes around it.",
-  ten_of_wands: "A great load carried toward a village that is redrawing itself. The destination changes as you walk.",
+  eight_of_wands: "Swiftness and sudden messages, with momentum toward a happy end that comes faster than expected.",
+  nine_of_wands: "Strength and resilience under opposition, with a pause or delay, and steadiness through years when everything keeps changing.",
+  ten_of_wands: "A heavy load of work and responsibility, with success that has a weight attached and demands that shift without warning.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "The juggling gets stranger, with new things mixed among the old. The waves come from a new direction, and the balance adjusts.",
-  three_of_pentacles: "A blueprint drawn in a new language. The builders learn to read it together, and the arch rises into a shape none of them had seen.",
-  four_of_pentacles: "A coin on the crown, a coin clasped to the chest, and the grip loosens on its own. Holding on and letting go trade places more than once.",
+  two_of_pentacles: "Playfulness mixed with complications, messages to answer, and small troubles that arrive from unexpected places.",
+  three_of_pentacles: "Skilled trade, recognition, and growing renown, earned through original methods and fresh ideas.",
+  four_of_pentacles: "Security, holding on to what is owned, and inheritance, with an uneasy pull between keeping things the same and breaking free.",
 
   // Aquarius: Swords
-  five_of_swords: "The field of the quarrel keeps shifting underfoot. The argument is over lines that were redrawn while everyone watched the swords.",
-  six_of_swords: "A crossing toward a shore that wasn't on the map when the boat left. The far bank changes as you approach.",
-  seven_of_swords: "A clever escape that rewrites the rules of the camp. The routes are unconventional, and the plan is improvised at each turn.",
+  five_of_swords: "A hollow win and a loss of standing with others, in a quarrel where the rules keep changing.",
+  six_of_swords: "A way through hard times, a practical solution, and a passage to calmer days by an unexpected means.",
+  seven_of_swords: "A scheme or attempt, hope mixed with uncertainty, and a risk of quarrel, with unconventional methods and plans made up as things go.",
 
   // Pisces: Cups
-  eight_of_cups: "The walk away from the stacked cups turns into something no one planned. The path rewrites itself under your boots.",
-  nine_of_cups: "A wish granted by a stranger route. Fulfillment arrives in shapes the wish never described, and the satisfaction is part surprise.",
-  ten_of_cups: "A rainbow over a home of a different design. The family at the door is wider than the one that set out, and the house is still being added to.",
+  eight_of_cups: "Moving on from a matter that now matters less than once thought, in a sudden break from the old pattern.",
+  nine_of_cups: "Contentment and a wish fulfilled, with a satisfaction that comes in an unexpected form and feels partly like surprise.",
+  ten_of_cups: "Love, belonging, and a happy home, with the heart at rest in a way of life that is far from conventional.",
 };
