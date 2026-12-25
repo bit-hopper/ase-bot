@@ -2,69 +2,77 @@
  * Pluto's reading for each of the 36 decan cards: the reply under a "Pluto enters the Five of Swords." post (or
  * "slips back into", when Pluto is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Pluto is depth, power, roots, what lies underneath and the slow remaking of it, so each line is
- * about what a very long, deep change looks like inside that card. Same voice as the others (spec §9.5): evocative, and
- * it describes rather than instructs or predicts. Pluto stays in a decan about four to ten years (its orbit
- * is uneven), long enough to feel like an era, so these speak of bedrock and roots, never "today", a season, or a count
- * of years.
+ * about what a very long, deep change looks like inside that card. Each line is the card's upright divinatory meaning
+ * in Waite's *Pictorial Key* (not a description of the picture: no figures, objects or scenery), put in simple, plain,
+ * gently poetic words: say the feeling outright, never a vague figure of speech.
+ *
+ * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
+ * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
+ * the same as the Moon's, the Sun's, Mercury's, Venus's, Mars's, Jupiter's, Saturn's, Uranus's and Neptune's (spec
+ * §9.5): warm, describes rather than instructs, no clinical, Victorian-moralizing or religious wording. Pluto takes
+ * about 7.1 years on average to get through a decan (about four to ten years for most, because its orbit is uneven),
+ * but retrograde loops split that up: a typical stay between posts is about 189 days (about six months), and up to
+ * about 7.2 years at the 90th percentile. Every Pluto visit includes a retrograde, so there is no separate retrograde
+ * figure. So these speak of depth and roots, never of "today", a season, or a count of years.
  */
 export const PLUTO_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "The globe in your hand is heavy as a stone from deep underground. The plan reaches for something with real power in it, and the view from the wall is of bedrock.",
-  three_of_wands: "The ships carry cargo from far below the waterline. What returns from the horizon has been changed in the crossing, and so is the watcher who receives it.",
-  four_of_wands: "The celebration stands on foundations dug deep. Belonging is rebuilt from the roots up, and the leaves strung overhead are only the top of something very old and very strong.",
+  two_of_wands: "Planning with serious intent, possibilities with real power in them, and the courage to step far beyond what is comfortable.",
+  three_of_wands: "Established strength, an enterprise with great power behind it, and a capable ally whose help makes a real difference.",
+  four_of_wands: "Harmony, a safe place to rest, and finished work enjoyed, with a belonging that has deep roots.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Snow over frozen ground, and everything unnecessary falls away. What remains in the cold is the essential, and it holds.",
-  six_of_pentacles: "Power moves from hand to hand, and the scales show who holds what. Giving and receiving are laid bare, down to their roots.",
-  seven_of_pentacles: "Deep in the soil, roots are doing their slow work. The harvest is rooted deeper than any one planting, and what grows in this field outlasts the one who tends it.",
+  five_of_pentacles: "Want and money trouble, with the hurt of feeling left out, and a hard, clear honesty about what is truly needed.",
+  six_of_pentacles: "Gifts and generosity, with giving and receiving showing who holds the power, and a present prosperity that changes whoever it reaches.",
+  seven_of_pentacles: "Weighing what effort has earned, with business and barter that run deeper than they look, and results that take a very long time to show.",
 
   // Gemini: Swords
-  eight_of_swords: "The bindings come undone from inside. Whatever held you in place is traced to its roots and thoroughly loosened.",
-  nine_of_swords: "Night reaches down to the thoughts kept under the floorboards. They rise in the dark, heavy and honest, and they turn out to be larger than they seemed.",
-  ten_of_swords: "Everything that could fall has fallen, and the ground lies bare to the bedrock. The ending has weight, and the stillness after it is vast.",
+  eight_of_swords: "Restriction, harsh criticism, and conflict, with an intense, trapped feeling and a pressure to get to the cause of it.",
+  nine_of_swords: "Worry and disappointment, a low stretch of intense, heavy thoughts that feel larger than they are.",
+  ten_of_swords: "Pain, tears, and deep sadness at an ending, with the full weight of the loss felt and a vast quiet around it.",
 
   // Cancer: Cups
-  two_of_cups: "Two cups meet at depth. The bond goes past charm into something with real gravity, a closeness that changes both people.",
-  three_of_cups: "A circle of friends, and under the laughter, the old roots of the group. The gathering holds something ancestral, a pull older than any of the guests.",
-  four_of_cups: "Beneath the tree, a stillness with weight in it. The offered cup waits, and the withdrawal runs deeper than boredom, down to what is really wanted.",
+  two_of_cups: "Love, friendship, and a deep affinity, a union with real gravity that changes both sides.",
+  three_of_cups: "Merriment and a matter concluded in plenty, shared joy resting on old, strong ties, and a healing that lasts.",
+  four_of_cups: "Weariness and boredom, a heavy stillness, and an offer overlooked because attention has turned inward.",
 
   // Leo: Wands
-  five_of_wands: "A struggle for the center of the field, and every staff swings with real force. The contest is about who holds power, and everyone in it is reshaped by it.",
-  six_of_wands: "The wreath is earned in fire and carries real authority. Victory here is an influence, a weight the crowd feels in the way it parts.",
-  seven_of_wands: "A lone figure holds the hill against the whole field. The stand is about something that can't be given up, and it burns with deep, fixed purpose.",
+  five_of_wands: "Competition and striving on all sides, a struggle over who holds power, with friction that reshapes everyone in it.",
+  six_of_wands: "Triumph and good news, a hope fulfilled, and a success that carries real authority and influence.",
+  seven_of_wands: "Courage and a stronger position, held in debate and competition over something that cannot be given up.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "The craft goes down to the root. Work becomes a deep, quiet commitment, and each coin carved is a piece of an identity being made.",
-  nine_of_pentacles: "A garden whose roots go far below the wall. The solitude is sovereign, and the abundance rests on something deeper than ease.",
-  ten_of_pentacles: "A dynasty's foundations, dug deep and set in stone. What stands here was built with power, and it carries the weight of everyone who laid a stone.",
+  eight_of_pentacles: "Skilled work and craftsmanship in a preparing stage, with a deep, quiet commitment that slowly shapes who is doing the work.",
+  nine_of_pentacles: "Prudence, discernment, and a sense of safety and accomplishment, with an abundance that rests on something deeper than ease.",
+  ten_of_pentacles: "Family, home, and lasting gain, with a legacy of great weight and deep roots across many generations.",
 
   // Libra: Swords
-  two_of_swords: "Blades crossed over the heart, and a question too deep to answer lightly. The stillness holds something enormous, waiting underneath.",
-  three_of_swords: "A heart pierced, and the sorrow goes to the roots. It's grief with the force of a tectonic shift, and it rearranges what is felt.",
-  four_of_swords: "A deep rest, like the quiet underground. The carved knight lies in stillness while something far beneath the stone slowly remakes itself.",
+  two_of_swords: "A truce in careful balance, tender feelings held carefully, and nothing decided, because the question is too big to answer lightly.",
+  three_of_swords: "Separation and absence, sorrow, and delay, a grief that goes deep and changes how everything feels.",
+  four_of_swords: "Retreat, solitude, and watchful rest, a deep quiet in which something is slowly remade.",
 
   // Scorpio: Cups
-  five_of_cups: "Spilled cups, and a long look at what was lost. The grief goes to the bottom of the river, and it carries the whole weight of the thing.",
-  six_of_cups: "The old garden sits on layers of older memory. Childhood goes deep, and what was given there still shapes the ground.",
-  seven_of_cups: "Seven cups in the clouds, and some of them reach down to the roots of a life. The pull of these dreams has depth to it.",
+  five_of_cups: "Loss and sorrow over an inheritance or hope that fell short, a grief that goes to the core, with something still left.",
+  six_of_cups: "Memories, childhood, and nostalgia for the past, with old experiences that still shape the present, and a new acquaintance who feels deeply familiar.",
+  seven_of_cups: "Imagination, daydreams, and many powerful wishes, with nothing solid yet and some pulls that run deeper than others.",
 
   // Sagittarius: Wands
-  eight_of_wands: "The wands arrive with the force of something long gathered. The momentum carries tectonic weight, and the horizon moves under it.",
-  nine_of_wands: "Bandaged and still on guard, with deep reserves beneath the wound. What stands here has been through fire and kept its shape.",
-  ten_of_wands: "A great load, carried a very long way. The weight is the weight of a whole undertaking, and the one carrying it is being forged by it.",
+  eight_of_wands: "Swiftness and messages arriving, with the force of long-gathered momentum toward a happy end.",
+  nine_of_wands: "Strength and resilience under opposition, with a pause or delay, and deep reserves that keep standing firm.",
+  ten_of_wands: "A heavy load of work and responsibility, with success that has a weight attached and a sense of being changed by carrying it.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "Two coins swing on a loop, and beneath them runs a deep current. Each small adjustment moves something larger than it seems.",
-  three_of_pentacles: "Something monumental is built by many hands. The arch carries authority, and the work is the sort that outlives its builders.",
-  four_of_pentacles: "A coin on the crown, one clasped to the chest, two beneath the feet. Holding on is the whole subject here, and the grip goes down to the root.",
+  two_of_pentacles: "Playfulness mixed with complications, messages to answer, and small troubles that touch something larger than they seem.",
+  three_of_pentacles: "Skilled trade, recognition, and renown, with work of lasting weight and authority that outlasts those who did it.",
+  four_of_pentacles: "Security, holding on to what is owned, and inheritance, with a need for control that goes deep.",
 
   // Aquarius: Swords
-  five_of_swords: "The quarrel is really about who holds the field. Swords gathered, backs turned, and the ground remade by the way it ended.",
-  six_of_swords: "A crossing away from something that can't be returned to. The water is deep, and what's worth keeping rides low in the boat.",
-  seven_of_swords: "A hidden move, made with quiet force. The swords go under the arm, and the camp sleeps unaware of how much is changing under its feet.",
+  five_of_swords: "A hollow win and a loss of standing with others, in a quarrel that is really about who holds power.",
+  six_of_swords: "A way through hard times, a practical solution, and a passage away from something that cannot be gone back to.",
+  seven_of_swords: "A scheme or attempt, hope mixed with uncertainty, and a risk of quarrel, with a quiet, hidden force behind the plan.",
 
   // Pisces: Cups
-  eight_of_cups: "The path leads past the last cup into deeper country. The leaving costs something, and it heads toward a truer shape of the self.",
-  nine_of_cups: "A satisfaction with roots. The cups gleam on a shelf, and the abundance sits on something earned and deeply held.",
-  ten_of_cups: "A rainbow over a home rebuilt from the foundation. The family at the door has been through a great deal, and the joy has weight to it.",
+  eight_of_cups: "Moving on from a matter that now matters less than once thought, at some cost, toward something more true.",
+  nine_of_cups: "Contentment and a wish fulfilled, a satisfaction with deep roots that lasts.",
+  ten_of_cups: "Love, belonging, and a happy home, with the heart at rest and a joy that is full and lasting.",
 };
