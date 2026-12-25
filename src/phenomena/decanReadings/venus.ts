@@ -9,8 +9,9 @@
  * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
  * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
  * the same as the Moon's, the Sun's and Mercury's (spec §9.5): warm, never coaching, no clinical, Victorian-moralizing
- * or religious wording. Venus stays in a decan about a week (8 to 10 days is typical; about a month, and up to about
- * seven weeks, when a retrograde passes through), so these never say "today".
+ * or religious wording. Venus takes about ten days on average to get through a decan, but retrograde loops split that
+ * up: a typical stay between posts is about a week (8 to 10 days), and about a month, up to about seven weeks, when a
+ * retrograde passes through. So these never say "today".
  */
 export const VENUS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands

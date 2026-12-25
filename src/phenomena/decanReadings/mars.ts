@@ -9,8 +9,9 @@
  * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
  * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
  * the same as the Moon's, the Sun's, Mercury's and Venus's (spec §9.5): warm, describes rather than instructs, no
- * clinical, Victorian-moralizing or religious wording. Mars stays in a decan about two weeks (13 to 17 days is typical;
- * about six weeks, and up to about three months, when a retrograde passes through), so these never say "today".
+ * clinical, Victorian-moralizing or religious wording. Mars takes about 19 days on average to get through a decan, but
+ * retrograde loops split that up: a typical stay between posts is about two weeks (13 to 17 days), and about six weeks,
+ * up to about three months, when a retrograde passes through. So these never say "today".
  */
 export const MARS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
