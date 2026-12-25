@@ -2,67 +2,76 @@
  * Jupiter's reading for each of the 36 decan cards: the reply under a "Jupiter enters the Five of Swords." post (or
  * "slips back into", when Jupiter is retrograde, so every line has to read true whichever way it arrived). Keyed by
  * `DecanEntry.cardKey`. Jupiter is growth, generosity, optimism and the wide view, so each line is about expansion and
- * what a season of plenty or perspective looks like. Same voice as the others (spec §9.5): evocative, and it describes
- * rather than instructs. Jupiter stays in a decan about four months, so these speak of a season, never of "today".
+ * what a season of plenty or perspective looks like. Each line is the card's upright divinatory meaning in Waite's
+ * *Pictorial Key* (not a description of the picture: no figures, objects or scenery), put in simple, plain, gently
+ * poetic words: say the feeling outright, never a vague figure of speech.
+ *
+ * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
+ * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
+ * the same as the Moon's, the Sun's, Mercury's, Venus's and Mars's (spec §9.5): warm, describes rather than instructs,
+ * no clinical, Victorian-moralizing or religious wording. Jupiter takes about 120 days (four months) on average to get
+ * through a decan, but retrograde loops split that up: a typical stay between posts is about seven weeks (6 to 9), and
+ * about four months, up to about ten months, when a retrograde passes through. So these speak of a season, never of
+ * "today".
  */
 export const JUPITER_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "Your horizon widens, and the world has more room in it than the plan you came in with.",
-  three_of_wands: "Ships come home laden. What you sent into the distance returns larger, carrying more than you gave it.",
-  four_of_wands: "Abundance comes in blossoms and open doors. The season is generous toward gatherings, homecomings and the people who hold you.",
+  two_of_wands: "A season of planning far ahead, exploring wide possibilities, and finding the courage to step beyond what is familiar.",
+  three_of_wands: "Established strength, an enterprise growing wider, and a capable ally lending help, all with optimism running high.",
+  four_of_wands: "Harmony and a safe place to rest, hard work finished and enjoyed, and a generous mood among the people closest.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Even in a lean season, generosity finds the window. Help arrives from a direction you weren't watching.",
-  six_of_pentacles: "Giving is the season's gift. What leaves your hands returns multiplied, like a river feeding the fields it passes.",
-  seven_of_pentacles: "A long harvest takes its time. The growth you can't see yet is still growth.",
+  five_of_pentacles: "A lean season of want and money trouble, with the hurt of feeling left out and optimism hard to hold on to.",
+  six_of_pentacles: "Generosity in giving and receiving, gifts shared freely, and a present sense of plenty.",
+  seven_of_pentacles: "A pause to weigh what long effort has earned, with mixed feelings about the growth so far and how much more is wanted.",
 
   // Gemini: Swords
-  eight_of_swords: "A narrow place can teach a wide lesson. What feels like walls is also a map of where the doors are.",
-  nine_of_swords: "At night, thoughts swell beyond all proportion. The wide view returns with the day, and with it a better sense of scale.",
-  ten_of_swords: "A long chapter closes, and the page it was written on is wider than the story. The ending is only one corner of the view.",
+  eight_of_swords: "Restriction, harsh criticism, and conflict, with the future looking smaller and narrower than it really is.",
+  nine_of_swords: "Worry and disappointment, a low stretch when hopes feel far away and troubles seem larger than they are.",
+  ten_of_swords: "Pain, tears, and deep sadness at an ending, with the loss feeling very large and optimism out of reach.",
 
   // Cancer: Cups
-  two_of_cups: "Generosity meets generosity, and neither side keeps score. The bond grows by what's given freely.",
-  three_of_cups: "The party runs long and the toasts are warm. Joy swells to fill the garden, and there's always room for one more in the circle.",
-  four_of_cups: "Plenty is within reach, though your attention is elsewhere. A gift is waiting for you to turn your head.",
+  two_of_cups: "Love, friendship, and a strong affinity, with warmth and generosity given freely on both sides.",
+  three_of_cups: "Merriment and plenty, a matter concluded happily, and a warm, generous mood that helps old hurts heal.",
+  four_of_cups: "Weariness and boredom with all that is on offer, and a generous chance going unnoticed.",
 
   // Leo: Wands
-  five_of_wands: "Many voices, many goals, all of them growing. The scrimmage is large but friendly, and everyone leaves a little bigger.",
-  six_of_wands: "Success arrives in a procession, a laurelled rider and a crowd lining the road, the applause a thank-you from everyone you've lifted.",
-  seven_of_wands: "You hold the hill with room to spare. Your stance is generous, and your confidence leaves space for others to stand beside you.",
+  five_of_wands: "Competition and striving on every side, many big ambitions at once, and friction that adds more energy than it drains.",
+  six_of_wands: "Triumph, good news, and hope fulfilled, with a season of success that others share in and celebrate.",
+  seven_of_wands: "Courage and confidence, the stronger position held in a debate or contest, and enough generosity to leave room for others.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "Mastery widens one hour at a time. The craft you practice now is the one that carries you far.",
-  nine_of_pentacles: "Abundance on your own terms: a vineyard you grew, a falcon at rest on your wrist, and a quiet afternoon that feels like plenty.",
-  ten_of_pentacles: "Generations stack like orchards. What you build is meant to feed people you'll never meet.",
+  eight_of_pentacles: "Skilled work and steady craftsmanship, a preparing stage where patient effort slowly widens what is possible.",
+  nine_of_pentacles: "Prudence, good judgment, and a comfortable sense of safety, with plenty enjoyed as the reward of accomplishment.",
+  ten_of_pentacles: "Family, home, and a lasting legacy, with gains that build over many years and benefit everyone.",
 
   // Libra: Swords
-  two_of_swords: "Two blades held in perfect balance, like scales that won't tip, while the long view gathers. The answer comes from higher up than the argument.",
-  three_of_swords: "Sorrow carries a lesson that grows with time. The heartbreak is real, and so is the deeper understanding it opens.",
-  four_of_swords: "A restful season, a wide and quiet hall. Stillness is where large things get ready.",
+  two_of_swords: "A truce, tender feelings held with care, and a choice postponed, with nothing decided until the whole situation is clearer.",
+  three_of_swords: "A painful break or separation, with sorrow, absence, and delay, and a hopeful outlook hard to keep.",
+  four_of_swords: "Retreat, solitude, and watchful rest, a quiet season for recovering strength and taking the long view.",
 
   // Scorpio: Cups
-  five_of_cups: "Grief fills the near distance, and it deserves its time. Past the bridge, the horizon is still wide.",
-  six_of_cups: "Old gifts keep giving. A kindness from years ago returns with interest, wearing a familiar face.",
-  seven_of_cups: "Each dream grows bigger than the one before, and every cup shimmers. It's a season rich enough in options to wander through them.",
+  five_of_cups: "Sorrow over a loss, and disappointment at hopes that fell short, with some comfort still left.",
+  six_of_cups: "Warm memories, nostalgia for childhood, and gratitude for what earlier years gave.",
+  seven_of_cups: "Imagination running big, daydreams, and a wide choice of tempting wishes, with nothing solid yet.",
 
   // Sagittarius: Wands
-  eight_of_wands: "Great distances close quickly. Plans leap forward, journeys open, and the world unrolls like a map.",
-  nine_of_wands: "A long road behind you, a bright finish ahead. You know more than you did at the start, and it shows in how you stand.",
-  ten_of_wands: "Large ambitions carry large loads. The weight measures what you're building, and strong shoulders can share it.",
+  eight_of_wands: "Swift progress, messages arriving quickly, and rising optimism as things move toward a happy end.",
+  nine_of_wands: "Resilience and strength under opposition, with a pause or delay, and hope that holds on through weariness.",
+  ten_of_wands: "A heavy load of work and responsibility, with success that has grown so large it is tiring to carry.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "Opportunities come in pairs, and you tend both with an easy hand. Growth favors the one who can bend without spilling.",
-  three_of_pentacles: "Great works are made by many hands, and yours is one of them. The season favors ambitious builds and generous partners.",
-  four_of_pentacles: "The coins are held close, one on the crown, one at the chest, two underfoot. There's real comfort in what's secure, and a generous season still has room for company.",
+  two_of_pentacles: "Playfulness and good cheer, with several things going at once, messages to answer, and small complications mixed in.",
+  three_of_pentacles: "Skilled work and growing renown, with recognition for ambitious projects that many capable people share in.",
+  four_of_pentacles: "The comfort of security and a protective hold on what is owned, with generosity held back.",
 
   // Aquarius: Swords
-  five_of_swords: "A quarrel fills the field, and the wide view shrinks it to size. What felt like the whole world is one afternoon in a long life.",
-  six_of_swords: "The boat moves toward a broader shore. Leaving is also arriving, and the sea itself is part of the journey.",
-  seven_of_swords: "A clever step, taken with a wide eye on where it leads, five swords carried lightly and two left standing in the ground.",
+  five_of_swords: "A hollow win, loss of standing with others, and a victory that feels smaller than the effort behind it.",
+  six_of_swords: "A way through hard times, a practical step toward calmer days, and a broader outlook once the worst is behind.",
+  seven_of_swords: "A bold scheme, big hopes with an uncertain outcome, and a risk of quarrel.",
 
   // Pisces: Cups
-  eight_of_cups: "You leave the cups behind for the mountain. Something larger than comfort is calling, and you can hear it.",
-  nine_of_cups: "The wish is granted with room to spare. Joy overflows the cup, and it's meant to be passed around.",
-  ten_of_cups: "The rainbow, the home, the family: everything the long road promised. The season is full to its edges.",
+  eight_of_cups: "Moving on from what no longer satisfies, because it matters less than once thought, with a pull toward something bigger.",
+  nine_of_cups: "Contentment, a wish fulfilled, and a full-hearted satisfaction that is happy to be shared.",
+  ten_of_cups: "Love, belonging, and a happy home, with a heart at rest and a feeling that nothing is missing.",
 };
