@@ -9,7 +9,8 @@
  * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
  * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
  * the same as the Moon's and the Sun's (spec §9.5): warm, never coaching, no clinical, Victorian-moralizing or
- * religious wording. Mercury stays in a decan from about ten days to a few weeks, so these never say "today".
+ * religious wording. Mercury stays in a decan about a week (5 to 8 days is typical; about two weeks, and up to about
+ * eight weeks, when a retrograde passes through), so these never say "today".
  */
 export const MERCURY_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands

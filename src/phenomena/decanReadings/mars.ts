@@ -1,68 +1,75 @@
 /**
  * Mars's reading for each of the 36 decan cards: the reply under a "Mars enters the Five of Swords." post (or
  * "slips back into", when Mars is retrograde, so every line has to read true whichever way it arrived). Keyed by
- * `DecanEntry.cardKey`. Mars is drive, desire, courage and where you push forward, so each line is about energy and
- * will. Same voice as the others (spec §9.5): evocative, and it describes rather than instructs (no coping-skill
- * advice). Mars stays in a decan about two weeks (much longer around a retrograde), so these never say "today".
+ * `DecanEntry.cardKey`. Mars is drive, desire, courage and where energy gets pushed forward, so each line is about
+ * energy and will. Each line is the card's upright divinatory meaning in Waite's *Pictorial Key* (not a description
+ * of the picture: no figures, objects or scenery), put in simple, plain, gently poetic words: say the feeling
+ * outright, never a vague figure of speech.
+ *
+ * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
+ * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
+ * the same as the Moon's, the Sun's, Mercury's and Venus's (spec §9.5): warm, describes rather than instructs, no
+ * clinical, Victorian-moralizing or religious wording. Mars stays in a decan about two weeks (13 to 17 days is typical;
+ * about six weeks, and up to about three months, when a retrograde passes through), so these never say "today".
  */
 export const MARS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "Your drive picks a direction and plants a flag. A globe in one hand, a staff in the other.",
-  three_of_wands: "Your effort has set sail and is crossing open water. The one who launched it watches from the cliff.",
-  four_of_wands: "The fire settles into a hearth. Strong arms rest under a canopy of leaves, and the work is admired from a bridge.",
+  two_of_wands: "Drive aimed at the future, big plans taking shape, and the courage to push past the comfortable.",
+  three_of_wands: "Established strength behind a venture in motion, energy put to work, and a capable ally adding force.",
+  four_of_wands: "Hard effort finished and enjoyed, harmony all around, and energy free to rest in a safe place.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Your strength runs low when the cupboard is bare. Walking through snow past a lit window, where a warm room gives it back.",
-  six_of_pentacles: "Your strength is put to fair use. A hand lent where it's needed, a hand taken when it's wanted.",
-  seven_of_pentacles: "You stop swinging and wait for the field to answer. Drive learns its patience in the slow season.",
+  five_of_pentacles: "Hard times and going without, energy running low, and the hurt of being left out.",
+  six_of_pentacles: "Generous use of strength and resources, help given and received, and the satisfaction of a fair exchange.",
+  seven_of_pentacles: "Stopping to weigh what hard work has earned, with mixed feelings about the result and uncertainty about what comes next.",
 
   // Gemini: Swords
-  eight_of_swords: "Your drive is bound, but only by threads within reach. Blindfolded among the blades, with open ground beyond.",
-  nine_of_swords: "Restless energy turns on itself in the dark. Daylight gives it somewhere to go.",
-  ten_of_swords: "The last of the fight has left you, and the blades lie spent. In the hush, a thin line of dawn is already on the horizon.",
+  eight_of_swords: "Restriction, harsh criticism, and conflict, with a surge of drive that has nowhere to go.",
+  nine_of_swords: "Worry and disappointment, restless energy turned inward, and a low stretch that feels heavy.",
+  ten_of_swords: "Pain, tears, and deep sadness as a long struggle comes to an end, with little fight left.",
 
   // Cancer: Cups
-  two_of_cups: "Two forces meet and choose to move together. Strength is at its best when it's shared.",
-  three_of_cups: "Fire becomes festival. Energy poured into the dance, and cups raised among friends in a garden.",
-  four_of_cups: "Your drive sits still, arms folded under the tree. It stares at what's already in hand while a cup is offered from the clouds.",
+  two_of_cups: "Love, friendship, and a strong affinity, with passion and partnership pulling in the same direction.",
+  three_of_cups: "Celebration, merriment and plenty, a hard matter concluded well, and energy renewed through healing.",
+  four_of_cups: "Weariness and boredom, little appetite for action, and a good opportunity going unnoticed.",
 
   // Leo: Wands
-  five_of_wands: "Every direction holds a challenger. Staves swing in sport, and each one sharpens the other.",
-  six_of_wands: "Your push is rewarded, and the crowd sees it. A laurelled rider leads along the road.",
-  seven_of_wands: "You hold the high ground against all comers. One staff raised against six rising from below.",
+  five_of_wands: "Competition and striving on all sides, drive sharpened by rivals, and friction that gives more energy than it takes.",
+  six_of_wands: "A hard push rewarded with triumph, good news arriving, and the pride of a hope fulfilled.",
+  seven_of_wands: "Fighting spirit, the courage to hold the stronger position, and a determined will to win a contest or argument.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "Your drive narrows to a point: the next careful stroke. Skill is built in hours nobody sees.",
-  nine_of_pentacles: "You've earned the quiet garden. You walk it with the confidence of someone who built it, a falcon steady on the wrist.",
-  ten_of_pentacles: "Your effort turns into something that outlasts the effort. An arch and an estate for the ones who'll stand in it.",
+  eight_of_pentacles: "Focused, repeated effort, skill sharpened through steady practice, and a willingness to stay in the preparing stage.",
+  nine_of_pentacles: "Prudence, self-reliance, and the calm confidence of a lot achieved through hard work.",
+  ten_of_pentacles: "Effort turned into something lasting, with family, home, and a legacy to hand down.",
 
   // Libra: Swords
-  two_of_swords: "Your drive holds its breath, blades crossed and eyes closed. The stillness is a choice.",
-  three_of_swords: "A sharp ache cuts through the urge to push on. A heart under three blades, and a sky of rain.",
-  four_of_swords: "The fighter lays the sword down. Strength goes quiet for a while, gathering itself for the next morning.",
+  two_of_swords: "A truce, drive held in careful balance, and a choice postponed, with nothing decided yet.",
+  three_of_swords: "A painful break or separation, with sorrow and delay draining the urge to push on.",
+  four_of_swords: "Retreat from the struggle, time alone, and watchful rest while strength builds back.",
 
   // Scorpio: Cups
-  five_of_cups: "Your energy lingers over what's been spilled. Three cups on their sides, and the road beyond the bridge still open.",
-  six_of_cups: "Old strength returns as a gift. A memory of your younger courage walks beside you for a while.",
-  seven_of_cups: "A dozen fires, all tempting. They shine in a sky of cups, each one calling the drive a different way.",
+  five_of_cups: "Regret over what was lost, energy caught up in what is gone, and a result short of what was hoped, with something still left.",
+  six_of_cups: "Memories of earlier days, nostalgia for childhood, and a return of old, youthful energy.",
+  seven_of_cups: "Imagination, daydreams, and many tempting goals, with drive pulled several ways and nothing solid yet.",
 
   // Sagittarius: Wands
-  eight_of_wands: "Everything is in flight. Your aim is steady, your timing sharp, and momentum is on your side.",
-  nine_of_wands: "Bruised, wary and still standing. One last stand is in you, and the finish is closer than it feels.",
-  ten_of_wands: "You've taken on too much, and the load shows in your shoulders. Ten staves, heavy in your arms.",
+  eight_of_wands: "Swift, decisive action, quick messages, and all the energy pointing one way, with a happy end within reach.",
+  nine_of_wands: "Strength held up under opposition, the toughness to keep going when worn down, and a pause or delay that tests endurance.",
+  ten_of_wands: "Too much taken on at once, a heavy load of work and responsibility, and success that costs a lot of energy to carry.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "You keep your balance by never standing still. Energy flows in rhythm: push, shift, catch, release.",
-  three_of_pentacles: "Your strength joins other people's skill, and something sturdy rises from many hands.",
-  four_of_pentacles: "You dig in and guard what you've gathered. One coin clasped to the chest, two held under your feet, firm as a seated stone.",
+  two_of_pentacles: "Lively, playful energy, quick changes of plan, and messages to answer, with small troubles and complications mixed in.",
+  three_of_pentacles: "Skill and effort working together, hard-won recognition, and a reputation built on solid results.",
+  four_of_pentacles: "A firm hold on what is owned, a protective drive to keep it safe, and the security of having something to defend.",
 
   // Aquarius: Swords
-  five_of_swords: "The field is yours and the swords are in your arms, while the ones you beat walk away with their backs turned. A win has a long shadow.",
-  six_of_swords: "You pull away from the fray with what matters most. The ferryman's pole in his hands, and quieter water ahead.",
-  seven_of_swords: "You move quietly, five swords under your arm and a plan up your sleeve. The camp sleeps on behind you.",
+  five_of_swords: "Winning at any cost, loss of standing with others, and a victory that feels more like a defeat.",
+  six_of_swords: "A practical way through the struggle, steady progress away from trouble, and the relief of leaving the worst behind.",
+  seven_of_swords: "A daring scheme, an attempt made on hope and nerve, and a risk of quarrel.",
 
   // Pisces: Cups
-  eight_of_cups: "You turn your back on the full cups and walk into the hills. Courage looks like the decision to leave.",
-  nine_of_cups: "Strength rests easy, arms crossed, satisfied. A full shelf of cups behind it, and nothing left to prove.",
-  ten_of_cups: "The long road leads home. The fire that drove you becomes the hearth you gather around.",
+  eight_of_cups: "Moving on from a pursuit that no longer feels worth the effort, because it matters less than it once did.",
+  nine_of_cups: "Contentment, a wish fulfilled, and the ease of having nothing left to prove.",
+  ten_of_cups: "Love, belonging, and the peace of home, where even a restless drive can rest.",
 };
