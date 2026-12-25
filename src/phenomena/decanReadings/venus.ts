@@ -1,68 +1,74 @@
 /**
  * Venus's reading for each of the 36 decan cards: the reply under a "Venus enters the Five of Swords." post (or
  * "slips back into", when Venus is retrograde, so every line has to read true whichever way it arrived). Keyed by
- * `DecanEntry.cardKey`. Venus is love, beauty, pleasure and what draws you in, so each line is about affection, taste
- * and what you value. Same voice as the others (spec §9.5); evocative is welcome. Venus stays in a decan about a week
- * (longer around a retrograde), so these never say "today".
+ * `DecanEntry.cardKey`. Venus is love, beauty, pleasure and what draws affection, so each line is about affection,
+ * taste and what is valued. Each line is the card's upright divinatory meaning in Waite's *Pictorial Key* (not a
+ * description of the picture: no figures, objects or scenery), put in simple, plain, gently poetic words: say the
+ * feeling outright, never a vague figure of speech.
+ *
+ * The lines are IMPERSONAL: they state the card's meaning as a theme and never address the reader ("you", "your"),
+ * because a line that talks to one person reads as a prediction and often will not fit the reader. Voice is otherwise
+ * the same as the Moon's, the Sun's and Mercury's (spec §9.5): warm, never coaching, no clinical, Victorian-moralizing
+ * or religious wording. Venus stays in a decan about ten days (longer around a retrograde), so these never say "today".
  */
 export const VENUS_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "Desire looks toward the horizon. A globe in one hand, and a pull toward what's truly wanted.",
-  three_of_wands: "The warmth you've put out into the world begins to return. Ships on the horizon carry kind surprises.",
-  four_of_wands: "Beauty comes home. Flowers in hand, friends crossing the bridge and a house that feels like yours are the whole point.",
+  two_of_wands: "Imagining a future shaped by what is loved, exploring the possibilities, and finding the courage to reach past the comfortable.",
+  three_of_wands: "Affection on steady ground, a shared venture underway, and a capable friend or partner ready to lend a hand.",
+  four_of_wands: "Warm harmony among the people closest, a safe place to rest, and the pleasure of enjoying together what has been finished.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Affection may feel scarce, though it isn't. A lit window glows in the snow, with warmth still on offer.",
-  six_of_pentacles: "Love is a fair exchange. One hand gives, one receives, and the scales stay gently level.",
-  seven_of_pentacles: "Love grows at its own pace. A slow ripening on the bush, and a gardener in no hurry to pick.",
+  five_of_pentacles: "Feeling left out and overlooked, going without, and money worries that make small pleasures hard to enjoy.",
+  six_of_pentacles: "Open-handed kindness, gifts given gladly and received gratefully, and the pleasure of a fair give and take.",
+  seven_of_pentacles: "Weighing what love and patience have earned so far, with mixed feelings about whether the effort has been worth it.",
 
   // Gemini: Swords
-  eight_of_swords: "Tenderness feels tied up in thought. Blindfolded and bound, with affection waiting in the open space beyond the swords.",
-  nine_of_swords: "Worry about love keeps you up past midnight. Sitting in the dark, and it looks different in the morning light.",
-  ten_of_swords: "A love story reaches its final page, softly. What it gave you stays in hand, and dawn lights the edge of the sky.",
+  eight_of_swords: "Feeling held back and judged, with criticism and conflict making tenderness hard to feel.",
+  nine_of_swords: "Worry and disappointment over matters of the heart, and a low mood that makes pleasure hard to enjoy.",
+  ten_of_swords: "Pain, tears, and deep sadness as a relationship or a cherished hope comes to an end.",
 
   // Cancer: Cups
-  two_of_cups: "Two people choose each other, and both feel it. Tenderness runs in both directions and asks only to be received.",
-  three_of_cups: "Joy is better shared. Cups lifted in a garden, and pleasure grows when it's passed around.",
-  four_of_cups: "Pleasure feels a little stale, as if the cup has lost its taste. Something lovely is being offered from the clouds.",
+  two_of_cups: "Love, friendship, and a deep affinity, with a warm feeling of union and of being understood.",
+  three_of_cups: "Laughter among friends, celebration and plenty, a matter ending happily, and a gentle sense of healing.",
+  four_of_cups: "Boredom and weariness with the usual pleasures, and a warm offer going unnoticed because the mind is elsewhere.",
 
   // Leo: Wands
-  five_of_wands: "Flirting, rivalry and friendly sparring crackle in the air. Staves raised in play, and the heat sharpens everyone's charm.",
-  six_of_wands: "You're admired, and it shows. Laurel on the staff, a crowd lining the road, and warmth to spare.",
-  seven_of_wands: "You stand by what you love. High on the hill, holding what's precious while the noise passes below.",
+  five_of_wands: "Flirtation, playful rivalry, and friendly competition, where a little friction adds energy and excitement.",
+  six_of_wands: "Being admired and appreciated, good news, and a long-held hope coming true, with a happy feeling of being seen.",
+  seven_of_wands: "Courage to stand up for what is loved, holding the stronger position in a disagreement or rivalry, and staying confident.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "Beauty lives in the details. Patient hands bent over the bench and careful craft make love visible.",
-  nine_of_pentacles: "You're lovely company for yourself. Rich robes among the grapevines, fine things, good taste, and a solo evening that feels like a gift.",
-  ten_of_pentacles: "Love settles in for the long haul. Home, family and a steady kind of affection are the heirloom you're building.",
+  eight_of_pentacles: "Care over small details, the pleasure of making something well, and a loving patience for the early, learning stage.",
+  nine_of_pentacles: "Good taste, careful discernment, and quiet contentment in the comfort and security that have been earned.",
+  ten_of_pentacles: "Family, home, and a steady, lasting affection, with warm satisfaction in what will be handed down.",
 
   // Libra: Swords
-  two_of_swords: "Two feelings pull in opposite directions. Held level like crossed swords, while the heart takes its time to feel which is its own.",
-  three_of_swords: "A tender place is pressed. A heart beneath the rain, and heartache loosens as it's felt.",
-  four_of_swords: "The heart asks for rest. Somewhere soft and quiet, still as a carved knight, while affection refills slowly.",
+  two_of_swords: "Torn between two wants, an uneasy truce, and tender feelings held carefully, with the choice still unmade.",
+  three_of_swords: "Heartbreak, a painful parting, and the sadness of missing someone, with delay and sorrow along the way.",
+  four_of_swords: "Retreat, solitude, and rest for a tired heart, with quiet watchfulness while affection recovers.",
 
   // Scorpio: Cups
-  five_of_cups: "You're mourning a love that has spilled. Three cups on their sides, and two still standing and warm behind you.",
-  six_of_cups: "A sweet memory of love comes back, bright as a song from childhood. Old friends and old fondness are near.",
-  seven_of_cups: "So many lovely options, each one shimmering. A sky of cups, and only some of them real enough to wake up to.",
+  five_of_cups: "Grief over a lost love or a lost hope, a gift that falls short of what was wanted, and something good still remaining.",
+  six_of_cups: "Sweet memories, nostalgia for childhood and earlier days, and old friends or old fondness coming back.",
+  seven_of_cups: "Romantic daydreams, so many tempting options, and a lot of wishful imagining, with nothing solid yet.",
 
   // Sagittarius: Wands
-  eight_of_wands: "Attraction moves fast. Wands in flight, and a spark that keeps pace with them.",
-  nine_of_wands: "Your heart has been through a lot and is still standing. Bandaged and watchful behind its staves.",
-  ten_of_wands: "You're carrying more than your share for love's sake. A great bundle of staves, and the village in sight.",
+  eight_of_wands: "Swift attraction, eager messages back and forth, and growing momentum toward a happy ending.",
+  nine_of_wands: "Resilience under opposition, a guarded heart, and weariness from past hurts, with a pause or delay that tests patience.",
+  ten_of_wands: "Carrying a heavy load for the sake of what is loved, success with extra weight attached, and tiredness from giving so much.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "You balance love, work and play with a steady hand. Light on your feet, with coins looping and a swell beneath.",
-  three_of_pentacles: "Love is built together, stone by stone. One pair of hands at the bench, another handing over the plans.",
-  four_of_pentacles: "You hold your affections close, like a coin pressed to the chest. A little warmth waits for the right knock.",
+  two_of_pentacles: "Light-hearted fun that gets complicated, with messages to answer and small troubles interrupting the good mood.",
+  three_of_pentacles: "Skilled, lovely work that is noticed and admired, shared effort that draws people closer, and growing renown.",
+  four_of_pentacles: "Holding tightly to what is cherished, valuing security, and keeping affection and possessions close.",
 
   // Aquarius: Swords
-  five_of_swords: "A quarrel can end in a win that leaves the air cold. The field is kept, and two figures walk away.",
-  six_of_swords: "You're moving away from rough waters in love and toward calmer ones. The boat carries only what's tender.",
-  seven_of_swords: "Charm finds a clever way around the obstacle. Light-footed past a sleeping camp, with delight and discretion in step.",
+  five_of_swords: "Winning an argument but losing goodwill, friendships strained, and a victory that brings no joy.",
+  six_of_swords: "Leaving strained feelings behind, a way through hard times, and a practical step toward kinder, calmer days.",
+  seven_of_swords: "Charm used to sidestep an obstacle, a hopeful attempt with an uncertain outcome, and a risk of quarrel.",
 
   // Pisces: Cups
-  eight_of_cups: "You walk away from a love, or a habit of loving, that no longer nourishes you. Past the stacked cups, toward something truer.",
-  nine_of_cups: "A wish about love comes true, or close enough to taste. A full shelf of cups sits behind a contented smile.",
-  ten_of_cups: "Love lands where it belongs. A home, a family chosen or born, and a rainbow overhead.",
+  eight_of_cups: "Moving on from a love, a habit, or a pleasure that no longer satisfies, and the realization that it mattered less than thought.",
+  nine_of_cups: "Warm contentment, a heartfelt wish coming true, and full enjoyment of life's pleasures.",
+  ten_of_cups: "Love that feels like belonging, a happy home and close family, and a heart completely at peace.",
 };
