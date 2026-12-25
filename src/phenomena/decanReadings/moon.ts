@@ -1,68 +1,71 @@
 /**
  * The Moon's reading for each of the 36 decan cards: the reply under a "The Moon enters the Five of Swords." post.
- * Keyed by `DecanEntry.cardKey`. The Moon is feeling, instinct and what you need to feel safe, so each line is
- * about the mood the card sets. Voice is the same as the card glosses (spec §9.5): warm, present tense, framed
- * toward agency, never fatalistic, no clinical, Victorian-moralizing or religious wording. The Moon stays in a decan
- * for about 18 hours, so these read as "today", never "this week".
+ * Keyed by `DecanEntry.cardKey`. The Moon is feeling, instinct and what you need to feel safe, so each line is about
+ * the mood the card sets. Each line is the card's upright divinatory meaning in Waite's *Pictorial Key* (not a
+ * description of the picture: no figures, objects or scenery), put as a mood in simple, plain, gently poetic words:
+ * say the feeling outright, never a vague figure of speech ("a quiet ache", "everything feels colder"). Voice is the
+ * same as the card glosses (spec §9.5): warm, present tense, framed toward agency, never fatalistic, no clinical,
+ * Victorian-moralizing or religious wording. The Moon stays in a decan for about 18 hours, so these may say "today",
+ * never "this week".
  */
 export const MOON_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
-  two_of_wands: "Feelings turn toward the horizon. You know you want more; now the mood is asking where to aim.",
-  three_of_wands: "A hopeful, far-seeing mood. What you sent out is on its way back, with a few sails already on the horizon.",
-  four_of_wands: "The mood turns festive and warm. Flowers are strung between the staves, and a bridge leads toward home.",
+  two_of_wands: "You have so much, and still part of you wants more. Today gladness and a little sadness sit side by side.",
+  three_of_wands: "A hopeful, steady mood. What you started is growing, and someone capable is ready to help you with it.",
+  four_of_wands: "A warm, peaceful mood. Things feel in harmony, and the work you've done feels finished and good.",
 
   // Taurus: Pentacles
-  five_of_pentacles: "Feelings run thin and a little chilly. Somewhere nearby a window glows, and the warmth feels just out of reach.",
-  six_of_pentacles: "The mood is generous and fair. A hand gives, a hand receives, and the scales settle evenly.",
-  seven_of_pentacles: "A patient, watchful mood, like someone resting on a hoe and looking at what has been planted.",
+  five_of_pentacles: "Worry about money and security weighs on the mood. Hard times can leave you feeling alone and left out.",
+  six_of_pentacles: "A generous mood. Kind gestures and gifts come easily today, and receiving feels as good as giving.",
+  seven_of_pentacles: "A thoughtful mood. You look at what your work has earned so far, and wonder if it is enough yet.",
 
   // Gemini: Swords
-  eight_of_swords: "You may feel ringed by blades today, blindfolded and still. The ties are looser than they look.",
-  nine_of_swords: "Worries get loud in the quiet hours, sitting up in the dark. Most of what the tired mind says at night softens by morning.",
-  ten_of_swords: "A hard chapter has closed, and the mood is heavy and strangely light at once. The next page is blank and yours.",
+  eight_of_swords: "A boxed-in, frustrated mood. Criticism and limits feel bigger than they are, and the way out is hard to see.",
+  nine_of_swords: "A worried, low mood. Disappointment feels heaviest when things go quiet, and small fears seem bigger than they are.",
+  ten_of_swords: "A painful, tearful mood. Something has come to an end, and you feel worn out and very sad.",
 
   // Cancer: Cups
-  two_of_cups: "Hearts tune to each other. Two cups lift, and something warm passes between them.",
-  three_of_cups: "The mood wants company and laughter. Cups rise in a garden, and something small is worth celebrating.",
-  four_of_cups: "Feelings turn inward and a little flat. Under the tree, a cup is quietly offered from the clouds.",
+  two_of_cups: "A warm, loving mood. You feel close to someone, and affection and friendship come easily today.",
+  three_of_cups: "A joyful, celebrating mood. Something has ended well, and there is laughter, relief and healing in the air.",
+  four_of_cups: "A tired, bored mood. Nothing seems interesting, even when something good is being offered.",
 
   // Leo: Wands
-  five_of_wands: "A restless, scrappy mood. Staves swing in sport, and the disagreements sharpen more than they wound.",
-  six_of_wands: "Confidence rises, and it is earned. A laurel rides the staff, and a crowd lines the road.",
-  seven_of_wands: "A steady, high-ground mood. One staff holds against six, and only what matters is defended.",
+  five_of_wands: "A lively, competitive mood. Everyone is pushing to get ahead, and the clashes feel more like energy than anger.",
+  six_of_wands: "A proud, happy mood. Good news is near, and a hope you carried for a long time feels answered.",
+  seven_of_wands: "A brave, determined mood. You feel sure of where you stand and ready to speak up for it.",
 
   // Virgo: Pentacles
-  eight_of_pentacles: "A quiet, absorbed mood. Bent over the bench, small careful work steadies the heart.",
-  nine_of_pentacles: "You feel at ease in your own company. A garden of your own making, and a bird resting on your wrist.",
-  ten_of_pentacles: "Feelings turn to roots, family and what's built to last. An old arch, and generations passing under it.",
+  eight_of_pentacles: "A calm, focused mood. Careful work feels good today, and getting a little better at it brings simple joy.",
+  nine_of_pentacles: "A confident, comfortable mood. You feel safe in what you have earned, and you trust your own judgment.",
+  ten_of_pentacles: "Your thoughts turn to family and home. Belonging feels safe, and what you share feels built to last.",
 
   // Libra: Swords
-  two_of_swords: "Your heart pauses while the mind weighs both sides. Blindfolded and balanced, with crossed swords held to the chest.",
-  three_of_swords: "A tender place is aching. A heart beneath the rain, and feeling it is how it begins to ease.",
-  four_of_swords: "The mood asks for stillness. Quiet as a carved knight at rest, gathering itself back up.",
+  two_of_swords: "A careful, balanced mood. You feel both tender and guarded, and nothing needs to be decided yet.",
+  three_of_swords: "A sad, longing mood. Distance, absence or a falling out hurts, and you miss what is gone.",
+  four_of_swords: "A mood for rest and time alone. Stepping back from the noise feels good, and stillness gives your strength back.",
 
   // Scorpio: Cups
-  five_of_cups: "Grief looks at what has spilled. Two cups still stand quietly behind.",
-  six_of_cups: "Old memories surface, sweet and soft. A kindness from the past may find its way to you, or you to it.",
-  seven_of_cups: "Daydreams crowd in, each shinier than the last. A sky of cups, and none of them quite solid.",
+  five_of_cups: "A sad mood over what was lost. Something is gone, but something is still here, even if it isn't what you hoped for.",
+  six_of_cups: "A remembering mood. Memories of childhood and earlier days come back, and old happiness feels close again.",
+  seven_of_cups: "A dreamy mood full of wishes. Many things look wonderful, but none of them feels real yet.",
 
   // Sagittarius: Wands
-  eight_of_wands: "Feelings move fast and everything seems to line up. Wands in flight, and the end of the course in sight.",
-  nine_of_wands: "You're tired and still standing. Bandaged and watchful behind your staves, with one last push in you.",
-  ten_of_wands: "The mood is heavy with all you're carrying. Ten staves in the arms, and the village still ahead.",
+  eight_of_wands: "Everything speeds up. News comes quickly, plans move fast, and the mood is hopeful about where it all leads.",
+  nine_of_wands: "Tired, but still strong. You feel guarded today, and a pause shows you have more strength left than you thought.",
+  ten_of_wands: "A heavy mood. You are carrying a lot, and even good news feels like one more thing to look after.",
 
   // Capricorn: Pentacles
-  two_of_pentacles: "Emotions juggle a lot at once. Two coins loop, a swell rolls beneath, and the balance holds.",
-  three_of_pentacles: "A shared, well-made mood. A mason at work, and plans passing from hand to hand.",
-  four_of_pentacles: "The mood is guarded and close. A coin held tight to the chest, with the town at your back.",
+  two_of_pentacles: "A playful, busy mood. Messages arrive and small problems pop up, but the day still feels light.",
+  three_of_pentacles: "A proud, capable mood. Your skill is noticed, and your effort earns the respect it deserves.",
+  four_of_pentacles: "A guarded, protective mood. You hold tight to what is yours, and feeling secure matters more than taking a chance.",
 
   // Aquarius: Swords
-  five_of_swords: "A win that settles cold. The field is yours, two figures walk away, and the sky keeps its restless edge.",
-  six_of_swords: "The mood eases as the boat moves toward calmer water. The far shore is smooth and quiet ahead.",
-  seven_of_swords: "A quiet, resourceful mood that prefers the clever way. Swords carried softly away from a sleeping camp.",
+  five_of_swords: "A win that feels empty. You came out ahead, but something was lost on the way, and pride and regret sit side by side.",
+  six_of_swords: "The mood lifts as you move away from trouble. A way forward appears, and it feels practical and possible.",
+  seven_of_swords: "A clever, hopeful mood. You have a plan and want it to work, but you can't be sure yet, and that keeps you restless.",
 
   // Pisces: Cups
-  eight_of_cups: "Something no longer fits, and the heart knows it. A figure turns from the stacked cups toward the hills at moonrise.",
-  nine_of_cups: "Contentment fills the cup. Arms folded, a full shelf behind, and nothing left to earn right now.",
-  ten_of_cups: "Feelings settle into belonging. A rainbow of cups arcs over a house, and over the people who feel like home.",
+  eight_of_cups: "A mood of moving on. Something that once mattered feels smaller now, and you are ready to leave it behind.",
+  nine_of_cups: "A happy, satisfied mood. Contentment comes easily, and you feel you have what you wished for.",
+  ten_of_cups: "A mood of deep peace. Love, friendship and home fill your heart, and you feel you belong.",
 };

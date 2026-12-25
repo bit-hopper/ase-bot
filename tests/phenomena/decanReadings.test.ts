@@ -16,9 +16,34 @@ import { FORBIDDEN_PATTERNS, graphemes } from "../horoscope/copyLint.js";
 
 const CARD_KEYS = DECAN_MATRIX.map((d) => d.cardKey);
 
+/**
+ * A reading is Waite's upright divinatory meaning for the card, put in the body's voice. It is never a description of
+ * the picture: no figures, objects or scenery. (The first version described the pictures, and a line about "resting on
+ * a hoe" went out on Bluesky, where "hoe" reads as slang.) These are the words that gave those descriptions away.
+ */
+const PICTORIAL_WORDS =
+  /\b(hoe|staff|staffs|staves|stave|wand|wands|cup|cups|coin|coins|pentacle|pentacles|sword|swords|blade|blades|blindfold\w*|bandage\w*|garden\w*|bridge|boat|ship|ships|sail|sails|river|hills?|tree|trees|flowers?|arch|laurel|wreath|rainbow|horizon|parapet|globe|window|bench|mason|scales|knight|cloak\w*|crowd|village|town|fortress|keel|hammer|bird|falcon|moonrise|ferryman|lantern|shelf)\b/i;
+
+/**
+ * Bodies whose 36 readings have been redone as meaning-only. The rewrite is going one body at a time (a body per
+ * session), so each batch adds its body here; once all ten are in, delete this list and run the check on every body.
+ */
+const MEANING_ONLY_BODIES = ["moon"];
+
 describe("decan transit readings", () => {
   for (const [planet, readings] of Object.entries(DECAN_TRANSIT_READINGS)) {
     describe(planet, () => {
+      if (MEANING_ONLY_BODIES.includes(planet)) {
+        it("gives the card's meaning, not a description of its picture: no figures, objects or scenery", () => {
+          const hits: string[] = [];
+          for (const key of CARD_KEYS) {
+            const match = readings[key]!.match(PICTORIAL_WORDS);
+            if (match) hits.push(`${key}: "${match[0]}"`);
+          }
+          expect(hits).toEqual([]);
+        });
+      }
+
       it("has exactly one reading for each of the 36 decan cards", () => {
         expect(Object.keys(readings).sort()).toEqual([...CARD_KEYS].sort());
       });
