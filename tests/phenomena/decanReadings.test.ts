@@ -28,7 +28,7 @@ const PICTORIAL_WORDS =
  * Bodies whose 36 readings have been redone as meaning-only. The rewrite is going one body at a time (a body per
  * session), so each batch adds its body here; once all ten are in, delete this list and run the check on every body.
  */
-const MEANING_ONLY_BODIES = ["moon", "sun"];
+const MEANING_ONLY_BODIES = ["moon", "sun", "mercury"];
 
 describe("decan transit readings", () => {
   for (const [planet, readings] of Object.entries(DECAN_TRANSIT_READINGS)) {
