@@ -1,6 +1,6 @@
 # Hottie — 🧚🏾‍♀️ Whimsical Astrology Bot: Implementation Specification
 
-**Version:** 1.7.0  
+**Version:** 1.7.1  
 **Protocol:** AT Protocol (Bluesky / ATProto ecosystem)  
 **Bot Handle:** `@hottie.tinylil.world` (live — formerly `@ase.tinylil.world`; login uses `ASE_HANDLE`, preferably set to the DID)  
 **Engine Name:** 🧚🏾‍♀️ Whimsical Astrology Engine
@@ -13,11 +13,23 @@ keep "ase".
 **Whimsy cadence update (2026-12-11):** whimsy is now **3 posts a day** (`POSTS_PER_DAY` = 3), down from 6 in
 v1.6.0; window, New Moon rule and horoscope clearance are unchanged. Where the text below says 6/day, 3/day now applies.
 
+**v1.7.1 change note:** **the 360 decan readings were rewritten as card meanings, not picture descriptions (§9.8),
+and the help greeting changed (§10.6).** (1) The 1.7.0 readings described the Rider-Waite-Smith pictures, and a
+description is not a reading (one live post said a figure was "resting on a hoe", which reads as slang on Bluesky).
+Every line is now the card's upright divinatory meaning from Waite's *Pictorial Key*, written as an impersonal theme
+(never "you" or "your": a line addressed to one reader reads as a prediction), in plain words that name the feeling
+outright, in the voice of the body it is about. The guard test (`tests/phenomena/decanReadings.test.ts`) now checks
+all ten bodies for picture words. Each body file's header gives both measured dwell times: the average time to get
+through a decan, and the typical stay between posts, which is shorter because retrograde loops cross each boundary two
+or three times. (2) Both helps open "Hi, I'm Hottie, an astrology bot 🪐" and "What's your star sign?", and the help
+text was proofread (§10.6). No migration, no new environment variable; the 1.7.0 database and config carry over.
+
 **v1.7.0 change note:** **decan crossings are now a two-post thread (§9.8).** The headline reads "Venus enters the
 Six of Cups 🔮" ("slips back into" for a body moving backward; the card left is no longer named) and one reply carries
 that body's reading for the card. All 360 readings are authored (10 bodies x 36 decan cards, in
-`src/phenomena/decanReadings/`), checked against the Rider-Waite-Smith images and Waite's *Pictorial Key*. Also: weekly
-and monthly horoscope roots now quote the moon-phase post they open on (§16, §13.5; needs migration 012).
+`src/phenomena/decanReadings/`); as released they described the Rider-Waite-Smith pictures, and 1.7.1 (above) replaced
+every one with Waite's divinatory meaning. Also: weekly and monthly horoscope roots now quote the moon-phase post they
+open on (§16, §13.5; needs migration 012).
 
 **v1.6.0 change note:** **whimsy posts have a new format and a higher cadence (§9.7, §16).** (1) Each whimsy post is
 now one line from a per-sign bank voiced by that sign's Major Arcana card — a *sweet* line (the card's light side) or a
@@ -941,17 +953,34 @@ Details that matter:
 - **A reading thread (2026-12-17).** The crossing post is only the headline ("The Moon enters the Five of
   Swords 🔮"; "slips back into" for a body moving backward; the card left is no longer named, since the
   previous post already said it). Its one reply is that body's reading for the card, a
-  `Record<cardKey, string>` per body in `src/phenomena/decanReadings/` (the Moon's, the Sun's, Mercury's, Venus's, Mars's, Jupiter's, Saturn's, Uranus's, Neptune's and Pluto's 36 are authored, all 360). A body
-  with no readings, or a card missing for it, would still fall back to the card's horoscope gloss
-  (`MINOR_CARD_GLOSS`) as a safety net. There is one reading per body and card (10 x 36 = 360), written one
-  body at a time, Moon first because it is most of the volume. Readings are about the body in the card (the Moon is mood and feeling, the
-  Sun identity and vitality; only the Moon, which stays about 18 hours, may say "today"),
-  warm, present tense, no 🔮 (the headline carries it), at most 200 graphemes, under the same voice rules as
-  every card meaning (§9.5: no clinical, Victorian-moralizing or religious wording, enforced by
-  `tests/phenomena/decanReadings.test.ts` and `tests/data/religiousTone.test.ts`). A transit has no
-  orientation, so only the upright side of a card applies. The reply is posted with `postThreadReply`
-  (`reply.root` and `reply.parent` both the headline). State is stored before posting, so a reply that
-  fails is logged and not retried; it never stops the rest of the tick, and the headline stands alone.
+  `Record<cardKey, string>` per body in `src/phenomena/decanReadings/` (all ten bodies are authored: 10 x 36 = 360, one
+  per body and card, no two alike). A body with no readings, or a card missing for it, would still fall back to the
+  card's horoscope gloss (`MINOR_CARD_GLOSS`) as a safety net.
+  - **A reading is the card's meaning, never its picture (rewritten for 1.7.1).** Each line is the card's upright
+    divinatory meaning from Waite's *Pictorial Key*, put in the body's voice: no figures, objects or scenery. The
+    first version described the pictures, and a live post ("resting on a hoe") read as slang. The guard test fails on
+    picture words (hoe, staves, cups, garden, bridge and so on) for every body.
+  - **Impersonal.** A line states a theme and never addresses the reader (no "you", "your" or "one's"): a line
+    aimed at one person reads as a prediction and often will not fit them.
+  - **Plain words.** Simple, gently poetic, with the feeling named outright; no vague figures of speech, no coaching,
+    no predictive or moralizing endings. Lines vary in shape (noun lists, gerund lists, short statements).
+  - **One voice and time scale per body.** Moon: mood and feeling, the only body that may say "today" (it stays about
+    18 hours). Sun: identity and vitality. Mercury: mind and words. Venus: affection and what is valued. Mars: drive and
+    will. Jupiter: growth, "a season". Saturn: structure and endurance, "a long stretch". Uranus: the unexpected,
+    "these years". Neptune: dreams and compassion, "a long tide". Pluto: depth, power and roots. None of the others
+    says today, tonight, tomorrow or this week (tested), and each line must read true whether the body "enters" or
+    "slips back into" the card, so wording that implies a first arrival is avoided.
+  - **Two of Wands.** Waite's meaning is plenty beside sadness. Every body except the Moon uses the modern reading
+    instead (planning, possibilities, courage to step past the comfortable), the user's own example wording, approved
+    with each body's batch; the Moon keeps Waite's. The user never ruled on this for all bodies, so it is a choice
+    to revisit if it ever reads wrong.
+  - **Limits.** At most 200 graphemes, no em-dash, no emoji, ends in . ! or ?, no 🔮 (the headline carries it), under
+    the same voice rules as every card meaning (§9.5: no clinical, Victorian-moralizing or religious wording, enforced
+    by `tests/phenomena/decanReadings.test.ts` and `tests/data/religiousTone.test.ts`).
+
+  A transit has no orientation, so only the upright side of a card applies. The reply is posted with
+  `postThreadReply` (`reply.root` and `reply.parent` both the headline). State is stored before posting, so a reply
+  that fails is logged and not retried; it never stops the rest of the tick, and the headline stands alone.
 - **Quote-post pairs are not built.** The plan to follow each crossing with a whimsy post quoting it
   is parked; the event already carries what that second post would need.
 

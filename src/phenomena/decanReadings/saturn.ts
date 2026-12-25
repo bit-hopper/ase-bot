@@ -18,7 +18,7 @@ export const SATURN_DECAN_READINGS: Record<string, string> = {
   // Aries: Wands
   two_of_wands: "Careful planning for the long term, weighing the possibilities, and the steady courage to step beyond what is comfortable.",
   three_of_wands: "Established strength, a long-running enterprise built to last, and a capable ally whose steady help is relied on.",
-  four_of_wands: "Harmony and a safe place to rest, with long, hard work finished at last and enjoyed in peace.",
+  four_of_wands: "Harmony and a safe place to rest, with long, hard work finished and enjoyed in peace.",
 
   // Taurus: Pentacles
   five_of_pentacles: "A long, lean stretch of want and money trouble, with the hurt of being left out and a heavy sense of limits.",

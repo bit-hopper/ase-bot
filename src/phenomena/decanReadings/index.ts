@@ -13,8 +13,9 @@ import { VENUS_DECAN_READINGS } from "./venus.js";
 
 /**
  * Per-body readings for a decan crossing: what it means for that body to move into that card, keyed by
- * `DecanEntry.cardKey`. Authored one body at a time, so a body missing here (or a card missing for it) falls back to
- * the card's horoscope gloss rather than posting no reading.
+ * `DecanEntry.cardKey`. All ten bodies are authored (360 readings, each the card's upright Waite meaning, never a
+ * description of the picture), so the fallback is only a safety net: a body missing here (or a card missing for it)
+ * uses the card's horoscope gloss rather than posting no reading.
  */
 export const DECAN_TRANSIT_READINGS: Partial<Record<Planet, Record<string, string>>> = {
   moon: MOON_DECAN_READINGS,
