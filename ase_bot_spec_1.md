@@ -1174,10 +1174,6 @@ Two-post thread (9 commands no longer fit the single-post form the original mock
 ```
 🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
 
-What's your star sign?
-
-Try '@hottie.tinylil.world draw' to draw a random card.
-
 All commands:
 
 set sun [sign] moon [sign] rising [sign]
@@ -1207,7 +1203,7 @@ full reference above:
 ```
 🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
 
-What's your star sign?
+What's your sign?
 
 Try '@hottie.tinylil.world draw' to draw a random card.
 
@@ -1223,11 +1219,13 @@ treats a post that is just "list all" (or "list-all", any case, optional @mentio
 `help list-all` (§4.3), so the hint works exactly as written. It must be the whole post: "list all my signs" is
 ordinary chat and is ignored. `help list all` and `help list-all` both open the full help too.
 
-The greeting at the top of both helps (identical in each) was changed by the user on 2026-12-25: the first line is
-"Hi, I'm Hottie, an astrology bot 🪐", then a blank line, then "What's your star sign?". The same day the whole text got
-a spelling, grammar and format pass: sentences capitalized, "e.g.," with its periods and comma, a closing period on the
-draw example, "Sun" and "Moon" capitalized, and no extra spaces padding the command names into columns (Bluesky's
-font is proportional, so padded columns never line up).
+The greeting at the top of both helps was changed by the user on 2026-12-25: the first line is
+"Hi, I'm Hottie, an astrology bot 🪐", then a blank line, then "What's your star sign?". On 2026-12-26 the user
+shortened that question to "What's your sign?" and removed it, along with the draw example, from the full help
+(`help list all`), which now goes straight from the greeting to "All commands:". The bare `help` keeps both lines.
+The 2026-12-25 change also included a spelling, grammar and format pass over the whole text: sentences capitalized,
+"e.g.," with its periods and comma, a closing period on the draw example, "Sun" and "Moon" capitalized, and no extra
+spaces padding the command names into columns (Bluesky's font is proportional, so padded columns never line up).
 
 ---
 

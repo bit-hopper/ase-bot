@@ -3,13 +3,15 @@ import type { ReplyThread } from "./replyThread.js";
 /**
  * Default help — a quick getting-started summary that fits in a single post. Wording is the user's (2026-11-27); on
  * 2026-12-25 the greeting became "Hi, I'm Hottie, an astrology bot 🪐" plus a "What's your star sign?" line, and the
- * text got a spelling, grammar and format pass (capitalized, "e.g.,", closing period, no column padding).
+ * text got a spelling, grammar and format pass (capitalized, "e.g.,", closing period, no column padding). On
+ * 2026-12-26 the question was shortened to "What's your sign?", and the full help (formatHelpFull) dropped the
+ * question and the draw example, keeping just the greeting.
  */
 export function formatHelpQuick(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
 
-What's your star sign?
+What's your sign?
 
 Try '@hottie.tinylil.world draw' to draw a random card.
 
@@ -30,10 +32,6 @@ export const HOROSCOPE_HELP_NOTE = `🪐 Horoscopes: I post a thread daily, week
 export function formatHelpFull(): ReplyThread {
   return [
     `🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐
-
-What's your star sign?
-
-Try '@hottie.tinylil.world draw' to draw a random card.
 
 All commands:
 

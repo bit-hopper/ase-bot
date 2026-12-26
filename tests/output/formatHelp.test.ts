@@ -14,7 +14,7 @@ describe("formatHelpQuick (default /help)", () => {
       [
         "🧚🏾‍♀️ Hi, I'm Hottie, an astrology bot 🪐",
         "",
-        "What's your star sign?",
+        "What's your sign?",
         "",
         "Try '@hottie.tinylil.world draw' to draw a random card.",
         "",
@@ -29,7 +29,7 @@ describe("formatHelpQuick (default /help)", () => {
 
   it("introduces the bot as Hottie and leads with a copy-pasteable draw example", () => {
     const post = formatHelpQuick()[0]!;
-    expect(post).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nWhat's your star sign?");
+    expect(post).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nWhat's your sign?");
     expect(post).toContain("Try '@hottie.tinylil.world draw' to draw a random card.");
   });
 
@@ -54,10 +54,11 @@ describe("formatHelpFull (help list-all)", () => {
     }
   });
 
-  it("opens with the same Hottie greeting and draw example as the quick help", () => {
+  it("opens with the Hottie greeting, then goes straight to the command list (no sign question or draw example)", () => {
     const first = formatHelpFull()[0]!;
-    expect(first).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nWhat's your star sign?");
-    expect(first).toContain("Try '@hottie.tinylil.world draw' to draw a random card.");
+    expect(first).toContain("Hi, I'm Hottie, an astrology bot 🪐\n\nAll commands:");
+    expect(first).not.toContain("What's your");
+    expect(first).not.toContain("to draw a random card");
   });
 
   it("writes Sun and Moon capitalized, like the rest of the bot's replies", () => {
